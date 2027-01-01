@@ -821,7 +821,10 @@ struct ChatSick: Decodable, Equatable { var from: String; var to: String }
 struct AppNotification: Decodable, Identifiable, Equatable {
     /// Text für Karte und Liste. „Seit 30 Minuten ohne Start" stimmt nur in dem Moment, in dem der Hinweis kommt: am Abend stand es
     /// immer noch da (Stefan, 31.12.2026, 18:18). Ältere Hinweise tragen den Satz noch, neue schickt der Server ohne ihn.
-    var shownBody: String? { body?.replacingOccurrences(of: #"\s*Seit \d+ Minuten ohne Start\."#, with: "", options: .regularExpression) }
+    var shownBody: String? { body?.replacingOccurrences(of: #"\s*Seit \d+ Minuten ohne Start\."#, with: "", options: .regularExpression)
+        .replacingOccurrences(of: #"\s*Öffne (?:einfach )?den Einladungs-Link in deiner E-Mail\."#, with: "", options: .regularExpression).neat }
+    var shownTitle: String { (title ?? "").neat }
+    var isInvite: Bool { kind == "invite" && (title ?? "").hasPrefix("Einladung") }
     var id: String
     var kind: String?
     var title: String?
@@ -967,5 +970,18 @@ enum Who {
         let twins = all.filter { ($0.split(separator: " ").first.map(String.init) ?? $0).lowercased() == first.lowercased() }.count
         guard twins > 1, parts.count > 1, let l = parts.last?.first else { return first }
         return first + " " + String(l) + "."
+    }
+}
+
+extension String {
+    /// Schöner umbrechen (Stefan, 01.01.2027, 14:00): kurze Wörter hängen am nächsten, Zahl und Einheit bleiben zusammen, am Ende steht nie
+    /// ein einzelnes kurzes Wort. Dazu richtige Anführungszeichen und Komma statt Gedankenstrich.
+    var neat: String {
+        let nb = "\u{00A0}"
+        var s = replacingOccurrences(of: #"„([^"“”]*)["”]"#, with: "„$1“", options: .regularExpression)
+            .replacingOccurrences(of: " — ", with: ", ")
+        s = s.replacingOccurrences(of: #"(?<![\p{L}\d])(zu|bei|in|im|an|am|um|ab|von|vor|mit|für|der|die|das|den|dem|dein|deine|du|ich|und|als|Dr\.) (?=\S)"#, with: "$1" + nb, options: .regularExpression)
+        s = s.replacingOccurrences(of: #"(\d) (?=(?:Uhr|Std|Min|km|m|€|Tage|von)(?!\p{L}))"#, with: "$1" + nb, options: .regularExpression)
+        return s.replacingOccurrences(of: #" (?=\S{1,9}$)"#, with: nb, options: .regularExpression)
     }
 }

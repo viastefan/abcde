@@ -398,7 +398,7 @@ struct ShiftDetailSheet: View {
             } label: {
                 // Dieselbe Taste wie auf „Heute": Graublau, nicht die Farbe des Objekts (Stefan, 26.12.2026, 06:39).
                 Label(T("Schicht starten"), systemImage: "play.fill")
-                    .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph)
+                    .font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
             }
             .buttonStyle(PressStyle())

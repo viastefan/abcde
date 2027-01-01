@@ -303,7 +303,7 @@ struct KiHowSheet: View {
         } foot: {
             if atDesk {
                 ShareLink(item: address) {
-                    Text(T("Adresse an mich schicken")).font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule()).contentShape(Capsule())
+                    Text(T("Adresse an mich schicken")).font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule()).contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
                 QuietButton(title: T("Adresse kopieren")) { copy(); dismiss() }

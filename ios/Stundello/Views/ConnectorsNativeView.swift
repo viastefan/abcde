@@ -385,8 +385,8 @@ struct KiWishes: View {
 
     private func key(_ t: String, main: Bool, _ w: Wish, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Group { if busy == w.id, main || t == T("Eintragen") { ProgressView().tint(main ? Palette.startGlyph : Palette.ink) } else { Text(t).font(Typo.strong).lineLimit(1) } }
-                .foregroundStyle(main ? Palette.startGlyph : Palette.smallKeyGlyph)
+            Group { if busy == w.id, main || t == T("Eintragen") { ProgressView().tint(main ? Palette.keyGlyph : Palette.ink) } else { Text(t).font(Typo.strong).lineLimit(1) } }
+                .foregroundStyle(main ? Palette.keyGlyph : Palette.smallKeyGlyph)
                 .frame(maxWidth: .infinity, minHeight: 46).background(main ? AnyShapeStyle(Palette.action) : Palette.smallKey, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy != nil)

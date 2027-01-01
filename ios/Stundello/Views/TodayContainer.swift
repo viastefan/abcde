@@ -671,6 +671,10 @@ struct TodayContainer: View {
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
+                // Bei mehreren Schichten sagt jede, in wie viel Zeit sie dran ist (Stefan, 01.01.2027, 14:24).
+                if st == .open, tooEarly(e), let at = e.startsAt, at.timeIntervalSince(now) < 12 * 3600 {
+                    Text(T("in %@", ShiftCard.brief(max(1, Int(at.timeIntervalSince(now) / 60))))).font(.pt(15, .semibold)).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).fixedSize()
+                }
                 if st == .done {
                     Text(e.timeRange).font(.pt(15, .bold)).foregroundStyle(Palette.faint)
                         .lineLimit(1).fixedSize(horizontal: true, vertical: false)

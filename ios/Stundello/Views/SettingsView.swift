@@ -746,8 +746,8 @@ struct MarketTeaser: View {
                 .font(.pt(15, .medium)).opacity(0.86).fixedSize(horizontal: false, vertical: true)
             // In „Mehr" ohne Taste: die ganze Karte öffnet den Marktplatz (Stefan, 27.12.2026, 00:54).
             if let key {
-                Text(key).font(.pt(15, .semibold)).foregroundStyle(Palette.startGlyph).lineLimit(1)
-                    .padding(.horizontal, 16).frame(height: 38).background(Palette.calm, in: Capsule()).padding(.top, 12)
+                Text(key).font(.pt(15, .semibold)).foregroundStyle(Palette.keyGlyph).lineLimit(1)
+                    .padding(.horizontal, 16).frame(height: 38).background(Palette.action, in: Capsule()).padding(.top, 12)
             }
         }
         .foregroundStyle(Palette.ink).multilineTextAlignment(.leading)

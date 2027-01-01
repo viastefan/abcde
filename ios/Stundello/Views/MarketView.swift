@@ -624,7 +624,7 @@ struct MarketCoverBox: View {
                 ForEach(people) { HelperCard(person: $0) }
             }
             Button { Haptics.tap(); Task { if people == nil { await find() }; posting = true } } label: {
-                Text((people ?? []).isEmpty ? T("Im Marktplatz suchen") : T("Anfragen")).font(Typo.strong).foregroundStyle(auto && main ? Palette.startGlyph : Palette.ink)
+                Text((people ?? []).isEmpty ? T("Im Marktplatz suchen") : T("Anfragen")).font(Typo.strong).foregroundStyle(auto && main ? Palette.keyGlyph : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 48).background(auto && main ? Palette.action : Palette.fill, in: Capsule())
             }
             .buttonStyle(PressStyle())

@@ -12,3 +12,14 @@
 - [ ] **N10 14:00** (Bild „Hid hat dir noch kein Objekt zugeteilt"): Was soll das als Auftraggeber? (Dann: „Achso ich bin … stimmt".) Das Haus als geile 3D-Skizze, erst als Grafiken zum Aussuchen zeigen.
 - [ ] **N11 14:00** (Bild Nachrichten, Einladung eingekreist): Einladung farbig kennzeichnen. Texte in Nachrichten überall schöner umbrechen.
 - [ ] **N12 14:01** (Bild Chat-Blatt mit Stefan): X immer rechts, drei Punkte immer links, nie nebeneinander, überall. Oben neben dem Namen immer das Profilbild der Person im runden Kreis, in Gruppen mehrere Bilder.
+- [ ] **N13 14:03** (Bild „Nello und Sprachmodell"): Nello oben winken lassen, Emotionen zeigen. Beim Antippen nicht immer nur Daumen hoch, auch zwinkern und anderes.
+- [ ] **N14 14:03**: Nello oben ausschalten können. Ist er aus, ist er traurig und versteckt sich halb.
+- [ ] **N15 14:08** (Bild „Hid hat dir noch kein Objekt zugeteilt" dunkel): gefällt noch nicht, und: nirgendwo blaue Buttons, in der ganzen App.
+- [ ] **N16 14:14** (Antwort auf die Haus-Skizzen): „noch zu fein, muss einfacher sein, moderner, noch so altmodisch. Langweilig."
+- [ ] **N17 14:16** (Bild Heute, Adresse unter der Karte eingekreist): Adresse klebt oben und unten, Innenabstand. Überschriften und Schrift im Inhalt überall 0,6 kleiner. Alles übersichtlicher, auch Behandlungsräume und Prioritäten auf Heute.
+- [ ] **N18 14:24** Heute ist zu unübersichtlich, besser machen:
+  - Schnellzugriffe: die vielen Container besser. Angeschnittenes Zeichen raus, dafür kleines Zeichen oben rechts.
+  - Minimal mehr Farbe. „Schicht starten" farbig (blau) hinterlegt, wenn die Taste dran oder bald dran ist.
+  - „Schicht starten" erscheint erst rund 12 Stunden vor der Schicht, mit Datum und laufendem Countdown. Sonst nicht unnötig da.
+  - Tipp vor der Zeit: Frage „Jetzt schon starten? Ist das mit der Leitung abgestimmt?", kurze Anfrage an die Leitung, sie bekommt Push und gibt frei. Kommt nichts, fragt Nello noch einmal nach und prüft. Dieses Fenster nativ und viel schöner.
+  - Bei mehreren Schichten die andere Logik, auch besser.

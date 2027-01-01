@@ -5,8 +5,10 @@ import SwiftUI
 // Mit `-lang` steht die Seite doppelt so lang auf halber Größe da, dann passt auch das untere Ende ins Bild.
 
 enum SzenenSeiten {
-    static let nummern = 30...134
-    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128].contains(nr) }
+    static let nummern = 30...141
+    static func leitung(_ nr: Int) -> Bool { ![31, 34, 35, 36, 42, 69, 70, 71, 74, 75, 101, 102, 106, 109, 111, 112, 117, 119, 120, 125, 126, 127, 128, 134, 135, 136, 137, 139].contains(nr) }
+
+    private static var bald: ScheduleEntry { ScheduleEntry(id: "e", date: Fmt.dayKey(Date()), startTime: "17:00", endTime: "19:00", title: "Reinigung", label: "Praxis Dr. Sommer") }
 
     @MainActor @ViewBuilder
     static func seite(_ nr: Int, _ state: AppState) -> some View {
@@ -52,6 +54,13 @@ enum SzenenSeiten {
         case 115: RegionPage(choosing: true).pageBackground()
         case 116: Blatt { CountrySheet(title: T("Geburtsland"), country: .constant("Polen")).presentationDetents([.large]).schiftaSheet() }
         case 110: AvenVoiceView()
+        // 01.01.2027, 14 Uhr: Sprechen mit Markierungen, früher starten, leere Objekte des Auftraggebers, Nello aus.
+        case 135: AvenVoiceView(sample: "Plane Lena am Freitag 17 bis 19 Uhr in die Praxis Dr. Sommer")
+        case 136, 137: ZStack { Color.black.opacity(0.35).ignoresSafeArea(); EarlyPopup(entry: bald, starts: Date().addingTimeInterval(8100), sample: nr == 136 ? 0 : 1) {}.padding(22).background(Palette.popup, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).padding(20) }
+        case 138: NavigationStack { ScrollView { StartAsks().padding(20) }.pageBackground().onAppear { EarlyStore.shared.show([EarlyAsk(id: "1", userName: "Lena Hofer", userEmail: "lena@beispiel.de", site: "Praxis Dr. Sommer", why: "frueher", plan: .init(entryId: "e", date: Fmt.dayKey(Date()), startTime: "17:00"), check: .init(ok: true, text: "Plan und Ruhezeit passen."))]) } }
+        case 139: NavigationStack { ScrollView { ClientNoSite().padding(.horizontal, 20) }.pageTitle(T("Objekte")).pageBackground() }
+        case 140: NavigationStack { ScrollView { VStack(spacing: 40) { NelloFigure(size: 148, off: true); HStack { NelloFace(look: .happy); NelloFace(look: .wink); NelloFace(look: .wow); NelloFace(look: .sad) } }.padding(30) }.pageBackground() }
+        case 141: NavigationStack { ScrollView { QuickAccessStrip(isLead: true, asList: true).padding(20) }.pageBackground() }
         // 31.12.2026, 18:20 und 16:43: Start mit laufender Uhr, leere Seiten mit Nello.
         case 117: Mitte { StartPopup(site: "Praxis Dr. Sommer", away: 1700) { _ in } }
         // 31.12.2026, 22:16: Beenden in der Mitte, viel zu früh und ganz normal.

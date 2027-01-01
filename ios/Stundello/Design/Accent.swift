@@ -127,7 +127,7 @@ struct AccentSheet: View {
                     // Erst das Fenster schließen, dann die App in der neuen Farbe aufbauen.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { Accent.use(new); saved = Int(new) }
                 } label: {
-                    Text(T("Übernehmen")).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
+                    Text(T("Übernehmen")).font(.pt(19, .heavy)).foregroundStyle(Palette.keyGlyph)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Accent.hexIsPlain(pick) ? Palette.action : tones.live, in: Capsule())
                 }
                 .buttonStyle(PressStyle())

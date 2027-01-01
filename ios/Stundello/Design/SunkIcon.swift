@@ -111,7 +111,8 @@ struct GlowHead<Content: View>: View {
     }
 }
 
-/// Kachel mit großem, in seiner Farbe eingelassenem Zeichen oben rechts und dem Wort unten links (Schnellzugriff, Profil).
+/// Kachel: das Zeichen klein und ganz oben rechts, das Wort unten links (Schnellzugriff, Profil). Nie mehr angeschnitten
+/// (Stefan, 01.01.2027, 14:24: „das Icon, was da abgeschnitten ist, raus … als kleines Icon oben rechts immer").
 struct SunkTile: View {
     let title: String
     /// Name ohne „i3d-".
@@ -129,14 +130,7 @@ struct SunkTile: View {
             .lineLimit(1).minimumScaleFactor(0.85)
                 .padding(.horizontal, 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .background {
-                    // Weiß und ohne Farbe, das Zeichen in hellem Grau (Stefan, 26.12.2026, 22:14: „gar nicht färben").
-                    // Seit 22:58 wieder groß und zu einem Viertel oben rechts draußen. Es endet immer über der Schrift.
-                    GeometryReader { g in
-                        let size = min(108, max(64, (g.size.height - (sub == nil ? 40 : 58)) / 0.75))
-                        Color.clear.cutMark(size, radius: 24) { SunkIcon(name: icon, size: size) }
-                    }
-                }
+                .overlay(alignment: .topTrailing) { GlowIcon(name: icon, tone: tone, size: 34).padding(.top, 8).padding(.trailing, 8).accessibilityHidden(true) }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }

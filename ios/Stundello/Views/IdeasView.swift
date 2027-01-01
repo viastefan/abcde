@@ -68,9 +68,9 @@ struct IdeasView: View {
                         }
                         Spacer(minLength: 0)
                         Button { send() } label: {
-                            Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Absenden")) } }
-                                .font(.pt(17, .semibold)).foregroundStyle(ready ? Palette.startGlyph : Palette.faint)
-                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.calm) : AnyShapeStyle(Palette.fill), in: Capsule())
+                            Group { if busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Absenden")) } }
+                                .font(.pt(17, .semibold)).foregroundStyle(ready ? Palette.keyGlyph : Palette.faint)
+                                .padding(.horizontal, 22).frame(minHeight: 46).background(ready ? AnyShapeStyle(Palette.action) : AnyShapeStyle(Palette.fill), in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(busy || !ready)
                     }

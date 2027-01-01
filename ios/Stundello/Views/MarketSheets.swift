@@ -216,7 +216,7 @@ struct GigSheet: View {
     }
     private func half(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
-            Text(t).font(.pt(16, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
+            Text(t).font(.pt(16, .heavy)).foregroundStyle(filled ? Palette.keyGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 48).background(filled ? Palette.action : Palette.lift, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(model.busy)

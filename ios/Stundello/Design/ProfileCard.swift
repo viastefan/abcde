@@ -195,12 +195,12 @@ struct ProfileCardKey: View {
             Image(systemName: symbol).font(.mark(16, .semibold))
             if let title { Text(title).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8) }
         }
-        .foregroundStyle(title == nil ? Palette.ink : .white)
+        .foregroundStyle(title == nil ? Palette.ink : Palette.keyGlyph)
         // Text und Zeichen haben links und rechts immer Luft zum Rand der Taste (Stefan, 19.12.2026).
         .padding(.horizontal, title == nil ? 0 : 14)
         .frame(maxWidth: title == nil ? nil : .infinity, minHeight: 46)
         .frame(minWidth: 46)
-        .background(title == nil ? Palette.fill : Palette.calm, in: Capsule())
+        .background(title == nil ? Palette.fill : Palette.action, in: Capsule())
         .contentShape(Capsule())
     }
 }

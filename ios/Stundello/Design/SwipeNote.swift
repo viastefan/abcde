@@ -49,7 +49,7 @@ struct SwipeNote<Card: View>: View {
             .foregroundStyle(right ? Palette.startGlyph : .white)
             .opacity(on).scaleEffect(armed ? 1 : 0.92, anchor: right ? .leading : .trailing)
             .padding(.horizontal, 20).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background((right ? Palette.action : Color(hex: 0xC62020)).opacity(armed ? 1 : 0.55 + 0.3 * on), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background((right ? Palette.calm : Color(hex: 0xC62020)).opacity(armed ? 1 : 0.55 + 0.3 * on), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .animation(.easeOut(duration: 0.16), value: armed)
         }
     }

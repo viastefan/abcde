@@ -622,15 +622,15 @@ struct ImportFlow: View {
 
     private func way(_ symbol: String, _ title: String, _ text: String, main: Bool = false) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.mark(22, .bold)).foregroundStyle(main ? Palette.startGlyph : Palette.live).frame(width: 34)
+            Image(systemName: symbol).font(.mark(22, .bold)).foregroundStyle(main ? Palette.keyGlyph : Palette.live).frame(width: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.pt(19, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
-                Text(text).font(Typo.small).foregroundStyle(main ? Palette.startGlyph.opacity(0.75) : Palette.soft).multilineTextAlignment(.leading)
+                Text(title).font(.pt(19, .heavy)).foregroundStyle(main ? Palette.keyGlyph : Palette.ink)
+                Text(text).font(Typo.small).foregroundStyle(main ? Palette.keyGlyph.opacity(0.7) : Palette.soft).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-        .background(main ? Palette.calm : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .background(main ? Palette.action : Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private var waysPage: some View {

@@ -78,7 +78,7 @@ struct ApproveSheet: View {
                     Text(T("Abbrechen")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
                 }
                 Button { Haptics.firm(); dismiss(); ask.run() } label: {
-                    Text(ask.button).font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                    Text(ask.button).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                 }
             }
             .buttonStyle(PressStyle()).padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 12)

@@ -59,8 +59,8 @@ struct NelloRooms: View {
                         Text(T("Verwerfen")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.surface, in: Capsule())
                     }
                     Button { save() } label: {
-                        Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Übernehmen")) } }
-                            .font(.pt(17, .semibold)).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                        Group { if model.busy { ProgressView().tint(Palette.keyGlyph) } else { Text(T("Übernehmen")) } }
+                            .font(.pt(17, .semibold)).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
                     }
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy).transition(.opacity)

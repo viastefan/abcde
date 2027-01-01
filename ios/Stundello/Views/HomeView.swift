@@ -114,6 +114,8 @@ struct HomeView: View {
                     if state.lens == .worker { BeforeStartCard().gapAfter(16) }
                     // Wer fehlt (rot) oder sich abgemeldet hat (gelb), steht vor allem anderen (Stefan, 31.12.2026, 10:48).
                     if isLead { AusfallToday(overview: overview).gapAfter(16) }
+                    // Wer früher anfangen möchte oder nicht am Objekt steht, wartet auf ein Ja (Stefan, 01.01.2027, 14:24).
+                    if isLead { StartAsks().gapAfter(16) }
 
                     if state.lens == .client {
                         clientPage
@@ -655,13 +657,13 @@ struct ShiftCard: View {
                 keys(paused: paused)
 
                 // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
-                if shift == nil, !place.isEmpty, fresh == nil, !state.isFree { RoomChips(site: place).transition(.opacity) }
+                if shift == nil, !place.isEmpty, fresh == nil, !state.isFree, !calmDown { RoomChips(site: place).transition(.opacity) }
             }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
 
             // Karte, darunter in einer Zeile die Adresse und die Route (Stefan, 26.12.2026, 11:21).
-            if shift != nil || site != nil {
+            if shift != nil || site != nil, !calmDown {
                 let canRoute = site.map { ($0.lat ?? 0) != 0 || $0.addressLine != nil } ?? false
                 ShiftMapPreview(site: site, showsDistance: true, onRoute: canRoute ? { routeTo(site) } : nil)
             }
@@ -751,8 +753,8 @@ struct ShiftCard: View {
     private var freshKeys: some View {
         HStack(spacing: 8) {
             Button { Haptics.tap(); state.noteTarget = .plan } label: {
-                Text(T("Schicht planen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.startGlyph)
-                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.calm, in: Capsule())
+                Text(T("Schicht planen")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.keyGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
             }
             Button(action: onStart) {
                 Text(T("Jetzt starten")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85).foregroundStyle(Palette.ink)
@@ -764,7 +766,42 @@ struct ShiftCard: View {
     }
 
     @ViewBuilder private func keys(paused: Bool) -> some View {
-        if shift == nil, fresh != nil, upcoming == nil { freshKeys } else { liveKeys(paused: paused) }
+        if shift == nil, fresh != nil, upcoming == nil { freshKeys }
+        else if calmDown, let e = upcoming { later(e) }
+        else if shift == nil, upcoming == nil { unplanned }
+        else { liveKeys(paused: paused) }
+    }
+
+    /// Erst zwölf Stunden vor dem Beginn kommt die Start-Taste (Stefan, 01.01.2027, 14:24: „dass nicht so oft dieser Schicht-starten-Button
+    /// unnötig da ist"). Davor steht nur, wann es losgeht, ohne Karte und Räume.
+    private var calmDown: Bool {
+        guard shift == nil, fresh == nil, let at = upcoming?.startsAt else { return false }
+        return at.timeIntervalSinceNow > 12 * 3600
+    }
+    private func later(_ e: ScheduleEntry) -> some View {
+        let at = e.startsAt ?? Date(), days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: at)).day ?? 0
+        return HStack(spacing: 14) {
+            DayTile(date: at, size: 50, ground: Palette.surface)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(days <= 0 ? T("Heute") : days == 1 ? T("Morgen") : T("In %d Tagen", days)).font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("%@ Uhr", e.timeRange)).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+            }
+            .lineLimit(1).minimumScaleFactor(0.85)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 8).frame(minHeight: LiveKey.tall).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+    /// Nichts geplant: starten geht trotzdem, aber leise.
+    private var unplanned: some View {
+        Button(action: onStart) {
+            HStack(spacing: 8) {
+                if busy { ProgressView().tint(Palette.ink) } else { Image(systemName: "play.fill").font(.mark(13, .bold)) }
+                Text(T("Ohne Plan starten")).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(busy)
     }
 
     private func liveKeys(paused: Bool) -> some View {
@@ -798,6 +835,8 @@ struct ShiftCard: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
+        // Hat die Leitung den früheren Start freigegeben? Nur die Kraft fragt das, und nur bei neuen Meldungen.
+        .task(id: state.livePulse) { if shift == nil, state.lens == .worker { await EarlyStore.shared.load(state) } }
     }
 
     /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
@@ -950,7 +989,7 @@ struct LiveKey: View {
         var clock = false, down = false
         /// Die geplante Schicht ist noch nicht dran: kein Start-Zeichen, die Taste zählt herunter (Stefan, 31.12.2026, 01:01:
         /// „man kann die Schicht nicht früher starten, als man sie einplant").
-        var locked = false, why = "", ask = ""
+        var locked = false
         /// Der Einsatz ist zeitlich vorbei: die Uhrzeit wird leise.
         var over = false
         /// Seit mindestens 20 Minuten überfällig: Rand, Zeichen und Zeile werden rot.
@@ -963,12 +1002,13 @@ struct LiveKey: View {
 
     var body: some View {
         // Genau auf der vollen Sekunde, damit die Uhr in der Taste stimmt.
+        let asked = EarlyStore.shared.ask(entry)
         TimelineView(.periodic(from: Date(timeIntervalSinceReferenceDate: Date().timeIntervalSinceReferenceDate.rounded(.down)), by: 1)) { ctx in
-            let f = face(ctx.date)
+            let f = face(ctx.date, asked), blue = shift == nil && !f.late
             Button { if f.locked { blocked(f) } else { run() } } label: {
                 HStack(spacing: shift == nil ? 14 : 11) {
                     Group {
-                        if shift == nil { DayTile(date: day, size: 50, ground: Palette.surface) }
+                        if shift == nil { DayTile(date: entry?.startsAt ?? day, size: 50, ground: blue ? .white : Palette.surface, onBlue: blue) }
                         else if running { LiveBars(color: Palette.on, height: 18).frame(width: 20) }
                         else { Image(systemName: f.icon).font(.mark(18, .bold)).frame(width: 24) }
                     }
@@ -976,18 +1016,22 @@ struct LiveKey: View {
                         Text(f.title).font(f.clock ? .fixed(21, .bold) : .pt(18, .semibold)).tracking(f.clock ? -0.7 : -0.2).monospacedDigit()
                             .contentTransition(.numericText()).animation(.snappy(duration: 0.3), value: f.title)
                         // Uhrzeit und Dauer stehen oben beim Objekt; hier nur, was gerade zählt: „in 1:20 Std." oder „vor 10 Min."
-                        if !f.sub.isEmpty { Text(f.sub).font(.pt(14, f.late ? .semibold : .medium)).foregroundStyle(f.late ? TagTone.red.ink : Palette.ink).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: f.sub).opacity(0.86) }
+                        if !f.sub.isEmpty { Text(f.sub).font(.pt(14, f.late ? .semibold : .medium)).foregroundStyle(f.late ? TagTone.red.ink : blue ? Color.white.opacity(0.92) : Palette.ink).monospacedDigit().contentTransition(.numericText(countsDown: f.down)).animation(.snappy(duration: 0.3), value: f.sub).opacity(0.86) }
                     }
                     Spacer(minLength: 4)
                     if shift == nil {
                         // Wie „Beenden" in der laufenden Schicht: die Kapsel sagt, was der Tipp tut, hier Start um genau diese Uhrzeit
                         // (Stefan, 31.12.2026, 18:20: „bring in den Button die aktuelle Uhrzeit rein").
-                        if !f.locked {
+                        if f.locked {
+                            Text(f.side).font(.pt(15, .semibold)).foregroundStyle(Color(hex: 0x141414)).fixedSize()
+                                .padding(.horizontal, 15).frame(height: 42).background(.white, in: Capsule()).layoutPriority(1)
+                        } else {
                             HStack(spacing: 7) {
                                 if busy { ProgressView().tint(Palette.calm) } else { Image(systemName: "play.fill").font(.mark(14, .bold)).foregroundStyle(f.late ? TagTone.red.ground : Palette.calm) }
                                 KeyClock(now: ctx.date)
                             }
-                            .padding(.leading, 13).padding(.trailing, 14).frame(height: 42).background(Palette.lift, in: Capsule()).layoutPriority(1)
+                            .foregroundStyle(blue ? Color(hex: 0x141414) : Palette.ink)
+                            .padding(.leading, 13).padding(.trailing, 14).frame(height: 42).background(blue ? Color.white : Palette.lift, in: Capsule()).layoutPriority(1)
                         }
                     } else {
                         // Was der Tipp tut, als Wort in der Taste.
@@ -998,7 +1042,7 @@ struct LiveKey: View {
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(blue ? Color.white : Palette.ink)
                 .padding(.leading, shift == nil ? 8 : 17).padding(.trailing, shift == nil ? 13 : 11)
                 .frame(maxWidth: .infinity, minHeight: shift == nil ? Self.tall : 60)
                 // Keine blaue Fläche mehr (Stefan, 31.12.2026, 00:45): ruhiger Grund, und um die Taste läuft ein Licht. Blau, solange
@@ -1006,8 +1050,9 @@ struct LiveKey: View {
                 // keinen grünen Rand, um den Container reicht").
                 .background {
                     let r: CGFloat = shift == nil ? 24 : 30
-                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.late ? TagTone.red.wash : Palette.fill)
-                        .overlay { if shift == nil, !f.locked { RunLine(tone: f.late ? TagTone.red.ground : Palette.calm, radius: r) } }
+                    // Ab zwölf Stunden vorher voll blau: die eine farbige Taste auf „Heute" (Stefan, 01.01.2027, 14:24).
+                    RoundedRectangle(cornerRadius: r, style: .continuous).fill(f.late ? TagTone.red.wash : blue ? Palette.calm : Palette.fill)
+                        .overlay { if f.late { RunLine(tone: TagTone.red.ground, radius: r) } }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
@@ -1015,20 +1060,21 @@ struct LiveKey: View {
             .accessibilityElement(children: .ignore).accessibilityLabel(f.spoken).accessibilityValue(shift == nil && !f.locked ? T("Es ist %@ Uhr", Fmt.time(ctx.date)) : "").accessibilityAddTraits(.isButton)
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: shift?.status)
-        .confirmationDialog(T("Früher starten?"), isPresented: Binding(get: { !early.isEmpty }, set: { if !$0 { early = "" } }), titleVisibility: .visible) {
-            Button(T("Jetzt starten")) { run() }
-            Button(T("Abbrechen"), role: .cancel) {}
-        } message: { Text(early) }
+        .centerPopup(isPresented: $early, onDismiss: { if go { go = false; run() } }) {
+            if let e = entry, let at = e.startsAt { EarlyPopup(entry: e, starts: at) { go = true } }
+        }
     }
 
-    @State private var early = ""
-    /// Zu früh getippt: die Kraft liest, ab wann es geht. Die Leitung plant selbst und darf nach einer Rückfrage früher starten.
+    @State private var early = false
+    @State private var go = false
+    @ObservedObject private var asks = EarlyStore.shared
+    /// Zu früh getippt: das Fenster fragt, ob es abgestimmt ist, und schickt der Leitung eine kurze Anfrage. Die Leitung plant selbst und startet dort direkt.
     private func blocked(_ f: Face) {
         Haptics.tap()
-        if AppState.current?.lens == .admin { early = f.ask } else { AppState.current?.notice = f.why }
+        early = true
     }
 
-    private func face(_ now: Date) -> Face {
+    private func face(_ now: Date, _ asked: EarlyAsk?) -> Face {
         if let s = shift {
             if s.isPaused {
                 let since = s.openBreakStart ?? now
@@ -1043,28 +1089,19 @@ struct LiveKey: View {
         f.spoken += ", " + T("%@ Uhr", e.timeRange)
         guard let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return f }
         let length = b > a ? b - a : b - a + 1440
-        // Ein Einsatz an einem späteren Tag startet heute nicht: die Taste sagt, wann er dran ist (Stefan, 29.12.2026).
-        if let d = e.date, d > Fmt.dayKey(now), let day = Fmt.date(fromDayKey: d) {
-            f.title = T("Startet %@", Fmt.dayShort(day))
-            f.sub = e.timeRange
-            f.spoken = f.title + ", " + T("%@ Uhr", e.timeRange)
-            f.locked = true
-            f.why = T("Die Schicht ist für %@ geplant. Vorher lässt sie sich nicht starten.", Fmt.dayShort(day))
-            f.ask = T("Geplant ist %@, %@ Uhr.", Fmt.dayShort(day), e.timeRange)
-            return f
-        }
-        guard e.date == Fmt.dayKey(now) else { return f }
-        let left = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60).timeIntervalSince(now), past = Int(-left / 60)
-        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste nur herunter: groß die Zeit, darunter der Beginn.
-        if left > 600 {
-            let from = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(a) * 60)
-            f.title = left <= 24 * 3600 ? ShiftCard.countdown(left) : T("Startet %@", Fmt.time(from))
+        guard let from = e.startsAt, e.date ?? "" >= Fmt.dayKey(now) else { return f }
+        let left = from.timeIntervalSince(now), past = Int(-left / 60)
+        // Bis zehn Minuten vor dem geplanten Beginn zählt die Taste herunter: groß die Zeit, darunter Tag und Beginn. Hat die Leitung den
+        // früheren Start freigegeben, ist sie schon jetzt offen.
+        if left > 600, asked?.status == "frei" {
+            f.sub = T("Freigegeben, geplant %@ Uhr", Fmt.time(from))
+        } else if left > 600 {
+            f.title = left <= 24 * 3600 ? ShiftCard.countdown(left) : T("Startet %@", Fmt.dayShort(from))
             f.clock = left <= 24 * 3600; f.down = true
-            f.sub = T("bis zum Start um %@ Uhr", Fmt.time(from))
-            f.spoken = T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))
+            f.sub = Calendar.current.isDateInToday(from) ? T("bis heute, %@ Uhr", Fmt.time(from)) : T("bis %@, %@ Uhr", Fmt.dayShort(from), Fmt.time(from))
+            f.side = asked?.status == "offen" ? T("Angefragt") : T("Früher")
+            f.spoken = T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up))))) + ", " + T("Früher starten")
             f.locked = true
-            f.why = T("Die Schicht beginnt um %@ Uhr. Starten geht ab %@ Uhr.", Fmt.time(from), Fmt.time(from.addingTimeInterval(-600)))
-            f.ask = T("Geplant ist %@ Uhr.", e.timeRange)
         } else if left > 0 {
             f.sub = T("Beginnt in %@", ShiftCard.countdown(left)); f.down = true
             f.spoken += ", " + T("Beginnt in %@", ShiftCard.span(max(1, Int((left / 60).rounded(.up)))))

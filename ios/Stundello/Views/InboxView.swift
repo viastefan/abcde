@@ -205,25 +205,26 @@ struct InboxView: View {
     @ViewBuilder
     private func row(_ pack: InboxPack) -> some View {
         let item = pack.first, fresh = pack.fresh
-        let icon = Self.icon(item.kind)
+        let icon = Self.icon(item.kind), invite = item.isInvite
         let card = HStack(alignment: .top, spacing: 14) {
             GlowIcon(name: icon, tone: Self.tone(icon), size: 44).saturation(fresh > 0 ? 1 : 0.35).opacity(fresh > 0 ? 1 : 0.8)
             VStack(alignment: .leading, spacing: 3) {
-                if let mark = NoteMark.of(item) { StateTag(text: mark.text, tone: mark.tone).padding(.bottom, 2) }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(item.kind == "chat.message" ? ChatTitle(item, state).line : item.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    // Eine Einladung sieht man sofort: grüne Marke und grüner Grund (Stefan, 01.01.2027, 14:00).
+                    if invite { StateTag(text: joined(item) ? T("Angenommen") : T("Einladung"), tone: .green) }
+                    if let mark = NoteMark.of(item) { StateTag(text: mark.text, tone: mark.tone) }
+                    Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)
                     Spacer(minLength: 0)
-                    HStack(spacing: 6) {
-                        Text(short(item)).font(.pt(14, .medium)).foregroundStyle(Palette.faint)
-                        FreshMark(count: fresh)
-                    }
-                    .fixedSize()
+                    FreshMark(count: fresh)
                 }
+                .frame(minHeight: 22)
+                // Der Titel bekommt die ganze Breite, Tag und Punkt stehen leise darüber: so bricht er nicht mehr mitten im Namen um.
+                Text(item.kind == "chat.message" ? ChatTitle(item, state).line : item.shownTitle).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let body = item.shownBody, !body.isEmpty {
-                    Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(3)
+                    Text(body).font(.pt(15, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(8).fixedSize(horizontal: false, vertical: true)
                 }
                 // Antworten geht direkt von hier, an die Person, um die es geht (Stefan, 26.12.2026, 22:52).
-                if item.replyTo != nil {
+                if item.replyTo != nil, !invite || !joined(item) {
                     Button { Haptics.tap(); replying = item } label: {
                         Text(item.repliedAt == nil ? T("Antworten") : T("Beantwortet")).font(.pt(15, .semibold)).foregroundStyle(item.repliedAt == nil ? Palette.ink : Palette.soft)
                             .padding(.horizontal, 14).frame(height: 34).background(Palette.fill, in: Capsule()).contentShape(Capsule())
@@ -233,6 +234,7 @@ struct InboxView: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background { if invite { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(TagTone.green.fill.opacity(0.75)) } }
         .cardGround(26)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
         .contextMenu { menu(pack) }
@@ -246,6 +248,9 @@ struct InboxView: View {
         }
         .buttonStyle(PressStyle())
     }
+
+    /// Einladung in die Firma, in der ich schon bin: sie ist angenommen.
+    private func joined(_ n: AppNotification) -> Bool { !state.firmName.isEmpty && (n.title ?? "").contains(state.firmName) }
 
     /// Langes Drücken: das Menü des Systems mit allem, was mit der Nachricht geht. Im Archiv nur Kopieren und Zurückholen.
     @ViewBuilder

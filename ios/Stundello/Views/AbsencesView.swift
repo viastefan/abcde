@@ -414,7 +414,7 @@ struct AbsencesView: View {
 
     private func choice(_ t: String, main: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(t).font(Typo.strong).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
+            Text(t).font(Typo.strong).foregroundStyle(main ? Palette.keyGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)

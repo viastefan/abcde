@@ -65,6 +65,8 @@ struct AvenConsentToggle: View {
     /// Kurz (Stefan, 31.12.2026, 02:10: „viel zu viel Text"): nur der Schalter. Der Satz steht im Blatt, das beim Einschalten
     /// und hinter „Was heißt das?" aufgeht. Eingeschaltet wird erst dort, mit dem Satz vor Augen.
     var brief = false
+    /// Meldet den Stand: Nello oben freut sich oder versteckt sich.
+    var changed: ((Bool) -> Void)? = nil
     @EnvironmentObject private var state: AppState
     @State private var on = false
     @State private var loaded = false
@@ -90,6 +92,8 @@ struct AvenConsentToggle: View {
             }
         }
         .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, brief ? 2 : 12)
+        .onChange(of: on) { _, now in changed?(now) }
+        .onChange(of: loaded) { _, _ in changed?(on) }
         .task {
             if let p: PrivacyOverview = try? await state.api.get("api/privacy") { on = p.aiConsentAt != nil; loaded = true }
         }
@@ -154,6 +158,7 @@ struct NelloModelPage: View {
     @EnvironmentObject private var state: AppState
     @State private var free = NelloFree.on
     @State private var cheer = 0
+    @State private var away = false
 
     private var deeds: [NelloFree.Deed] { NelloFree.deeds.filter { !$0.leadOnly || state.lens == .admin } }
 
@@ -161,13 +166,15 @@ struct NelloModelPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // Figur statt Erklärtext (Stefan, 31.12.2026, 02:10): ein Satz, der Rest steht hinter „Was heißt das?".
+                // Ausgeschaltet ist er traurig und lugt nur noch halb hinter der Karte hervor (01.01.2027, 14:03).
                 VStack(spacing: 8) {
-                    NelloFigure(size: 148, cheer: cheer)
-                    Text(T("Ich frage, bevor etwas rausgeht.")).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if away { Text(T("Schade. Ich warte hier auf dich.")).font(Typo.body).foregroundStyle(Palette.soft).transition(.opacity) }
+                    NelloFigure(size: 148, cheer: cheer, off: away)
+                    if !away { Text(T("Ich frage, bevor etwas rausgeht.")).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true).transition(.opacity) }
                 }
-                .frame(maxWidth: .infinity)
-                Card(padding: 8) { AvenConsentToggle(brief: true) }
+                .frame(maxWidth: .infinity).padding(.bottom, away ? -22 : 0)
+                Card(padding: 8) { AvenConsentToggle(brief: true) { now in withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { away = !now } } }.zIndex(1)
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("Ohne Nachfrage")).sectionHead()
                     VStack(spacing: 0) {

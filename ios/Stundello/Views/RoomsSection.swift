@@ -271,10 +271,10 @@ struct RoomsSection: View {
             VStack(spacing: 8) {
                 Button { Haptics.tap(); telling = true } label: {
                     HStack(spacing: 8) {
-                        if model.busy { ProgressView().tint(soft ? Palette.ink : Palette.startGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
+                        if model.busy { ProgressView().tint(soft ? Palette.ink : Palette.keyGlyph) } else { Image(systemName: "mic.fill").font(.mark(16, .semibold)) }
                         Text(T("Nello erzählen")).font(.pt(17, .semibold))
                     }
-                    .foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 48).background(soft ? Palette.wellKey : Palette.action, in: Capsule())
+                    .foregroundStyle(soft ? Palette.ink : Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(soft ? Palette.wellKey : Palette.action, in: Capsule())
                 }
                 .buttonStyle(PressStyle()).disabled(model.busy)
                 Button { Haptics.tap(); walk = true } label: {
@@ -340,7 +340,7 @@ struct RoomsSection: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.85)
                         Spacer(minLength: 0)
-                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(soft ? Palette.ink : Palette.startGlyph).frame(width: 38, height: 38).background(soft ? Palette.fill : Palette.calm, in: Circle())
+                        Image(systemName: "mic.fill").font(.mark(15, .bold)).foregroundStyle(soft ? Palette.ink : Palette.keyGlyph).frame(width: 38, height: 38).background(soft ? Palette.fill : Palette.action, in: Circle())
                     }
                     .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 11).cardGround(26).contentShape(Rectangle())
                 }
@@ -724,7 +724,7 @@ struct RoomPage: View {
                 if let symbol { Image(systemName: symbol).font(.mark(16, .semibold)) }
                 Text(title).font(.pt(17, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
             }
-            .foregroundStyle(main ? Palette.startGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
+            .foregroundStyle(main ? Palette.keyGlyph : Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.action : Palette.surface, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(model.busy).opacity(model.busy ? 0.6 : 1)
     }
@@ -899,17 +899,21 @@ struct RoomChips: View {
 
     private var line: some View {
         Button { Haptics.tap(); open = true } label: {
-            HStack(spacing: 9) {
+            HStack(spacing: 12) {
                 if let first = list.first {
-                    PrioTag(index: first.index, size: 26)
-                    Text(first.name).font(.pt(17, .medium)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
+                    PrioTag(index: first.index, size: 34)
+                    // Zwei klare Zeilen statt einer langen (Stefan, 01.01.2027, 14:16: „übersichtlicher, auch Behandlungsräume, Prioritäten").
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(first.name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
+                        Text(list.count > 2 ? T("Zuerst, danach %d weitere", list.count - 1) : list.count == 2 ? T("Zuerst, danach %@", list[1].name) : T("Zuerst dran"))
+                            .font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.numericText())
+                    }
                 }
-                // Kein „5 Räume" mit Pfeil mehr (Stefan, 26.12.2026, 23:23): nur leise hinter dem Namen, wie viele noch folgen. Ein Tipp zeigt alle.
-                if list.count > 1 { Text(T("und %d weitere", list.count - 1)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize().contentTransition(.numericText()) }
+                // Ein Tipp zeigt alle.
                 Spacer(minLength: 0)
             }
             // Ohne grauen Kasten: die Karte ist schon die Fläche, und der Name hat Platz (Stefan, 26.12.2026, 20:55).
-            .frame(height: 32).frame(maxWidth: .infinity).contentShape(Rectangle())
+            .frame(minHeight: 44).frame(maxWidth: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .ignore).accessibilityLabel([T("Alle Räume"), list.map(\.name).joined(separator: ", ")].joined(separator: ": ")).accessibilityAddTraits(.isButton)

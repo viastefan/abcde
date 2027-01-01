@@ -47,8 +47,8 @@ struct SiteInviteField: View {
                     .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done)
                     .focused($focus).onSubmit(add).fieldStyle()
                 Button(action: add) {
-                    Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(width: 52, height: 52).background(Palette.calm, in: Circle())
+                    Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.keyGlyph)
+                        .frame(width: 52, height: 52).background(Palette.action, in: Circle())
                 }
                 .buttonStyle(PressStyle()).disabled(SiteGuest.clean(text) == nil).opacity(SiteGuest.clean(text) == nil ? 0.35 : 1)
                 .accessibilityLabel(T("Hinzufügen"))
