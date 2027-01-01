@@ -360,8 +360,10 @@ class RundgangTest {
         device.setOrientationNatural()
         Thread.sleep(1_500)
         finish("ma-ende")
-        // Ist damit alles für heute erledigt, steht die Tages-Zusammenfassung da und der Start heißt „Woanders starten".
-        find(s(R.string.start_shift), 12_000) ?: need(s(R.string.start_elsewhere), 20_000)
+        // Ist damit alles für heute erledigt, steht die Tages-Zusammenfassung da, ohne Taste (31.12.2026, 23:10).
+        val over = System.currentTimeMillis() + 30_000
+        while (System.currentTimeMillis() < over && !finished() && look(s(R.string.start_shift)) == null) Thread.sleep(1_000)
+        assertTrue("Nach dem Beenden: weder Tageskarte noch nächster Einsatz", finished() || look(s(R.string.start_shift)) != null)
         photo("ma-fertig")
         tabs("ma", isLead = false)
         chat("ma")
