@@ -15,7 +15,7 @@
 .drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .drei article { min-width: 0; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--heben); } .drei article > h3 { margin: 26px 26px 0; } .drei article > p { max-width: 24em; margin: 0 26px; font-size: var(--t2); line-height: 1.4; color: var(--t2f); }
 /* Der blaue Kasten in der Mitte ist zurück (Stefan, 31.12.2026, 10:56), jetzt ohne gemaltes Bild dahinter. */
-.drei article:nth-child(2) { background: linear-gradient(172deg, #1434a6 0%, #1c50cf 46%, #2b78f0 78%, #69aefc 112%); box-shadow: none; } .drei article:nth-child(2) > h3 { color: #fff; } .drei article:nth-child(2) > p { color: rgb(255 255 255 / .88); } @media (max-width: 820px) { .drei.drei article:nth-child(2) > div { height: 316px; } }
+.drei article:nth-child(2) { background: url(/media/neu/korn/kasten.webp?v=1) center / cover #0c6cf0; box-shadow: none; } .drei article:nth-child(2) > h3 { color: #fff; } .drei article:nth-child(2) > p { color: rgb(255 255 255 / .88); } @media (max-width: 820px) { .drei.drei article:nth-child(2) > div { height: 316px; } }
 .drei article > div { position: relative; flex: none; height: clamp(270px, 22vw, 330px); margin-top: auto; } .drei article > div > * { inset: 24px 0 0; }
 @media (max-width: 1020px) { .gross > p { max-width: calc((100% - 66px) / 2); } }
 @media (max-width: 820px) {

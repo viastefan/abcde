@@ -50,7 +50,7 @@
 .karte.karte form, .karte.karte form:focus-within { height: 48px; padding: 0 5px 0 18px; background: #f0f0f3; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; } .karte.karte form:focus-within { background: #ebebef; }
 .karte.karte form button { width: 38px; height: 38px; background: var(--taste); box-shadow: none; } .karte.karte input::placeholder { color: #8a8a92; }
 .karte .vor { align-self: stretch; justify-content: flex-start; gap: 5px; } .karte .vor :is(a, button) { height: 28px; padding: 0 10px; border-radius: 10px; background: #f0f0f3; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-weight: 500; color: #2c2c31; } .karte .vor :is(a, button):hover { background: #e7e7eb; }
-.fuss > small { color: var(--leise); } .karte .start h2 { font-weight: 575 !important; }
+.fuss > small { color: var(--leise); } .karte .start h2 { font-weight: var(--gh2) !important; }
 @media (max-width: 560px) { .karte.karte { background: rgb(255 255 255 / .86); } }
 
 /* ===== Stand 31.12.2026, 4 Uhr (Stefan): der Hintergrund wird nur leicht abgedunkelt, die Karte ist klares flüssiges Glas ohne jeden Farbschleier (kein Verlauf im Hintergrund, die Seite dahinter wird entfärbt), Schrift und Tasten größer und ruhiger. ===== */
