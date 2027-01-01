@@ -8,6 +8,7 @@ export type Farben = { c: [string, string, string, string]; /** Richtung, Dichte
 /** Die Paletten. Je Fläche genau eine Farbe, von hell bis dunkel: meistens Blau, dazu Sand und Rosa („nicht so viel Farben"). `himmel`, `leiste` und `zart` sind für dunkle Schrift. */
 export const KORN = {
   blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62, um: [0.7, 1.3] },
+  kasten: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 5.2, k: 2.1, s: 2.4, korn: 0.62, um: [11.6, 1.2] },
   tief: { c: ["#1a3fd0", "#2f62f0", "#071040", "#7fa6ff"], r: 1.1, k: 2.2, s: 2.2, korn: 0.66, um: [5.4, 2.6] },
   himmel: { c: ["#cfe3fd", "#e8f2ff", "#a5ccfa", "#fbfdff"], r: 1.2, k: 2.4, s: 1.4, korn: 0.62 },
   leiste: { c: ["#d3e4fd", "#eaf2ff", "#8fbdf8", "#f6faff"], r: 1.4, k: 2.2, s: 0.9, korn: 0.6 },
