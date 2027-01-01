@@ -4,6 +4,7 @@
  * Mit Freigabe wird nichts ausgeführt: der Wunsch liegt in der App, bis die Person ihn bestätigt oder verwirft.
  */
 import { randomUUID } from "crypto";
+import { MORE_TITLES } from "./mcp/titel";
 import { notifyUser } from "./notify";
 import { getJson, listJson, putJson, updateJson } from "./store";
 
@@ -35,6 +36,7 @@ export async function setKiMode(companyId: string, email: string | null, mode: K
 }
 
 const NAMES: Record<string, string> = {
+  ...MORE_TITLES,
   schifta_correction_create: "Zeit nachtragen", schifta_complaint_create: "Beanstandung melden", schifta_material_order: "Material melden", schifta_form_submit: "Formular einreichen",
   schifta_absence_request: "Abwesenheit beantragen", schifta_note_create: "Notiz anlegen", schifta_task_create: "Aufgabe anlegen", schifta_schedule_create: "Schicht planen", schifta_schedule_move: "Schicht verschieben",
   schifta_chat_send: "Nachricht senden", schifta_announcement_create: "Ansage senden", schifta_rooms_set: "Räume ordnen", schifta_team_invite: "Person einladen", schifta_site_create: "Objekt anlegen", schifta_import: "Liste übernehmen", schifta_report_create: "Kunden-Bericht erstellen",
@@ -55,12 +57,13 @@ const say = (v: unknown): string => {
 };
 /** Der Wunsch in Worten, jede Angabe in einer Zeile. Unbekannte Angaben stehen mit ihrem Namen da: nichts bleibt verborgen. */
 export function describeWish(tool: string, args: Record<string, unknown>): { title: string; lines: string[] } {
-  const lines = Object.entries(args).flatMap(([k, v]) => { const t = say(v).slice(0, 400); return t && !["templateId", "id", "consent"].includes(k) ? [`${LABELS[k] || k}: ${t}`] : []; });
+  const lines = Object.entries(args).flatMap(([k, v]) => { const t = say(v).slice(0, 400); return t && !["templateId", "id", "consent", "entryId", "taskId", "deviceId", "keyId", "complaintId", "ratingId", "noteId", "orderId", "contractId"].includes(k) ? [`${LABELS[k] || k}: ${t}`] : []; });
   return { title: NAMES[tool] || tool.replace(/^schifta_/, "").replace(/_/g, " "), lines };
 }
 
-export async function addWish(input: Omit<KiWish, "id" | "status" | "createdAt" | "title" | "lines">): Promise<KiWish> {
-  const wish: KiWish = { ...input, ...describeWish(input.tool, input.args), id: randomUUID(), status: "wartet", createdAt: new Date().toISOString() };
+export async function addWish(input: Omit<KiWish, "id" | "status" | "createdAt" | "title" | "lines"> & { about?: string }): Promise<KiWish> {
+  const { about, ...rest } = input, told = describeWish(input.tool, input.args);
+  const wish: KiWish = { ...rest, ...told, lines: about ? [about, ...told.lines] : told.lines, id: randomUUID(), status: "wartet", createdAt: new Date().toISOString() };
   await putJson(wishPath(input.companyId, input.userEmail, wish.id), wish);
   await notifyUser({ userEmail: input.userEmail, companyId: input.companyId, kind: "ki.wartet", title: `${input.client} möchte etwas eintragen`, body: `${wish.title}${wish.lines.length ? `: ${wish.lines.slice(0, 3).join(", ")}` : ""}` }).catch(() => undefined);
   return wish;

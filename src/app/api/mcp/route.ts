@@ -7,6 +7,7 @@
  * wird im Audit-Log (action „mcp.call") und in der Protokoll-Kette
  * festgehalten.
  */
+import { pinAction } from "@/lib/mcp/mehr";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { clientOf, READ_ONLY_TOOLS, recordActivity, refOf } from "@/lib/ai-activity";
@@ -140,7 +141,8 @@ export async function POST(req: Request) {
           : {};
       // „Erst freigeben" eingestellt: der Wunsch wartet in der App, ausgeführt wird hier nichts (lib/ki-freigabe).
       if (name !== "schifta_report" && !READ_ONLY_TOOLS.has(name) && MCP_TOOLS.some((t) => t.name === name) && (await kiModes(ctx.company.id, token.userEmail)).effective === "freigabe") {
-        const wish = await addWish({ companyId: ctx.company.id, userEmail: token.userEmail, tool: name, args, clientKey: client.key, client: client.name, tokenId: token.id });
+        const pinned = await pinAction(ctx, name, args);
+        const wish = await addWish({ companyId: ctx.company.id, userEmail: token.userEmail, tool: name, args: pinned.input, about: pinned.text, clientKey: client.key, client: client.name, tokenId: token.id });
         await recordAudit({ actorEmail: token.userEmail, actorName: `${token.userName} (KI-Verbindung)`, targetEmail: token.userEmail, action: "mcp.wartet", summary: `${client.name} möchte: ${wish.title}. Wartet auf Freigabe.` }).catch(() => undefined);
         return rpcResult(id, {
           content: [{ type: "text", text: JSON.stringify({ status: "wartet_auf_freigabe", was: wish.title, hinweis: "Noch nicht eingetragen. Die Person muss es in Stundello freigeben (Mitteilung oder „KI verbinden“). Sag ihr das in einem Satz und behaupte nicht, es sei erledigt." }) }],

@@ -7,6 +7,7 @@
  *     denselben Bericht live fortschreiben (läuft → abgeschlossen).
  * Inhalte sind gekürzt, Geheimnisse werden nie gespeichert.
  */
+import { MORE_READ } from "./mcp/titel";
 import { randomUUID } from "crypto";
 import { getJson, listJson, putJson } from "./store";
 
@@ -140,4 +141,4 @@ export async function listActivity(companyId: string, limit = 60): Promise<AiAct
 }
 
 /** Nur lesen: läuft ohne Rückfrage, bei Nello (api/ai/ask) wie bei verbundenen KIs (api/mcp). Neue Lese-Werkzeuge hier eintragen, sonst fragt Nello „Soll ich das tun?". */
-export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates", "schifta_sites_list", "schifta_live", "schifta_absences_list", "schifta_forms_list", "schifta_rooms_list", "schifta_replacement_find", "schifta_missing_list", "schifta_corrections_list"]);
+export const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates", "schifta_sites_list", "schifta_live", "schifta_absences_list", "schifta_forms_list", "schifta_rooms_list", "schifta_replacement_find", "schifta_missing_list", "schifta_corrections_list", ...MORE_READ]);

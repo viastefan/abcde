@@ -13,6 +13,7 @@
  * Alles Verändernde braucht immer die ausdrückliche Bestätigung der
  * Person (siehe /api/ai/ask) — auch in Ultra.
  */
+import { MORE_BASE, MORE_READ, MORE_TEAM } from "../mcp/titel";
 import { tarifIdOf, type TarifId } from "../tarif";
 
 export const READ_TOOLS = [
@@ -28,10 +29,11 @@ export const READ_TOOLS = [
   "schifta_forms_list",
   "schifta_missing_list",
   "schifta_corrections_list",
+  ...MORE_READ,
 ] as const;
 /** Geht in jedem Tarif: von Hand ist es das auch. */
 // Einladen gehört zum Grundumfang: ohne Team geht nichts (17.12.2026, vorher stand es in keiner Stufe und lief nie).
-const BASE_TOOLS = ["schifta_site_create", "schifta_team_invite", "schifta_absence_request", "schifta_busy_set", "schifta_busy_clear", "schifta_correction_create", "schifta_complaint_create", "schifta_material_order", "schifta_form_submit"] as const;
+const BASE_TOOLS = [...MORE_BASE, "schifta_site_create", "schifta_team_invite", "schifta_absence_request", "schifta_busy_set", "schifta_busy_clear", "schifta_correction_create", "schifta_complaint_create", "schifta_material_order", "schifta_form_submit"] as const;
 const TEAM_TOOLS = [
   "schifta_schedule_create",
   "schifta_task_create",
@@ -47,6 +49,7 @@ const TEAM_TOOLS = [
   "schifta_missing_decide",
   "schifta_absence_decide",
   "schifta_correction_decide",
+  ...MORE_TEAM,
 ] as const;
 const ULTRA_TOOLS = ["schifta_plan_auto"] as const;
 
@@ -64,11 +67,12 @@ export type AiPlan = {
 const ABILITIES: Record<TarifId, string[]> = {
   free: ["Fragen zu Team, Plan, Aufgaben und Zeiten beantworten"],
   team: [
-    "Einsätze und Aufgaben anlegen",
+    "Einsätze und Aufgaben anlegen, ändern und absagen",
     "Nachrichten und Ansagen ans Team schicken",
     "Berichte erstellen",
     "Ersatz finden und einteilen, Urlaub und Nachträge entscheiden",
     "Notizen und Schäden an Objekten festhalten",
+    "Geräte, Schlüssel, Material, Objekte, Verträge und Rechnungen pflegen",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
     "Live mit Nello sprechen",
   ],
