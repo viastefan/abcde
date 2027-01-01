@@ -101,6 +101,16 @@ step("App: vor dem Ja ist nichts passiert", !(await seiner()).some((e) => e.requ
 await call(stefan.c, "POST", "/api/ai/ask", { confirm: true, pendingId: frage.pendingId }); step("App: nach dem Ja ist die Absage da", (await seiner()).some((e) => e.request?.kind === "absage"));
 const kf = (await call(kunde.c, "POST", "/api/ai/ask", { text: "Bitte sag den nächsten Termin ab" })).d; step("Kunde in der App: Karte", Boolean(kf.pendingId), kf);
 const kj = (await call(kunde.c, "POST", "/api/ai/ask", { confirm: true, pendingId: kf.pendingId })).d; step("Kunde in der App: gesendet", kj.actions?.length === 1, kj);
+// Früher anfangen: Anfrage, Nellos Prüfung, Push, Freigabe, einmal nachfragen
+const spaet = (h) => { const d = new Date(Date.now() + h * 36e5), f = (o) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", ...o }).format(d); return { date: f({}), time: new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d) }; };
+const bald = spaet(3), ende = spaet(5), e1 = (await C("stundello_schedule_create", { forEmail: "Lena", date: bald.date, startTime: bald.time, endTime: ende.time, title: "Praxis Dr. Sommer", label: "Praxis Dr. Sommer" })).d.entry;
+const fr = await call(lena.c, "POST", "/api/shifts/release", { why: "frueher", entryId: e1?.id }); step("Früher anfangen: angefragt, Nello hat geprüft", fr.s === 201 && Boolean(fr.d.release?.check?.text), fr.d);
+step("Leitung bekommt die Mitteilung", (await post(chef.c)).some((n) => /Lena möchte früher anfangen/.test(n.title)));
+step("Sofort noch einmal nachfragen geht nicht", (await call(lena.c, "POST", "/api/shifts/release", { again: fr.d.release?.id })).d.asked === false);
+step("Ein anderer darf es nicht freigeben", (await call(stefan.c, "PATCH", "/api/shifts/release", { id: fr.d.release?.id, ok: true })).s === 403);
+step("Leitung gibt frei", (await call(chef.c, "PATCH", "/api/shifts/release", { id: fr.d.release?.id, ok: true })).d.release?.status === "frei");
+step("Lena sieht die Freigabe", (await call(lena.c, "GET", "/api/shifts/release")).d.mine?.status === "frei" && (await post(lena.c)).some((n) => n.title === "Du kannst starten"));
+const weit = await C("stundello_schedule_create", { forEmail: "Lena", date: day(6), startTime: "08:00", endTime: "09:00", title: "Praxis Dr. Sommer", label: "Praxis Dr. Sommer" }); step("Mehr als zwölf Stunden vorher: zu früh", (await call(lena.c, "POST", "/api/shifts/release", { why: "frueher", entryId: weit.d.entry?.id })).s === 400);
 // „Erst freigeben": der Wunsch nennt den Termin und trifft genau diesen
 await call(chef.c, "POST", "/api/connectors/wishes", { action: "mode", mode: "freigabe" });
 await call(chef.c, "PATCH", "/api/connectors/wishes", { mode: "freigabe" });
