@@ -34,7 +34,6 @@
   .chat .ich { animation: k-frage var(--takt) infinite both; } .verlauf > :not([data-platz]) .auf { animation: k-auf var(--takt) infinite both; } .kis [aria-checked=true] u::after { animation: k-licht 1.15s infinite cubic-bezier(.5, 0, .4, 1); } .chat header { animation: k-kopf .6s cubic-bezier(.2, 1.1, .3, 1) both; } .auf p { animation: k-antwort var(--takt) infinite both; } .chat small { animation: k-quelle var(--takt) infinite both; } .chat header small { animation: none; }
   .plan > div[data-neu] { animation: k-zeile var(--takt) infinite both; }
   .stunden > div i { animation: k-balken var(--takt) calc(var(--i) * 26ms) infinite both; } .stunden .rolle u { animation: k-rolle var(--takt) calc(var(--i) * 60ms) infinite both; } .wert .rolle u { animation: k-rolle-2 var(--takt) calc(var(--i) * 70ms) infinite both; }
-  .wert { animation: k-wert var(--takt) infinite both; }
   .stand span:first-child { visibility: visible; animation: k-weg var(--takt) infinite both; } .stand span:last-child { animation: k-da var(--takt) infinite both; } .stand svg path { stroke-dasharray: 1; animation: k-haken var(--takt) infinite both; }
 }
 @keyframes k-frage { 0%, 3% { opacity: 0; transform: translateY(10px) scale(.97); } 8%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
@@ -45,8 +44,7 @@
 @keyframes k-zeile { 0%, 36%, 97%, 100% { background: transparent; } 42%, 92% { background: #fff; } }
 @keyframes k-balken { 0%, 3% { transform: scaleY(0); animation-timing-function: cubic-bezier(.2, 1.2, .3, 1); } 14%, 97% { transform: none; } 100% { transform: scaleY(0); } }
 @keyframes k-rolle { 0%, 3% { transform: none; animation-timing-function: cubic-bezier(.16, .9, .2, 1); } 24%, 98% { transform: translateY(calc(var(--z) * -1.1em)); } 100% { transform: none; } }
-@keyframes k-rolle-2 { 0%, 46% { transform: none; animation-timing-function: cubic-bezier(.16, .9, .2, 1); } 66%, 98% { transform: translateY(calc(var(--z) * -1.1em)); } 100% { transform: none; } }
-@keyframes k-wert { 0%, 42% { opacity: 0; transform: translateY(16px) scale(.95); animation-timing-function: cubic-bezier(.2, 1.3, .35, 1); } 48%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes k-rolle-2 { 0%, 10% { transform: none; animation-timing-function: cubic-bezier(.16, .9, .2, 1); } 31%, 98% { transform: translateY(calc(var(--z) * -1.1em)); } 100% { transform: none; } }
 @keyframes k-weg { 0%, 74% { opacity: 1; } 77%, 100% { opacity: 0; } }
 @keyframes k-da { 0%, 75% { opacity: 0; transform: translateY(6px); animation-timing-function: cubic-bezier(.2, 1.4, .35, 1); } 80%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
 @keyframes k-haken { 0%, 78% { stroke-dashoffset: 1; } 84%, 100% { stroke-dashoffset: 0; } }
