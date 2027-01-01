@@ -25,7 +25,7 @@
 .platz.platz[data-frei] { --h: clamp(380px, 60svh, 540px); width: 100%; height: var(--h); } .platz[data-frei] > .figur { position: absolute; z-index: 1; top: 0; left: 50%; margin-left: calc(var(--h) * -.4); }
 .platz[data-frei] > .welle { left: 50%; bottom: auto; top: 50%; width: calc(var(--h) * 1.5); height: calc(var(--h) * 1.5); margin: calc(var(--h) * -.75) 0 0 calc(var(--h) * -.68); transform: scale(.94); } .platz[data-frei][data-spricht] > .welle { transform: none; }
 .taste { position: absolute; z-index: 2; right: 0; bottom: -14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(255 255 255 / .62); color: #8b93a6; transition: color .2s, background .2s; } .platz:hover .taste { background: rgb(255 255 255 / .9); color: #5d6475; } .taste svg { width: 10px; height: 10px; }
-@media (max-width: 820px) { .platz.platz[data-frei] { --h: min(318px, 84vw); margin: 0; } .taste { bottom: -40px; } .platz[data-frei] > .figur { margin-left: calc(var(--h) * -.36); } .platz[data-frei] > .welle { width: calc(var(--h) * 1.36); height: calc(var(--h) * 1.36); margin: calc(var(--h) * -.68) 0 0 calc(var(--h) * -.6); } }
+@media (max-width: 820px) { .platz.platz[data-frei] { --h: min(344px, 90vw); margin: 0 0 calc(var(--h) * -.3 + 26px); } .taste { left: 0; right: auto; bottom: calc(30% + 14px); } .platz[data-frei] > .figur { margin-left: calc(var(--h) * -.36); } .platz[data-frei] > .welle { width: calc(var(--h) * 1.36); height: calc(var(--h) * 1.36); margin: calc(var(--h) * -.68) 0 0 calc(var(--h) * -.6); } }
 
 @media (prefers-reduced-motion: no-preference) {
   .figur { animation: schweben 5.6s ease-in-out infinite alternate; will-change: transform; }
