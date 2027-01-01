@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { actingUser } from "./acting";
 import { findUser, readSessionToken, rememberDemo, SESSION_COOKIE } from "./auth";
 import { sessionExists, touchDeviceSession } from "./sessions";
 import type { SessionUser } from "./types";
@@ -10,6 +11,11 @@ import type { SessionUser } from "./types";
  * ungültig (echter Widerruf statt nur Cookie-Löschen im Browser).
  */
 export async function currentUser(): Promise<SessionUser | null> {
+  const acting = actingUser();
+  if (acting) {
+    const known = await findUser(acting.email);
+    return known && !known.blockedAt ? { ...acting, role: known.role, name: known.name } : null;
+  }
   const jar = await cookies();
   const session = readSessionToken(jar.get(SESSION_COOKIE)?.value);
   if (!session) return null;

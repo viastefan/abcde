@@ -15,7 +15,8 @@ import { findUser } from "../auth";
 import { viewAs } from "../employers";
 import { entriesAt, shiftsAt } from "../workdata";
 import { chatPath, convoKey } from "../chat";
-import { companyById, companyMembers } from "../company";
+import { companyById, companyMembers, leadsCompany } from "../company";
+import { matchPerson, MORE_TOOLS } from "./mehr";
 import type { ApiToken } from "../connectors";
 import { documentPath, storeDocument } from "../documents";
 import { listNotifications, notifyUser } from "../notify";
@@ -93,9 +94,11 @@ export async function contextFromToken(token: ApiToken): Promise<McpContext | nu
   if (!account || account.blockedAt) return null;
   const company = await companyById(token.companyId);
   if (!company) return null;
-  const isAdmin = company.ownerEmail === account.email.toLowerCase();
+  const owns = company.ownerEmail === account.email.toLowerCase();
   // Das Token gilt für SEINE Firma, egal welcher Arbeitgeber in der App gewählt ist.
-  const user = isAdmin ? account : viewAs(account, company.id);
+  const user = owns ? account : viewAs(account, company.id);
+  // Eingeladene Leitungen dürfen hier dasselbe wie in der App (01.01.2027, vorher nur die Inhaberin).
+  const isAdmin = owns || Boolean(user && leadsCompany(user, company));
   // Mitglied dieser Firma? Clients (Auftraggeber) sind ausgenommen.
   if (!user || (!isAdmin && (user.memberRole || "worker") === "client")) return null;
   const owner = await findUser(company.ownerEmail);
@@ -108,7 +111,7 @@ export async function contextFromUser(
   company: Company,
 ): Promise<McpContext> {
   const owner = await findUser(company.ownerEmail);
-  const isAdmin = user.role === "lead" && company.ownerEmail === user.email.toLowerCase();
+  const isAdmin = leadsCompany(user, company);
   return { user, company, owner, isAdmin, viaLabel: " (App-KI)" };
 }
 
@@ -133,15 +136,11 @@ async function resolveTarget(
   forEmail: unknown,
 ): Promise<{ person: Person } | { error: string }> {
   const people = await team(ctx);
-  const wanted =
-    typeof forEmail === "string" && forEmail.trim()
-      ? forEmail.trim().toLowerCase()
-      : ctx.user.email.toLowerCase();
-  if (wanted !== ctx.user.email.toLowerCase() && !ctx.isAdmin) {
-    return { error: "Für andere Personen darf nur ein Admin arbeiten." };
-  }
-  const person = people.find((p) => p.email === wanted);
-  if (!person) return { error: "Die Person gehört nicht zu dieser Firma." };
+  const mine = ctx.user.email.toLowerCase();
+  const hit = typeof forEmail === "string" && forEmail.trim() ? matchPerson(people, forEmail) : people.find((p) => p.email === mine) || { error: "Die Person gehört nicht zu dieser Firma." };
+  if ("error" in hit) return ctx.isAdmin ? hit : { error: "Für andere Personen darf nur ein Admin arbeiten." };
+  if (hit.email !== mine && !ctx.isAdmin) return { error: "Für andere Personen darf nur ein Admin arbeiten." };
+  const person = people.find((p) => p.email === hit.email)!;
   return { person };
 }
 
@@ -203,7 +202,7 @@ export type ToolDef = {
 const personProp = {
   forEmail: {
     type: "string",
-    description: "E-Mail der Person (leer = die handelnde Person selbst; andere nur als Admin).",
+    description: "E-Mail oder Name der Person (leer = die handelnde Person selbst; andere nur als Leitung).",
   },
 };
 
@@ -539,16 +538,17 @@ export const MCP_TOOLS: ToolDef[] = [
       type: "object",
       required: ["toEmail", "body"],
       properties: {
-        toEmail: { type: "string", description: "E-Mail der Person aus dem Team" },
+        toEmail: { type: "string", description: "E-Mail oder Name der Person aus dem Team" },
         body: { type: "string", description: "Nachrichtentext" },
       },
     },
     async run(ctx, args) {
       const people = await team(ctx);
-      const to = typeof args.toEmail === "string" ? args.toEmail.trim().toLowerCase() : "";
+      const hit = matchPerson(people, args.toEmail);
+      const to = "error" in hit ? "" : hit.email;
       const person = people.find((p) => p.email === to);
       if (!person || to === ctx.user.email.toLowerCase()) {
-        const error = "Person nicht im Team gefunden.";
+        const error = "error" in hit ? hit.error : "Person nicht im Team gefunden.";
         return { ok: false, data: { error }, summary: error };
       }
       const text = typeof args.body === "string" ? args.body.trim().slice(0, 2000) : "";
@@ -837,7 +837,7 @@ export const MCP_TOOLS: ToolDef[] = [
         date: { type: "string", description: "Neues Datum YYYY-MM-DD (optional)" },
         startTime: { type: "string", description: "Neuer Beginn HH:MM (optional)" },
         endTime: { type: "string", description: "Neues Ende HH:MM (optional)" },
-        toEmail: { type: "string", description: "E-Mail der Person, die den Einsatz übernimmt (optional)" },
+        toEmail: { type: "string", description: "E-Mail oder Name der Person, die den Einsatz übernimmt (optional)" },
       },
     },
     async run(ctx, args) {
@@ -851,7 +851,8 @@ export const MCP_TOOLS: ToolDef[] = [
         return { ok: false, data: { error }, summary: error };
       }
       const people = await team(ctx);
-      const toEmail = typeof args.toEmail === "string" && args.toEmail.trim() ? args.toEmail.trim().toLowerCase() : found.entry.userEmail.toLowerCase();
+      const given = typeof args.toEmail === "string" && args.toEmail.trim() ? matchPerson(people, args.toEmail) : null;
+      const toEmail = given ? ("error" in given ? "" : given.email) : found.entry.userEmail.toLowerCase();
       const target = people.find((p) => p.email === toEmail);
       if (!target) {
         const error = "Die Person gehört nicht zu dieser Firma.";
@@ -982,7 +983,8 @@ export const MCP_TOOLS: ToolDef[] = [
     async run(ctx, args) {
       if (!ctx.isAdmin) return failed({ error: "Das entscheidet die Leitung." });
       const { ausfallDecide } = await import("../ausfall-do");
-      const r = await ausfallDecide(ctx.user, ctx.company, true, { id: args.entryId, email: args.forEmail, decision: args.decision, to: args.toEmail, comesAt: args.comesAt });
+      const people = await team(ctx), mail = (v: unknown) => { const p = typeof v === "string" && v ? matchPerson(people, v) : null; return p && !("error" in p) ? p.email : v; };
+      const r = await ausfallDecide(ctx.user, ctx.company, true, { id: args.entryId, email: mail(args.forEmail), decision: args.decision, to: mail(args.toEmail), comesAt: args.comesAt });
       if (!r.body.ok || !r.body.record) return failed(r.body);
       const k = r.body.record;
       const words = k.decision === "ersatz" ? `${k.toName} springt für ${k.name} ein` : k.decision === "kommt" ? `${k.name} kommt um ${k.comesAt} Uhr` : `${k.name}: ${k.decision}`;
@@ -1343,6 +1345,7 @@ export const MCP_TOOLS: ToolDef[] = [
       return planRange(ctx, args, true);
     },
   },
+  ...MORE_TOOLS,
 ];
 
 /** Gemeinsamer Ablauf für Plan-Vorschlag (Team) und Auto-Einteilung (Ultra). */
