@@ -165,7 +165,7 @@ export default function TropfenKopf({ children }: { children: ReactNode }) {
       });
     };
     const lauf = (jetzt: number) => {
-      const dt = Math.min((jetzt - vorher) / 1000, 0.05);
+      const dt = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.05));
       vorher = jetzt; zeit += dt;
       // Erst wenn es wirklich zäh ist (unter rund 21 Bilder je Sekunde), etwas gröber malen. 30 je Sekunde sind kein Zeichen dafür: so taktet das iPhone im Stromsparmodus immer (Stefan, 31.12.2026: „voll unscharf“).
       if (da && jetzt - letzte < 400) { langsam += ((jetzt - letzte > 47 ? 1 : 0) - langsam) * 0.03; if (langsam > 0.8 && guete > 0.55) { guete *= 0.8; langsam = 0; messen(); } }

@@ -36,7 +36,7 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
     const dreh = new Feder(26, 8), twist = new Feder(20, 4.4), nick = new Feder(40, 8), hoch = new Feder(70, 7), arm = new Feder(60, 9), links = new Feder(34, 4), bx = new Feder(90, 17), by = new Feder(90, 17), stelle = new Feder(9, 5);
     const lauf = (jetzt: number) => {
       uhr = 0; if (aus || !da || !n || n.gl.isContextLost()) return;
-      const dt = Math.min((jetzt - vorher) / 1000, 0.04), S = stand.current; vorher = jetzt; t += dt;
+      const dt = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.04)), S = stand.current; vorher = jetzt; t += dt;
       const frei = 1 - Math.min(1, Math.max(0, 1 - (jetzt - maus.ab - 1400) / 900)), nah = 1 - frei; // folgt dem Zeiger, danach wieder von selbst
       const weg = wandert ? Math.sin(t * 0.42) : 0, gang = wandert ? Math.cos(t * 0.42) : 0;
       const zielD = frei * (0.36 * Math.sin(t * 0.62) + 0.12 * Math.sin(t * 1.31 + 1) + 0.16 * gang) + nah * maus.x * 0.62, zielN = frei * 0.05 * Math.sin(t * 0.8 + 0.6) + nah * maus.y * 0.2;
