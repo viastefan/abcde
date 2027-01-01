@@ -18,7 +18,7 @@ export default function Spot({ name, lang }: { name: SpotName; lang: string }) {
     const el = ref.current!, feld = el.closest<HTMLElement>("[data-feld]")!, knopf = feld.querySelector("input")!, reihe = feld.parentElement!, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let spiel: { setzen(t: number): void; masse(): void; weg(): void } | null = null, uhr = 0, vorher = 0, t = 0, da = false, raus = 0, lebt = true, holt = false;
     const halt = () => { cancelAnimationFrame(uhr); uhr = 0; };
-    const lauf = (jetzt: number) => { uhr = requestAnimationFrame(lauf); const d = Math.min((jetzt - vorher) / 1000, 0.1); vorher = jetzt; if (document.hidden) return; t += d; spiel?.setzen(t); };
+    const lauf = (jetzt: number) => { uhr = requestAnimationFrame(lauf); const d = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.1)); vorher = jetzt; if (document.hidden) return; t += d; spiel?.setzen(t); };
     const stand = async () => {
       window.clearTimeout(raus);
       if (!da || !knopf.checked) { halt(); if (!knopf.checked && spiel) raus = window.setTimeout(() => { spiel?.weg(); spiel = null; delete el.dataset.da; }, 900); return; }

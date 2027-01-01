@@ -71,7 +71,7 @@ export default function Wisch({ foto, texte, gutschein: k }: { foto: string; tex
     /** Die Bahnen, die das Tuch von selbst zieht: erst eine über die Ecke, später alles. */
     const probe = (q: number) => { const a = q * Math.PI * 1.5; const r = K.getBoundingClientRect(), o = F.getBoundingClientRect(); ziehen(r.left - o.left + r.width * (0.1 + 0.8 * q), r.top - o.top + r.height * (0.24 - 0.13 * Math.sin(a * 1.6))); }, alles = (q: number) => { const a = q * Math.PI * 7; ziehen(w * (0.5 - 0.47 * Math.cos(a)), h * (0.06 + 0.9 * q)); };
     const schritt = (z: number) => {
-      const dt = Math.min(0.05, (z - vorher) / 1000); vorher = z; lauf = 0; if (aus || !glas) return; if (!beginn) beginn = z;
+      const dt = Math.max(0, Math.min(0.05, (z - vorher) / 1000)); vorher = z; lauf = 0; if (aus || !glas) return; if (!beginn) beginn = z;
       const s1 = (z - beginn) / 1000;
       if (!hand && !ende) { if (s1 > 0.8 && s1 < 2.1) probe(1 - (1 - (s1 - 0.8) / 1.3) ** 3); else if (s1 >= 2.1 && s1 < 7.5) { if (letzt) { letzt = null; setTipp(true); } } else if (s1 >= 7.5) { setTipp(false); const q = (s1 - 7.5) / 3; for (let i = 3; i >= 0; i--) alles(Math.min(1, Math.max(0, q - i * 0.004))); if (q >= 1) fertig(); } }
       if (hand && !ende && z - zuletzt > 5000) { hand = false; beginn = z - 7500; } // aufgehört: das Tuch macht fertig

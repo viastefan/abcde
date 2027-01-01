@@ -31,11 +31,12 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const c = cv.current!, maus = { x: 0, y: 0, ab: -1e9 };
-    let aus = false, uhr = 0, da = false, geladen = false, vorher = 0, t = 1.2, oben = window.scrollY, n: Awaited<ReturnType<typeof nello3d>> = null, lid = 1, zwinkern = 2.6, ist: Wer | null = null, dreher = 1, gewechselt = true, naechster: Wer = "weiss", sucht: Wer | null = null;
+    let aus = false, uhr = 0, da = false, geladen = false, vorher = 0, t = 1.2, oben = window.scrollY, n: Awaited<ReturnType<typeof nello3d>> = null, lid = 1, zwinkern = 2.6, ist: Wer | null = null, dreher = 1, gewechselt = true, naechster: Wer = "weiss", sucht: Wer | null = null, geprueft = 0;
+    const fehlt = new Set<Wer>();
     const dreh = new Feder(26, 8), twist = new Feder(20, 4.4), nick = new Feder(40, 8), hoch = new Feder(70, 7), arm = new Feder(60, 9), links = new Feder(34, 4), bx = new Feder(90, 17), by = new Feder(90, 17), stelle = new Feder(9, 5);
     const lauf = (jetzt: number) => {
       uhr = 0; if (aus || !da || !n || n.gl.isContextLost()) return;
-      const dt = Math.min((jetzt - vorher) / 1000, 0.04), S = stand.current; vorher = jetzt; t += dt;
+      const dt = Math.max(0, Math.min((jetzt - vorher) / 1000, 0.04)), S = stand.current; vorher = jetzt; t += dt;
       const frei = 1 - Math.min(1, Math.max(0, 1 - (jetzt - maus.ab - 1400) / 900)), nah = 1 - frei; // folgt dem Zeiger, danach wieder von selbst
       const weg = wandert ? Math.sin(t * 0.42) : 0, gang = wandert ? Math.cos(t * 0.42) : 0;
       const zielD = frei * (0.36 * Math.sin(t * 0.62) + 0.12 * Math.sin(t * 1.31 + 1) + 0.16 * gang) + nah * maus.x * 0.62, zielN = frei * 0.05 * Math.sin(t * 0.8 + 0.6) + nah * maus.y * 0.2;
@@ -43,9 +44,9 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
       if (S.stoss) { hoch.v -= 0.62; S.stoss = 0; }
       hoch.v += zug * 0.35; nick.v += zug * 0.5;
       const soll = dreher >= 1 ? S.wer : null; // erst fertig drehen, dann der nächste Wechsel
-      for (const w of [S.wer, S.danach]) if (w && !n.hat(w) && !sucht) { sucht = w; n.laden(w).catch(() => false).finally(() => { sucht = null; }); }
+      for (const w of [S.wer, S.danach]) if (w && !n.hat(w) && !fehlt.has(w) && !sucht) { sucht = w; n.laden(w).catch(() => { fehlt.add(w); }).finally(() => { sucht = null; }); }
       if (soll && soll !== ist && n.hat(soll)) { if (ist) { dreher = 0; gewechselt = false; hoch.v -= 0.5; naechster = soll; } else ist = soll; }
-      if (dreher < 1) { dreher = Math.min(1, dreher + dt / 0.86); if (!gewechselt && dreher >= 0.5) { ist = naechster; gewechselt = true; hoch.v += 0.35; } }
+      if (dreher < 1) { dreher = Math.min(1, dreher + dt / 0.86); if (!gewechselt && dreher >= 0.5) { ist = naechster; gewechselt = true; geprueft = 0; hoch.v += 0.35; } }
       const e = dreher < 0.5 ? 4 * dreher ** 3 : 1 - (-2 * dreher + 2) ** 3 / 2, wende = dreher < 1 ? (e < 0.5 ? e : e - 1) * Math.PI : 0;
       const rede = S.redet ? Math.pow(Math.abs(Math.sin(t * 6.4)), 1.4) * (0.6 + 0.4 * Math.sin(t * 2.7)) : 0;
       const d = dreh.zu(zielD, dt), feder = hoch.zu(0.012 * Math.sin(t * 1.55) + rede * 0.022, dt);
@@ -59,6 +60,8 @@ export default function NelloRaum({ winkt, redet, satz, wandert, wer = "weiss", 
         blickX: bx.zu(Math.max(-15, Math.min(15, zielD * 26)), dt), blickY: by.zu(nah * maus.y * 12, dt), lid,
         g: gelenke(ist, t, dreh.v, rede),
       }, ist);
+      // Kommt der Stoff am Gerät nicht an, steht er schwarz da (iPhone, 01.01.2027): dann bleibt das Bild darunter stehen. Nachsehen beim ersten Bild, bei jedem Kostüm und danach jede Sekunde.
+      if (ist && jetzt - geprueft > 1000) { geprueft = jetzt; if (!n.hell(ist)) { delete c.dataset.da; n = null; return; } }
       if (ist && !c.dataset.da) c.dataset.da = "1";
       uhr = requestAnimationFrame(lauf);
     };

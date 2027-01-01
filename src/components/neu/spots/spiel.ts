@@ -13,7 +13,7 @@ const BAU: Record<SpotName, Bau> = { ...A, ...B };
 export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
   wurzel.toggleAttribute("data-hell", HELL.includes(name));
   const el = (tag: string, k: string, wo: HTMLElement) => { const d = document.createElement(tag); d.className = k; wo.appendChild(d); return d; };
-  const farbe = el("canvas", s.farbe, wurzel) as HTMLCanvasElement, hinten = el("div", s.hinten, wurzel), raum = el("div", s.raum, wurzel);
+  const farbe = el("canvas", s.farbe, wurzel) as HTMLCanvasElement, hinten = el("div", s.hinten, wurzel), blende = el("div", s.blende, wurzel), raum = el("div", s.raum, blende);
   let kern = el("div", s.kern, raum), hoch: boolean | null = null, szene: ReturnType<Bau> | null = null, letzte = 0;
   const masse = () => {
     const b = wurzel.clientWidth, h = wurzel.clientHeight; if (!b || !h) return;
@@ -29,5 +29,5 @@ export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
     if (szene.farben && !grund(farbe, szene.farben, z)) { const [a, b, c] = szene.farben.c; farbe.style.background = `linear-gradient(120deg, ${a}, ${b} 45%, ${c})`; }
   };
   masse();
-  return { setzen, masse, weg() { farbe.remove(); hinten.remove(); raum.remove(); } };
+  return { setzen, masse, weg() { farbe.remove(); hinten.remove(); blende.remove(); } };
 }

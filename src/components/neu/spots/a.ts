@@ -1,14 +1,35 @@
-import { KORN, blau } from "@/lib/korn";
+import { KORN, blau, tief } from "@/lib/korn";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { S, bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, type Bau } from "./teile";
 import s from "./spots.module.css";
 
 const NELLO = `<div class="${s.nello}"><img src="/media/nello/hand.webp" alt="" data-hand style="left:74.78%;top:31.64%;width:23.79%;transform-origin:24% 82%"><img src="/media/nello/koerper.webp" alt="" style="left:0;top:0;width:100%"><img src="/media/nello/arm.webp" alt="" data-arm style="left:82.49%;top:58.27%;width:16.74%"><img src="/media/nello/auge-l.webp" alt="" data-auge style="left:30.95%;top:25.82%;width:7.49%"><img src="/media/nello/auge-r.webp" alt="" data-auge style="left:45.7%;top:25.73%;width:7.71%"></div>`;
 
+/** Am Handy schreibt sich die Frage groß und weiß direkt auf den Grund, dann rückt sie nach oben und die drei Leute kommen als breite Zeilen (Stefan, 01.01.2027: die kleine Schrift im Feld war dort nicht zu lesen). */
+const nelloHoch = (kern: HTMLElement, x: Parameters<Bau>[0]["x"]) => {
+  const e = bau(kern, {
+    frage: `<div class="${s.sagt}"><em data-tipp></em><u data-strich></u><em data-rest></em></div>`,
+    reihen: `<div class="${s.reihenH}">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 72)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(46)}</span>` : ""}</div>`).join("")}</div>`,
+  });
+  const q = (w: HTMLElement, k: string) => w.querySelector<HTMLElement>(k)!, tipp = q(e.frage, "[data-tipp]"), rest = q(e.frage, "[data-rest]"), strich = q(e.frage, "[data-strich]"), r = [...e.reihen.querySelectorAll<HTMLElement>("[data-r]")], ok = q(e.reihen, "[data-ok]");
+  return (t: number) => {
+    const n = Math.round(x.frage.length * teil(t, 0.55, 2.9, gerade)), hoch = teil(t, 3.35, 4.25, weich), weg = teil(t, 6.95, 7.5, ein), h = e.frage.offsetHeight, s2 = 1 - 0.42 * hoch;
+    text(tipp, x.frage.slice(0, n)); text(rest, x.frage.slice(n)); stil(strich, "opacity", t > 3.3 ? "0" : t > 0.5 && t < 2.95 ? "1" : Math.floor(t * 2.4) % 2 ? "0" : "1");
+    setz(e.frage, { x: 8 - 270 * (1 - s2), y: -20 * (1 - hoch) + hoch * (-286 + (h * s2) / 2), s: s2, o: teil(t, 0.1, 0.5) * (1 - weg) });
+    setz(e.reihen, { y: 10, s: 1 + 0.3 * weg, o: t > 4 ? 1 - teil(t, 7.25, 7.5) : 0 });
+    r.forEach((z, i) => {
+      const w = teil(t, 4.15 + i * 0.22, 4.95 + i * 0.22), matt = i < 2 ? teil(t, 5.55 + i * 0.16, 5.95 + i * 0.16, weich) : 0, hebt = i === 2 ? teil(t, 5.95, 6.5, feder) : 0;
+      stil(z, "opacity", (w * (1 - 0.5 * matt)).toFixed(3)); stil(z, "transform", `translateY(${((1 - w) * 70).toFixed(1)}px) scale(${(1 - 0.03 * matt).toFixed(4)})`);
+      if (i === 2) stil(z, "box-shadow", `0 30px 50px -24px rgb(3 14 80 / ${(0.7 * hebt).toFixed(2)})`);
+    });
+    stil(ok, "transform", `scale(${teil(t, 6.05, 6.6, feder).toFixed(3)})`); stil(ok, "display", t > 6.02 ? "block" : "none");
+  };
+};
+
 /** Nello: eine Frage, drei Leute, eine Antwort. Der Grund bleibt die ganze Zeit derselbe, nichts deckt ihn zu (Stefan, 31.12.2026). */
 export const nello: Bau = ({ kern, x, hoch }) => {
   const m = hoch ? 0.838 : 1, y0 = hoch ? -70 : -44, W = hoch ? 118 : 164, PL = hoch ? 536 : 840;
-  const e = bau(kern, {
+  const am = hoch ? nelloHoch(kern, x) : null, e = bau(kern, {
     huelle: `<div class="${s.huelle}" data-h style="overflow:hidden"><div style="padding:12px"><div class="${s.eingabe}">${S}<path d="M12 5v14M5 12h14"/></svg><span><em data-tipp style="font-style:normal"></em><u data-strich></u></span><i data-los>${S}<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></i></div></div><div style="padding:14px 34px 16px"><span class="${s.denkt}" data-denkt>${roh(x.schaut)}</span></div><div style="display:grid;gap:10px;padding:0 12px 14px">${([["Marco", x.nein1], ["Anna", x.nein2], ["Lena", x.ja]] as const).map(([n, g], i) => `<div class="${s.reihe}" data-r${i === 2 ? " data-ja" : ""}>${kopf(n, 58)}<b>${n}</b><small>${roh(g)}</small>${i === 2 ? `<span data-ok>${haken(42)}</span>` : ""}</div>`).join("")}</div></div>`,
     kreis: `<div class="${s.ring}" style="background:none;box-shadow:inset 0 0 0 4px #fff"></div>`,
     w1: wort(x.lena, W), w2: wort(x.zeit, W * 0.82), w3: wort(x.erledigt, W * 0.82), hk: haken(hoch ? 104 : 128).replace('style="', 'style="background:#fff;color:#1f7af0;'),
@@ -19,8 +40,9 @@ export const nello: Bau = ({ kern, x, hoch }) => {
   return {
     farben: KORN.blau,
     setzen(t) {
+      am?.(t);
       const an = teil(t, 0.15, 1.25), auf = teil(t, 3.45, 4.35, weich), h = 116 + 340 * auf, weg = teil(t, 6.95, 7.5, ein);
-      setz(e.huelle, { y: y0 + (1 - an) * 130, rx: (1 - an) * 34, s: m * (0.84 + 0.16 * an) * (1 + 0.05 * teil(t, 1.2, 6.6, gerade) + 0.5 * weg), o: teil(t, 0.15, 0.6) * (1 - teil(t, 7.25, 7.5)) });
+      setz(e.huelle, { y: y0 + (1 - an) * 130, rx: (1 - an) * 34, s: m * (0.84 + 0.16 * an) * (1 + 0.05 * teil(t, 1.2, 6.6, gerade) + 0.5 * weg), o: am ? 0 : teil(t, 0.15, 0.6) * (1 - teil(t, 7.25, 7.5)) });
       stil(H, "height", `${h.toFixed(1)}px`);
       text(tipp, x.frage.slice(0, Math.round(x.frage.length * teil(t, 1.05, 3.0, gerade)))); stil(strich, "opacity", t > 3.3 ? "0" : t > 1 && t < 3.05 ? "1" : Math.floor(t * 2.4) % 2 ? "0" : "1");
       stil(los, "transform", `scale(${bahn(t, [[0, 0.7], [2.9, 0.7], [3.15, 1, feder], [3.3, 0.8], [3.7, 1, feder]]).toFixed(3)})`); stil(los, "opacity", (0.35 + 0.65 * teil(t, 2.8, 3.1)).toFixed(2));
@@ -32,7 +54,7 @@ export const nello: Bau = ({ kern, x, hoch }) => {
       });
       stil(ok, "transform", `scale(${teil(t, 6.05, 6.6, feder).toFixed(3)})`); stil(ok, "display", t > 6.02 ? "block" : "none");
       // Von Lenas Gesicht läuft ein Ring über das ganze Feld
-      const k = teil(t, 7.0, 8.0); setz(e.kreis, { x: -276 * m * (1 - k), y: y0 + 176 * m * (1 - k), s: 0.2 + 4.2 * k, o: t > 7 ? 0.8 * (1 - teil(t, 7.3, 7.95)) : 0 });
+      const k = teil(t, 7.0, 8.0); setz(e.kreis, { x: (am ? -214 : -276 * m) * (1 - k), y: am ? 112 * (1 - k) : y0 + 176 * m * (1 - k), s: 0.2 + 4.2 * k, o: t > 7 ? 0.8 * (1 - teil(t, 7.3, 7.95)) : 0 });
       const w = (el: HTMLElement, a: number, b: number, dx = 0) => { const i = teil(t, a, a + 0.6), o = teil(t, b, b + 0.4, ein); setz(el, { x: dx, y: y0 + 10 + (1 - i) * 90 - o * 90, o: teil(t, a, a + 0.3) * (1 - teil(t, b + 0.1, b + 0.4)), b: (1 - i) * 14 + o * 14, s: passt(el, PL) * (0.94 + 0.06 * i + 0.03 * teil(t, a, b, gerade)) }); };
       w(e.w1, 7.65, 8.75); w(e.w2, 9.0, 10.15);
       const f = teil(t, 10.4, 11.0), halb = e.w3.offsetWidth / 2, dx = hoch ? 0 : (halb + 78) * f, gross = teil(t, 11.75, 12.45, ein);
@@ -48,9 +70,8 @@ export const nello: Bau = ({ kern, x, hoch }) => {
 };
 
 /** Schicht: Handy, ein Tipp, die Uhr läuft. */
-export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
-  hinten.innerHTML = `<img src="/photos/neu/schicht-start-mann.webp" alt="" style="object-position:${hoch ? "60%" : "50%"} 40%"><i style="position:absolute;inset:0;background:linear-gradient(200deg,rgb(60 130 255 / .12),rgb(10 18 50 / .5))"></i>`;
-  const foto = hinten.firstElementChild as HTMLElement, y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
+export const schicht: Bau = ({ kern, x, hoch }) => {
+  const y0 = hoch ? -60 : -40, G = hoch ? 178 : 250;
   const e = bau(kern, {
     tel: telefon(["heute", "schicht"]), welle: `<div class="${s.kreis}" style="width:200px;height:200px;box-shadow:inset 0 0 0 5px #fff"></div>`, tipp: `<div class="${s.tipp}"></div>`,
     push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Praxis Dr. Sommer</small></span></div>`,
@@ -58,17 +79,15 @@ export const schicht: Bau = ({ kern, hinten, x, hoch }) => {
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];
   return {
-    farben: blau(3.6, 1.6, 5.4, 1.9),
+    farben: tief(3.4, 1.9, 5.4, 1.9),
     setzen(t) {
-      const zu = teil(t, 6.0, 6.7, weich), auf = teil(t, 14.35, 15, weich), bild = t < 10 ? 1 - zu : auf;
-      stil(hinten, "opacity", bild.toFixed(3)); stil(foto, "transform", `scale(${(1.06 + 0.09 * Math.min(1, t / 6.7) + (t > 10 ? -0.09 : 0) + 0.3 * zu * (t < 10 ? 1 : 0)).toFixed(4)})`); stil(foto, "filter", `blur(${bahn(t, [[0, 0], [1.9, 0], [2.7, 9], [4.1, 9], [5, 0]]).toFixed(1)}px)`);
       const X = hoch ? 0 : 205, an = teil(t, 0.1, 1.5), nah = bahn(t, [[1.9, 0], [2.85, 1, weich], [4.15, 1], [5.05, 0, weich]]), zweit = teil(t, 4.15, 5.1, weich), geht = teil(t, 5.85, 6.55, ein), Z = hoch ? 1.62 : 1.95, wieder = teil(t, 11.5, 12.7), raus = teil(t, 14.2, 14.85, ein);
       if (t < 8) setz(e.tel, { x: (X * (1 - zweit) - (hoch ? 0 : 215) * zweit) * (1 - nah) + (1 - an) * 330, y: (y0 + 46 + (hoch ? 70 : 0)) * (1 - nah) - 23 * Z * nah + (1 - an) * 420 + geht * 760, /* geht nach unten: links steht der Name */ rx: (10 + (1 - an) * 26) * (1 - nah), ry: ((-24 + 48 * zweit) - (1 - an) * 40) * (1 - nah) + geht * 30, rz: ((5 - 9 * zweit) + (1 - an) * 14) * (1 - nah), s: (hoch ? 0.94 : 0.98) * (1 - nah) + Z * nah });
       else setz(e.tel, { x: hoch ? 0 : 10, y: (hoch ? 60 : 88) + (1 - wieder) * 640 + raus * 700, rx: 14 - 10 * wieder, ry: -30 + 44 * teil(t, 11.5, 14.6, gerade), rz: 5 - 8 * teil(t, 11.5, 14.6, gerade), s: hoch ? 1.02 : 1.14, o: t > 11.4 ? 1 : 0 });
       schirm(e.tel, t > 8 ? 1 : teil(t, 3.55, 4.15, weich), bahn(t, [[0, 0], [1.9, 1, gerade], [4, 0], [6.4, 1, gerade], [11.5, 0], [14.6, 1, gerade]]));
       setz(e.tipp, { x: 60, y: 8 + (1 - teil(t, 2.75, 3.15)) * 120, s: bahn(t, [[2.7, 1], [3.2, 1], [3.36, 0.72], [3.6, 1]]), o: da(t, 2.75, 3.05, 3.5, 3.75) });
       setz(e.welle, { x: 60, y: 8, s: 0.2 + 2.2 * teil(t, 3.36, 4.0), o: t > 3.36 ? 1 - teil(t, 3.4, 4.0) : 0 });
-      const p = teil(t, 4.75, 5.55, feder); setz(e.push, { x: hoch ? 0 : 128, y: (hoch ? -245 : -120) - (1 - p) * 60, z: 90, s: (hoch ? 0.94 : 0.92) * (0.8 + 0.2 * p) - 0.1 * geht, rx: (1 - p) * -30, o: teil(t, 4.75, 5.0) * (1 - teil(t, 5.95, 6.25)), b: geht * 8 });
+      const p = teil(t, 4.75, 5.55, feder); setz(e.push, { x: hoch ? 0 : 128, y: (hoch ? -196 : -120) - (1 - p) * 60, z: 90, s: (hoch ? 0.94 : 0.92) * (0.8 + 0.2 * p) - 0.1 * geht, rx: (1 - p) * -30, o: teil(t, 4.75, 5.0) * (1 - teil(t, 5.95, 6.25)), b: geht * 8 });
       const u = teil(t, 6.55, 7.25), uw = teil(t, 9.75, 10.2, ein);
       rolle(zahl, bahn(t, [[6.7, 558], [7.35, 558], [7.75, 559, weich], [8.05, 559], [8.55, 600, weich], [8.7, 600], [9.05, 602, weich]]), "##:##");
       setz(e.uhr, { y: y0 + (1 - u) * 120 - uw * 110, rx: (1 - u) * -50, s: 0.86 + 0.14 * u + 0.07 * teil(t, 7, 9.8, gerade), o: teil(t, 6.55, 6.9) * (1 - teil(t, 9.85, 10.2)), b: (1 - u) * 12 + uw * 16 });
@@ -126,7 +145,7 @@ export const lohn: Bau = ({ kern, x, lang, hoch }) => {
   });
   const Z = (k: "lohn" | "std" | "summe") => e[k].firstElementChild as HTMLElement, st = [...e.saeulen.querySelectorAll<HTMLElement>("[data-s]")], k = punkt ? "." : ",", tsd = punkt ? "," : lang === "de" ? "." : " ";
   return {
-    farben: KORN.sand,
+    farben: KORN.rosa,
     setzen(t) {
       const a = teil(t, 0.1, 1.0), eng = teil(t, 3.2, 4.2, weich), eins = teil(t, 6.5, 7.15, ein), lx = hoch ? 0 : -236, ly = hoch ? -170 : 0;
       rolle(Z("lohn"), 1800 * teil(t, 0.3, 2.1, aus), `${vor}##${k}##${nach}`);

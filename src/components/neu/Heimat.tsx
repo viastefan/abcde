@@ -53,7 +53,7 @@ export default function Heimat({ halte }: { halte: Halt[] }) {
       });
     };
     const lauf = (z: number) => {
-      const dt = Math.min(0.05, (z - vorher) / 1000); vorher = z; t += dt;
+      const dt = Math.max(0, Math.min(0.05, (z - vorher) / 1000)); vorher = z; t += dt;
       const f = 1 - Math.exp(-dt * 4); maus.a += (maus.ziel - maus.a) * f; maus.gx += (maus.nx - maus.gx) * f; maus.gy += (maus.ny - maus.gy) * f;
       hinaus += ((art === "dach" && t - ab > 0.7 ? 1 : 0) - hinaus) * f; herein += ((art === "frankfurt" && t - ab > 0.7 ? 1 : 0) - herein) * f; hz += dt; rz += dt;
       if (!FORM[art] && t > naechste) { welle(art === "frankfurt" ? FRANKFURT : BAYERN, art === "bayern" ? 1 : 0.6); naechste = t + (art === "bayern" ? 1.9 : 3.2); }
