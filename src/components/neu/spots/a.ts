@@ -1,4 +1,4 @@
-import { KORN, blau, tief } from "@/lib/korn";
+import { KORN, orbit, tief } from "@/lib/korn";
 import { aus, bahn, da, ein, feder, gerade, klemm, passt, setz, stil, teil, text, weich } from "./takt";
 import { S, bau, haken, klein, kopf, roh, rolle, schirm, telefon, wort, type Bau } from "./teile";
 import s from "./spots.module.css";
@@ -75,11 +75,11 @@ export const schicht: Bau = ({ kern, x, hoch }) => {
   const e = bau(kern, {
     tel: telefon(["heute", "schicht"]), welle: `<div class="${s.kreis}" style="width:200px;height:200px;box-shadow:inset 0 0 0 5px #fff"></div>`, tipp: `<div class="${s.tipp}"></div>`,
     push: `<div class="${s.push}"><img src="/icons/icon-192.png?v=101" alt=""><span><b>${roh(x.gestartet)}<time>06:02</time></b><small>Praxis Dr. Sommer</small></span></div>`,
-    uhr: `<span class="${s.zahl}" style="font-size:${G}px;color:var(--schrift)"></span>`, wort: wort(x.laeuft, hoch ? 128 : 176), balken: `<div style="display:flex;align-items:center;gap:12px;height:120px">${"<i data-b style='width:14px;height:100%;border-radius:9px;background:#fff'></i>".repeat(5)}</div>`,
+    uhr: `<span class="${s.zahl}" style="font-size:${G}px;color:var(--schrift)"></span>`, wort: wort(x.laeuft, hoch ? 128 : 176), balken: `<div style="display:flex;align-items:center;gap:12px;height:120px">${"<i data-b style='width:14px;height:100%;border-radius:9px;background:#1f7af0'></i>".repeat(5)}</div>`,
   });
   const zahl = e.uhr.firstElementChild as HTMLElement, b = [...e.balken.querySelectorAll<HTMLElement>("[data-b]")];
   return {
-    farben: tief(3.4, 1.9, 5.4, 1.9),
+    farben: orbit(3.4, 1.9, 5.4, 1.9),
     setzen(t) {
       const X = hoch ? 0 : 205, an = teil(t, 0.1, 1.5), nah = bahn(t, [[1.9, 0], [2.85, 1, weich], [4.15, 1], [5.05, 0, weich]]), zweit = teil(t, 4.15, 5.1, weich), geht = teil(t, 5.85, 6.55, ein), Z = hoch ? 1.62 : 1.95, wieder = teil(t, 11.5, 12.7), raus = teil(t, 14.2, 14.85, ein);
       if (t < 8) setz(e.tel, { x: (X * (1 - zweit) - (hoch ? 0 : 215) * zweit) * (1 - nah) + (1 - an) * 330, y: (y0 + 46 + (hoch ? 70 : 0)) * (1 - nah) - 23 * Z * nah + (1 - an) * 420 + geht * 760, /* geht nach unten: links steht der Name */ rx: (10 + (1 - an) * 26) * (1 - nah), ry: ((-24 + 48 * zweit) - (1 - an) * 40) * (1 - nah) + geht * 30, rz: ((5 - 9 * zweit) + (1 - an) * 14) * (1 - nah), s: (hoch ? 0.94 : 0.98) * (1 - nah) + Z * nah });
@@ -111,7 +111,7 @@ export const protokoll: Bau = ({ kern, x, hoch }) => {
   });
   const z = [...e.band.querySelectorAll<HTMLElement>("[data-z]")], p = [...e.blatt.querySelectorAll<HTMLElement>("[data-p]")], buegel = e.schloss.querySelector<SVGElement>("[data-buegel]")!, hash = e.hash.firstElementChild as HTMLElement;
   return {
-    farben: blau(2.4, 0.4, 1.2, 1.7),
+    farben: tief(2.4, 0.4, 1.2, 1.7),
     setzen(t) {
       const an = teil(t, 0.05, 1.3), eng = teil(t, 4.9, 5.75, weich), hoehe = 104;
       setz(e.band, { x: (hoch ? 10 : 30) * (1 - eng), y: y0 + bahn(t, [[0, 330], [5.1, -300, gerade], [5.8, 0, weich]]), z: -120 + 40 * an, rx: 50 * (1 - eng), ry: 8 * (1 - eng), rz: -24 * (1 - eng), s: (hoch ? 0.92 : 1.12) * (1 - 0.5 * eng), o: teil(t, 0.05, 0.5) * (1 - teil(t, 5.45, 5.8)) });

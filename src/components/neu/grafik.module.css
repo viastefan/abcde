@@ -20,7 +20,7 @@
 
 /* Stundenzettel: die Stunden laufen hoch, dann ihr Wert */
 .std { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; margin-top: .85em; } .std > b { display: flex; font-size: 2.35em; line-height: 1.1; font-weight: 520; letter-spacing: -.055em; white-space: nowrap; } .std > div { flex: 1; display: flex; align-items: flex-end; justify-content: flex-end; gap: 2px; height: 2.6em; max-width: 10em; } .std > div i { flex: 1; max-width: 4px; height: max(3px, calc(var(--h) * 2.6em)); border-radius: 3px; background: linear-gradient(#6fb1ff, #2f77ee); opacity: calc(.22 + var(--h)); transform-origin: 50% 100%; }
-.wert { position: relative; margin: .9em calc(6px - 1.05em) calc(6px - 1.05em); padding: .85em calc(1.05em - 6px) .9em; border-radius: calc(1.6em - 6px); overflow: hidden; color: #fff; background: url(/media/neu/korn/tief.webp?v=1) 50% 60% / cover #1a3fd0; } .innen .wert small { color: rgb(255 255 255 / .86); } .wert b { display: flex; font-size: 2.5em; line-height: 1.1; font-weight: 520; letter-spacing: -.055em; }
+.wert { position: relative; margin: .9em calc(6px - 1.05em) calc(6px - 1.05em); padding: .85em calc(1.05em - 6px) .9em; border-radius: calc(1.6em - 6px); overflow: hidden; color: #fff; background: url(/media/neu/korn/tief.webp?v=2) 50% 60% / cover #1a3fd0; } .innen .wert small { color: rgb(255 255 255 / .86); } .wert b { display: flex; font-size: 2.5em; line-height: 1.1; font-weight: 520; letter-spacing: -.055em; }
 .rolle { display: block; height: 1.1em; overflow: hidden; } .rolle u { display: block; transform: translateY(calc(var(--z) * -1.1em)); } .rolle em { display: block; height: 1.1em; font-variant-numeric: tabular-nums; }
 
 /* Bericht für den Auftraggeber und der Rundgang dahinter */
