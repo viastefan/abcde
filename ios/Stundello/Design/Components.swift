@@ -645,6 +645,10 @@ struct RowLabel: View {
     var badge: Int = 0
     /// Zeichen aus dem Satz direkt („i3d-…"), wenn es kein System-Symbol dafür gibt (Schnellzugriff als Liste).
     var image: String? = nil
+    /// Kleiner grauer Pfeil am Ende, nur unten bei Recht, Hilfe und Daten (Stefan, 02.01.2027, 14:15, Vorbild Cursor):
+    /// „out" zeigt nach draußen (öffnet eine Seite im Netz oder teilt etwas), „in" führt eine Ebene tiefer.
+    enum Way { case none, out, into }
+    var way: Way = .none
 
     var body: some View {
         // Zeichen und Text passen zusammen (Stefan, 25.12.2026: „Relation passt nicht, Abstand zu groß, zu dünn"):
@@ -657,9 +661,10 @@ struct RowLabel: View {
                 Image("BrandMark").resizable().scaledToFit().frame(width: 27, height: 27)
             } else {
                 // Etwas kleiner und dünner, wie die Zeichen der Menüleiste unten (Stefan, 31.12.2026, 00:46).
+                // Graue Zeichen, die Schrift bleibt dunkel (Stefan, 02.01.2027, 14:15: „mit grauen Icons … wie bei Cursor").
                 Image(systemName: RowLabel.line(symbol: symbol, image: image))
                     .font(.mark(18, .regular))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(tint == Palette.ink ? Palette.faint : tint)
                     .frame(width: 27, height: 27)
             }
             VStack(alignment: .leading, spacing: 1) {
@@ -686,6 +691,9 @@ struct RowLabel: View {
             }
             if showsChevron {
                 RowArrow()
+            }
+            if way != .none {
+                Image(systemName: way == .out ? "arrow.up.right" : "chevron.right").font(.mark(way == .out ? 14 : 13, .medium)).foregroundStyle(Palette.faint).accessibilityHidden(true)
             }
         }
         .padding(.vertical, 12)

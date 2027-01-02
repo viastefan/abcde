@@ -1,8 +1,10 @@
 # Welche Szenen der Prüfstand fotografiert (Views/Szenen.swift, Views/SzenenSeiten.swift). Alle: 0 2 3 6 9 10 11 17 18 19 und 30 bis 134. 43 ist „KI verbinden", 54 die Schichtkarte, 82 bis 92 die Seiten vom 31.12. (Tarif, Anstellung, Fokus, Protokoll, Firma, Unterschrift, Nello, Planung, Schichtprotokolle, Beanstandungen, QR-Code), 99 und 100 KI auf Heute und Nachweis, 101 bis 105 Mehr und Objekt für Mitarbeitende, Mittel und Tücher, Formulare, Frage nach dem Bild, 106 bis 109: Monat einer Kraft mit Kollegen, Tarife im Chat, was Nello sieht (Leitung, Kraft), 110 Sprechen ohne Tarif, 111 und 112 Schicht-Karte im Gespräch, 113 bis 116 Geburtsdatum, Bundesland, Land, 117 Start mit Uhr, 118 bis 120 leere Seiten, 121 bis 124 Geräte als 3D-Bild (Liste, eines, neu, alle Arten mit Scan), 125 und 126 Beenden in der Mitte, 127 und 128 Nachtragen und Zeit korrigieren, 129 bis 131 leere Seiten nur mit Nello, 132 nach dem Beenden, 94 bis 98: wer fehlt, Entscheiden rot und gelb, Nachweis einer Schicht, Karten je Tarif.
 # Sonst: 2 6 10 19 30 34 38 42 43 46 54 60 64 67 68 72 73 74 75 76 77 78 79 80 81
-17 38 46 52 72 75 121 124 128 133 134
-17 38 46 52 72 75 124 128 133 88 111 131 135 136 137 138 139 140 141
-1 2 3 4 9 14 78 125 135 137 140 141 142 143 144
-2 3 4 9 135 143 144
-2 3 144
-2 3 4 9 14 145 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199
+# früher: 17 38 46 52 72 75 121 124 128 133 134
+# früher: 17 38 46 52 72 75 124 128 133 88 111 131 135 136 137 138 139 140 141
+# früher: 1 2 3 4 9 14 78 125 135 137 140 141 142 143 144
+# früher: 2 3 4 9 135 143 144
+# früher: 2 3 144
+# früher: 2 3 4 9 14 145 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199
+# Nur die letzte Zeile ohne # wird fotografiert; ältere Zeilen stehen als „früher" darüber, sonst liefe alles doppelt (02.01.2027).
+3 14 30 152 153 170

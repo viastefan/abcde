@@ -88,6 +88,11 @@ Paket: H = Heute (Hauptsitzung), A–E = die fünf Agenten vom 2.1., S = später
 - [ ] 74 (S) Zertifikat erst, wenn die Schicht genehmigt ist bzw. Zeit und Ort gepasst haben. Weigert sich der Admin: Nello als Vermittler, schreibt von selbst.
 - [ ] 75 (C) Überall (z. B. Nachtragen) mit Nello sprechen und sich beraten lassen, wenn Nello an ist. Von Hand muss trotzdem alles gehen. Free: Nello bis zur Token-Grenze.
 
+## Nachtrag 14:15 (Bilder aus Cursor/Grok Build)
+
+- [ ] 76 (H) Seite „Mehr" wie dort: graue Zeichen, Text, Pfeile nur unten bei Recht, Hilfe und Daten (nach draußen ↗ bzw. ›), sonst ohne Pfeile.
+- [ ] 77 (H) Kacheln auf Heute wie die Kacheln im Cursor-Menü: kleines farbiges Zeichen oben links, Wort darunter.
+
 ## Feste Grenzen (gelten weiter)
 
 - Nichts live stellen ohne Stefans „live". Kein Build, keine Kosten. Keine Schlüssel, Zahlungen, AGB: die sind seine.
