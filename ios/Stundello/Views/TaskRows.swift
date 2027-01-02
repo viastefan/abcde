@@ -306,7 +306,7 @@ struct TaskRowView: View {
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))
-                            .foregroundStyle(late ? Palette.amber : Palette.soft)
+                            .foregroundStyle(late ? Spark.amber : Palette.soft)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }

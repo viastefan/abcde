@@ -264,8 +264,8 @@ struct FarStartSheet: View {
     /// Wer die Firma selbst führt, plant den Einsatz oder startet trotzdem.
     @ViewBuilder private var notPlanned: some View {
         let lead = by.isEmpty ? T("Deine Leitung") : by
-        Image(systemName: "calendar.badge.exclamationmark").font(.mark(22, .bold)).foregroundStyle(Palette.amber)
-            .frame(width: 52, height: 52).background(Palette.amber.opacity(0.14), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        Image(systemName: "calendar.badge.exclamationmark").font(.mark(22, .bold)).foregroundStyle(Spark.amber)
+            .frame(width: 52, height: 52).background(Spark.amber.opacity(0.14), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
         VStack(alignment: .leading, spacing: 4) {
             Text(stage == .free ? T("Du kannst starten.") : stage == .asked ? T("Deine Leitung schaut drauf.") : T("Hier ist heute nichts für dich geplant."))
                 .sheetTitle().fixedSize(horizontal: false, vertical: true)

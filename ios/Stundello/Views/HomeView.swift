@@ -725,7 +725,7 @@ struct ShiftCard: View {
     /// Kleine farbige Zeile über dem Kopf, wie „Angepinnt" in Health (Stefan, 01.01.2027, 19:47): links Zeichen und Wort in Farbe,
     /// rechts leise, wann es so weit ist, daneben die drei Punkte. So steht jede Angabe genau einmal in der Karte.
     private var pin: (icon: String, word: String, tint: Color, when: String) {
-        if let shift { return shift.isPaused ? ("pause.fill", T("Pause"), Palette.amber, "") : ("circle.fill", T("Läuft"), Palette.go, "") }
+        if let shift { return shift.isPaused ? ("pause.fill", T("Pause"), Spark.amber, "") : ("circle.fill", T("Läuft"), Palette.go, "") }
         if fresh != nil { return ("building.2.fill", T("Neues Objekt"), Palette.calm, "") }
         guard let e = upcoming, let at = e.startsAt ?? Fmt.date(fromDayKey: e.date) else { return ("calendar", T("Heute"), Palette.soft, "") }
         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: at)).day ?? 0
