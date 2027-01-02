@@ -148,21 +148,29 @@ struct NelloWeekPlanCard: View {
 
     private var strip: some View {
         HStack(alignment: .top, spacing: 4) {
-            ForEach(week, id: \.self) { d in
-                let key = Fmt.dayKey(d), rows = plan.days.first { $0.date == key }?.rows ?? []
-                let past = key < plan.from
-                VStack(spacing: 5) {
-                    Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                    Text(verbatim: "\(Calendar.current.component(.day, from: d))").font(.pt(16, .semibold)).foregroundStyle(rows.isEmpty ? Palette.faint : Palette.ink)
-                    faces(rows).frame(height: 26)
-                }
-                .frame(maxWidth: .infinity).padding(.vertical, 8)
-                .background(rows.isEmpty ? Color.clear : (done ? Palette.picked : Palette.fill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .opacity(past ? 0.45 : 1)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Fmt.dayLong(d) + ", " + (rows.isEmpty ? T("Nichts geplant") : rows.map { ($0.name ?? T("Offen")) + " " + $0.time }.joined(separator: ", ")))
-            }
+            ForEach(week, id: \.self) { d in column(d) }
         }
+    }
+
+    /// Eine Tagesspalte. Eigene Funktion mit einzeln benannten Teilen: als ein Ausdruck war es dem Übersetzer zu viel.
+    private func column(_ d: Date) -> some View {
+        let key = Fmt.dayKey(d)
+        let rows: [NelloPlan.Row] = plan.days.first { $0.date == key }?.rows ?? []
+        let past = key < plan.from
+        let ground: Color = rows.isEmpty ? Color.clear : (done ? Palette.picked : Palette.fill)
+        let names: String = rows.map { ($0.name ?? T("Offen")) + " " + $0.time }.joined(separator: ", ")
+        let spoken: String = Fmt.dayLong(d) + ", " + (rows.isEmpty ? T("Nichts geplant") : names)
+        let dayNo = "\(Calendar.current.component(.day, from: d))"
+        return VStack(spacing: 5) {
+            Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+            Text(verbatim: dayNo).font(.pt(16, .semibold)).foregroundStyle(rows.isEmpty ? Palette.faint : Palette.ink)
+            faces(rows).frame(height: 26)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+        .background(ground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .opacity(past ? 0.45 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
     }
 
     /// Höchstens zwei runde Zeichen je Spalte: Gesichter, eine Lücke als gelbes Fragezeichen, sonst die Zahl.
