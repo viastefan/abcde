@@ -51,14 +51,18 @@ struct StaffPersonFull: Decodable, Hashable, Identifiable {
     @Published var busy = false
     @Published var error: String?
 
+    /// In der Mitarbeitersicht („Putzkonto") fragt die App nur nach den eigenen Angaben (`mine=1`): der Server schickt dann auch einer
+    /// Leitung keine Liste des Teams (Stefan, 02.01.2027: „im Putzkonto nur die eigenen").
+    private func view(_ state: AppState) -> [String: String] { state.lens == .admin ? [:] : ["mine": "1"] }
+
     func load(_ state: AppState) async {
-        do { let r: StaffResponse = try await state.api.get("api/staff"); withAnimation(.schifta) { data = r }; failed = false } catch { failed = data == nil }
+        do { let r: StaffResponse = try await state.api.get("api/staff", query: view(state)); withAnimation(.schifta) { data = r }; failed = false } catch { failed = data == nil }
     }
     @discardableResult func call(_ state: AppState, _ body: [String: Any]) async -> StaffResponse? {
         busy = true; error = nil
         defer { busy = false }
         do {
-            let r: StaffResponse = try await state.api.request("POST", "api/staff", body: body)
+            let r: StaffResponse = try await state.api.request("POST", "api/staff", query: view(state), body: body)
             withAnimation(.schifta) { data = r }
             Haptics.notify(.success)
             return r
@@ -126,10 +130,21 @@ struct StaffView: View {
     private var people: [StaffResponse.Person] { data?.people ?? [] }
     private var ready: Int { people.filter { $0.missing.isEmpty }.count }
 
+    /// Die Übersicht des Teams gibt es nur in der Leitungssicht.
+    private var leadView: Bool { state.lens == .admin }
+
     var body: some View {
         Group {
-            if let d = data, d.role != "lead" {
-                StaffFields(model: model, title: T("Deine Lohndaten"), form: d.me?.form ?? StaffForm(), ends: d.me?.ends, idNoteAt: d.me?.idNoteAt, country: d.country, demo: d.demo == true, own: true) { await model.call(state, $0.send())?.me?.missing }
+            if let d = data, d.role != "lead" || !leadView {
+                if d.me == nil, state.leads {
+                    // Inhaber in der Mitarbeitersicht: eigene Lohndaten gibt es für sie nicht, und die des Teams gehören nicht hierher.
+                    ScrollView {
+                        EmptyState(title: T("Hier stehen nur eigene Angaben"), text: T("Als Inhaber brauchst du keine Lohndaten. Die Angaben deines Teams siehst du in der Leitungssicht."))
+                            .padding(.horizontal, Metrics.pagePadding)
+                    }
+                } else {
+                    StaffFields(model: model, title: T("Deine Lohndaten"), form: d.me?.form ?? StaffForm(), ends: d.me?.ends, idNoteAt: d.me?.idNoteAt, country: d.country, demo: d.demo == true, own: true) { await model.call(state, $0.send())?.me?.missing }
+                }
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 26) {
@@ -144,7 +159,8 @@ struct StaffView: View {
         }
         .pageBackground()
         .pageTitle(T("Versicherung und Lohndaten"))
-        .task { await model.load(state); number = data?.firm?.betriebsnummer ?? "" }
+        // Wechselt die Sicht, wird neu gefragt: was die Leitung sah, bleibt nicht stehen.
+        .task(id: leadView) { model.data = nil; await model.load(state); number = data?.firm?.betriebsnummer ?? "" }
         .sheet(item: $open) { p in StaffPersonSheet(model: model, person: p, country: data?.country ?? "DE", number: data?.firm?.betriebsnummer ?? "", demo: data?.demo == true).fittedSheet() }
         .sheet(isPresented: $own) {
             StaffFields(model: model, title: T("Deine Lohndaten"), form: data?.me?.form ?? StaffForm(), ends: data?.me?.ends, idNoteAt: data?.me?.idNoteAt, country: data?.country ?? "DE", demo: data?.demo == true, own: true) { await model.call(state, $0.send())?.me?.missing }
@@ -180,6 +196,7 @@ struct StaffView: View {
             if let e = model.error, open == nil, policy == nil, !own { Text(e).font(Typo.small).foregroundStyle(Palette.danger) }
         }
         firmSection(d)
+        ClaimsSection(policies: d.firm?.policies ?? [])
         if let gone = d.gone, !gone.isEmpty {
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(T("Nicht mehr im Team")).sectionHead()
@@ -367,6 +384,11 @@ private struct StaffFields: View {
                 Text(e).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             } else if let done { Text(done).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity) }
+            else if !demo {
+                // Kurzer Rechtshinweis dort, wo gespeichert wird (Stefan, 02.01.2027: „Daten müssen stimmen").
+                Text(own ? T("Die Angaben müssen stimmen. Mit ihnen wirst du angemeldet und dein Lohn abgerechnet.") : T("Die Angaben müssen stimmen. Mit ihnen wird die Person angemeldet und abgerechnet."))
+                    .font(.pt(14, .medium)).foregroundStyle(Palette.soft).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+            }
             BigButton(title: T("Speichern"), busy: model.busy) {
                 done = nil
                 Task {

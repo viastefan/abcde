@@ -146,10 +146,11 @@ struct ChatPlusMenu: View {
     let sendPlace: (CLLocationCoordinate2D) -> Void
     var body: some View {
         AttachMenu(files: $files, sendPlace: sendPlace) { busy in
+            // Dünn und frei, ohne eigenen Kreis: das Feld selbst ist das Glas (Stefan, 02.01.2027).
             Group {
-                if busy { ProgressView() } else { Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.ink) }
+                if busy { ProgressView() } else { Image(systemName: "plus").font(.mark(22, .light)).foregroundStyle(Palette.ink) }
             }
-            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+            .frame(width: 40, height: 40).contentShape(Circle())
         }
     }
 }

@@ -14,7 +14,17 @@ enum SzenenSeiten {
     static func seite(_ nr: Int, _ state: AppState) -> some View {
         let row = ObjectRow(id: "o1", name: "Praxis Dr. Sommer", city: "Landshut", address: "Altstadt 12, 84028 Landshut")
         switch nr {
+        // 02.01.2027, Lohn, Stundenzettel, Abwesenheiten, Versicherung, Freigaben, Objekte-Liste (SzenenE.swift).
+        case 190...199: SzenenE.seite(nr, state)
         case 30: SettingsView()
+        // Agent A, 02.01.2027: Arbeitgeber, Wechsel der Ansicht, Firma hinzufügen, Tarif-Blatt, Leitung am Objekt, siehe `SzenenA.swift`.
+        case 150...159: SzenenA.seite(nr, state)
+        // Agent B, 02.01.2027: Nello plant die Woche (Karte mit Freigeben und Ändern), Absage mit Grund, Einsatz im Kalender ändern, siehe `SzenenB.swift`.
+        case 160...169: SzenenB.seite(nr, state)
+        // Agent C, 02.01.2027: Nello als Haupteingabe (Pille, Sprechen, verbundene KI), siehe `SzenenC.swift`.
+        case 170...179: SzenenC.seite(nr, state)
+        // Agent D, 02.01.2027: Material mit Notiz und Farben, Chat, Nachricht im Blatt, Meldung unten, siehe `SzenenD.swift`.
+        case 180...189: SzenenD.seite(nr, state)
         case 31: NavigationStack { RewardsView() }
         case 32: NavigationStack { EarningsView() }
         case 33: NavigationStack { KeysView() }
@@ -61,6 +71,7 @@ enum SzenenSeiten {
         case 139: NavigationStack { ScrollView { ClientNoSite().padding(.horizontal, 20) }.pageTitle(T("Objekte")).pageBackground() }
         case 140: NavigationStack { ScrollView { VStack(spacing: 40) { NelloFigure(size: 148, off: true); HStack { NelloFace(look: .happy); NelloFace(look: .wink); NelloFace(look: .wow); NelloFace(look: .sad) } }.padding(30) }.pageBackground() }
         case 142: NavigationStack { InboxView() }
+        case 145: Blatt { FarStartSheet(info: FarStart(reason: "not-planned", label: "Praxis Dr. Sommer", site: "Praxis Dr. Sommer")) }
         case 143, 144: Blatt { NavigationStack { ChatThreadView(person: nr == 143 ? ChatPerson(name: "Stefan Huber", email: "leitung@beispiel.de", role: "lead") : ChatPerson(name: "Praxis Dr. Sommer", email: "room:1", role: "room", members: [ChatMate(name: "Anna Berger", email: "anna@beispiel.de"), ChatMate(name: "Stefan Huber", email: "leitung@beispiel.de"), ChatMate(name: "Marco Rossi", email: "marco@beispiel.de"), ChatMate(name: "Omar", email: "omar@beispiel.de"), ChatMate(name: "Lena Hofer", email: "lena@beispiel.de")]))
             .toolbar { HeadItem(.topBarTrailing) { Button {} label: { HeadIcon("xmark") } } } }.environment(\.closeable, true).presentationDetents(Metrics.tall).schiftaSheet() }
         case 141: NavigationStack { ScrollView { QuickAccessStrip(isLead: true, asList: true).padding(20) }.pageBackground() }
@@ -278,6 +289,7 @@ enum SzenenSeiten {
 
     nonisolated static func antwort(_ path: String, _ query: [String: String]) -> Any? {
         switch path {
+        case _ where SzenenE.kennt(path, query): return SzenenE.antwort(path, query)
         case "api/schedule" where query["crew"] != nil:
             let lena: [String: Any] = ["name": "Anna Berger", "email": "anna@beispiel.de"], marco: [String: Any] = ["name": "Marco Weiß", "email": "marco@beispiel.de"], stefan: [String: Any] = ["name": "Stefan Huber", "email": "leitung@beispiel.de"]
             return ["entries": [["id": "n-9", "crew": [lena]] as [String: Any], ["id": "n-3", "crew": [lena, marco]] as [String: Any], ["id": "n0", "crew": [marco]] as [String: Any], ["id": "n1", "crew": [lena, marco, stefan]] as [String: Any]]] as [String: Any]
@@ -446,7 +458,11 @@ enum SzenenSeiten {
             let aufgabe: [String: Any] = ["id": "2", "kind": "aktion", "clientKey": "chatgpt", "client": "ChatGPT", "tool": "schifta_task_create", "title": "Aufgabe angelegt", "status": "abgeschlossen", "createdAt": iso(-52), "updatedAt": iso(-52),
                                           "ref": ["type": "task", "id": "t9", "email": "lena@beispiel.de", "name": "Lena Hofer", "date": tag(0), "place": "Fenster im Wartezimmer"] as [String: Any]]
             return ["items": [plan, aufgabe], "connections": [["id": "1", "label": "Claude", "client": "Claude", "key": "claude", "mine": true, "lastUsedAt": iso(-14)] as [String: Any], ["id": "2", "label": "ChatGPT", "client": "ChatGPT", "key": "chatgpt", "mine": true, "lastUsedAt": iso(-52)] as [String: Any]]] as [String: Any]
+        case "api/connectors/rights": return SzenenC.rechte
+        case "api/privacy" where Szenen.aktiv == 178: return ["isCompanyOwner": true, "aiConsentAt": iso(-900)] as [String: Any]
         case "api/connectors/wishes": return ["wishes": [], "own": "sofort", "company": "sofort", "lead": true] as [String: Any]
+        case "api/materials": return SzenenD.material
+        case "api/chat" where query["with"] != nil && SzenenD.aktiv: return SzenenD.gespraech
         case "api/chat":
             return ["conversations": [["person": ["name": "Anna Berger", "email": "anna@beispiel.de"], "unread": 2, "lastMessage": ["body": "Bin gleich fertig, Schlüssel liegt im Kasten.", "createdAt": iso(-12), "fromEmail": "anna@beispiel.de"]] as [String: Any],
                                       ["person": ["name": "Alle im Team", "email": "room:alle", "role": "room", "members": leute] as [String: Any], "unread": 0, "lastMessage": ["body": "Frohe Weihnachten euch allen!", "createdAt": iso(-1600), "fromEmail": "leitung@beispiel.de", "fromName": "Stefan Huber"]] as [String: Any],

@@ -7,7 +7,7 @@ import SwiftUI
 /// (`ShiftProofSheet`: Ort, Zeit, Pause, Aufgaben, Meldungen, Nachfragen). Darunter die Nachträge (`GET/PATCH /api/admin/corrections`).
 struct ApprovalsView: View {
     struct Row: Decodable, Identifiable, Hashable {
-        struct Approval: Decodable, Hashable { var status: String? }
+        struct Approval: Decodable, Hashable { var status: String?; var at: String?; var byName: String?; var comment: String? }
         var id: String; var userEmail: String; var userName: String
         var startAt: String; var endAt: String?; var label: String?
         var netMinutes: Int; var breakMinutes: Int?
@@ -46,6 +46,9 @@ struct ApprovalsView: View {
 
     @EnvironmentObject private var state: AppState
     @State private var rows: [Row] = []
+    /// Schon entschieden: bleibt sichtbar, freigegeben in Grün, zurückgegeben in Rot (Stefan, 02.01.2027: „auch wenn erledigt").
+    @State private var decided: [Row] = []
+    @State private var allDone = false
     @State private var late: [Late] = []
     @State private var refuse: Late?
     /// Alles zu einer Schicht (Stefan, 30.12.2026, 03:29: „dort auch sehen und nachfragen können").
@@ -123,10 +126,13 @@ struct ApprovalsView: View {
                 else if failed && rows.isEmpty {
                     EmptyState(title: T("Gerade nicht erreichbar"), text: T("Zieh nach unten, um es noch einmal zu versuchen."))
                 } else if rows.isEmpty && late.isEmpty {
-                    EmptyState(title: T("Alles freigegeben"), text: T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet."))
-                }
+                    // Gibt es schon Entschiedenes, steht es gleich darunter: dann reicht oben eine ruhige grüne Zeile statt der leeren Seite.
+                    if decided.isEmpty { EmptyState(title: T("Alles freigegeben"), text: T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet.")) }
+                    else { clear }
+                } else { purpose }
                 if asList || stack.isEmpty { ForEach(people) { p in personSection(p) } } else { deck }
                 if !late.isEmpty { lateSection }
+                if loaded, !decided.isEmpty { doneSection }
                 if !stack.isEmpty {
                     Button { Haptics.select(); withAnimation(.schifta) { asList.toggle() } } label: {
                         // Klein und leise ganz unten: der Stapel ist der normale Weg.
@@ -163,6 +169,76 @@ struct ApprovalsView: View {
         }
         .sheet(item: $look, onDismiss: { Task { await load() } }) { r in ShiftProofSheet(id: r.id, email: r.userEmail).schiftaSheet() }
         .approveSheet($asking)
+    }
+
+    /// Wozu die Freigabe da ist, in einer Zeile mit der Zahl dessen, was wartet (Stefan, 02.01.2027: „Sinn ausbauen").
+    private var purpose: some View {
+        let n = rows.filter { $0.own != true }.count + late.count
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "clock").font(.mark(15, .bold)).foregroundStyle(TagTone.yellow.ink).frame(width: 22).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(n == 1 ? T("1 Zeit wartet auf dich") : T("%d Zeiten warten auf dich", n)).font(.pt(15, .semibold)).foregroundStyle(TagTone.yellow.ink).contentTransition(.numericText())
+                Text(T("Für den Lohn zählen nur freigegebene Zeiten.")).font(.pt(14, .medium)).foregroundStyle(TagTone.yellow.ink).opacity(0.82).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12).background(TagTone.yellow.wash, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Nichts wartet mehr: grün, mit demselben Satz.
+    private var clear: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark").font(.mark(15, .bold)).foregroundStyle(TagTone.green.ink).frame(width: 22).padding(.top, 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("Alles freigegeben")).font(.pt(15, .semibold)).foregroundStyle(TagTone.green.ink)
+                Text(T("Neue Zeiten stehen hier, sobald jemand eine Schicht beendet.")).font(.pt(14, .medium)).foregroundStyle(TagTone.green.ink).opacity(0.82).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12).background(TagTone.green.wash, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Was schon entschieden ist, bleibt sichtbar: die letzten Zeiten mit Stand, wer entschieden hat und wann. Ein Tipp zeigt die Schicht.
+    private var doneSection: some View {
+        let list = allDone ? decided : Array(decided.prefix(5))
+        return VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            Text(T("Erledigt")).sectionHead()
+            VStack(spacing: 0) {
+                ForEach(list) { r in
+                    Button { Haptics.tap(); look = r } label: { doneRow(r) }.buttonStyle(PressStyle()).accessibilityHint(T("Zeigt alles zu dieser Schicht"))
+                }
+            }
+            .padding(.vertical, 6).cardGround(26).environment(\.onCard, true)
+            if decided.count > 5 {
+                Button { withAnimation(.schifta) { allDone.toggle() } } label: {
+                    Text(allDone ? T("Weniger zeigen") : T("Alle %d zeigen", decided.count)).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+    }
+    private func doneRow(_ r: Row) -> some View {
+        let ok = r.approval?.status == "freigegeben", tone: TagTone = ok ? .green : .red
+        let when = ISODate.parse(r.approval?.at).map { Fmt.dayMonth($0) } ?? ""
+        let sub = [(r.label ?? "").isEmpty ? T("Ohne Objekt") : r.label ?? "", Say.weekday(r.startAt), Money.hours(r.netMinutes)].joined(separator: ", ")
+        return HStack(spacing: 12) {
+            Avatar(name: r.userName, size: 40, email: r.userEmail, opens: false, live: false)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.shownName(r.userName, r.userEmail)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(sub).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+                if !ok, let c = r.approval?.comment, !c.isEmpty { Text("„" + c + "“").font(.pt(14, .medium)).foregroundStyle(tone.ink).lineLimit(2).multilineTextAlignment(.leading) }
+            }
+            Spacer(minLength: 6)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(ok ? T("Freigegeben") : T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(tone.ink).lineLimit(1).fixedSize()
+                    .padding(.horizontal, 10).frame(height: 26).background(tone.fill, in: Capsule())
+                if !when.isEmpty { Text(when).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).fixedSize() }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 9).contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     /// Karten zum Wischen (Anregung: beui.dev, MIT): nach rechts freigeben, nach links zurückschicken. Dieselben zwei Wege stehen als Tasten darunter.
@@ -476,7 +552,12 @@ struct ApprovalsView: View {
     private func load() async {
         do {
             let r: Listing = try await state.api.get("api/admin/times")
-            withAnimation(.schifta) { rows = (r.times?.items ?? []).filter { t in t.approval == nil && !waiting.contains { $0.id == t.id } } }
+            let all = r.times?.items ?? []
+            withAnimation(.schifta) {
+                rows = all.filter { t in t.approval == nil && !waiting.contains { $0.id == t.id } }
+                // Die zuletzt entschiedenen zuerst, höchstens 30.
+                decided = Array(all.filter { $0.approval?.status != nil }.sorted { ($0.approval?.at ?? $0.startAt) > ($1.approval?.at ?? $1.startAt) }.prefix(30))
+            }
             failed = false
         } catch is CancellationError { return }
         catch { failed = true; if !rows.isEmpty { state.notice = state.handle(error) } }

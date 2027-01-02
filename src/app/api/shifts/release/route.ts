@@ -10,7 +10,7 @@ import { currentUser } from "@/lib/session";
 import { entryConflicts, loadPerson, planningSettings } from "@/lib/assignment";
 import { dayDe } from "@/lib/shift-request";
 import { entriesAt } from "@/lib/workdata";
-import { askRelease, EARLY_ASK, takeReminder, type StartRelease, cleanPoint, decideRelease, farReasonLabel, farText, getRelease, isFarReason, listReleases, sitePrecise } from "@/lib/startgate";
+import { askRelease, EARLY_ASK, PLAN_ASK, takeReminder, type StartRelease, cleanPoint, decideRelease, farReasonLabel, farText, getRelease, isFarReason, listReleases, sitePrecise } from "@/lib/startgate";
 
 /**
  * Start weiter weg als erlaubt (lib/startgate).
@@ -59,6 +59,17 @@ export async function POST(req: Request) {
   if (body.why === EARLY_ASK) return early(w.company, w.me, body);
   const site = matchSite(w.company.sites, String(body.site || ""));
   if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+  // Kein Einsatz im Plan: die Leitung gibt den Start für heute an diesem Objekt einmal frei.
+  if (body.why === PLAN_ASK) {
+    const rec = await askRelease({ id: randomUUID(), companyId: w.company.id, userEmail: low(w.me.email), userName: w.me.name || w.me.email, site: site.name, why: PLAN_ASK, note: typeof body.note === "string" ? body.note.trim().slice(0, 200) || undefined : undefined });
+    const name = (w.me.name || w.me.email).split(" ")[0];
+    const leads = (await companyMembers(w.company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => low(m.email));
+    for (const to of new Set([low(w.company.ownerEmail), ...leads])) {
+      if (to === low(w.me.email)) continue;
+      await notifyUser({ userEmail: to, companyId: w.company.id, kind: "location.request", title: `${name} möchte heute bei „${site.name}" arbeiten`, body: `Dort ist heute nichts für ${name} geplant.${rec.note ? ` „${rec.note}“` : ""} Gib den Start frei oder plane den Einsatz.` }).catch(() => undefined);
+    }
+    return NextResponse.json({ release: { id: rec.id, status: rec.status, at: rec.at } }, { status: 201 });
+  }
   if (!isFarReason(body.why) || body.why === "unterwegs" || body.why === "objekt") return NextResponse.json({ error: "Wähle einen Grund." }, { status: 400 });
   const geo = cleanPoint(body.geo);
   const rec = await askRelease({
@@ -159,9 +170,9 @@ export async function PATCH(req: Request) {
     userEmail: rec.userEmail,
     companyId: company.id,
     kind: "location.decision",
-    title: rec.status === "frei" ? "Du kannst starten" : rec.why === EARLY_ASK ? "Bitte erst zur geplanten Zeit" : "Start bitte erst am Objekt",
+    title: rec.status === "frei" ? "Du kannst starten" : rec.why === EARLY_ASK ? "Bitte erst zur geplanten Zeit" : rec.why === PLAN_ASK ? "Heute bitte nicht dort starten" : "Start bitte erst am Objekt",
     body: rec.status !== "frei" && rec.why === EARLY_ASK ? `${rec.byName || "Deine Leitung"} möchte, dass du „${rec.site}“ wie geplant um ${rec.plan?.startTime || "?"} Uhr anfängst.` : rec.status === "frei" ? `${rec.byName || "Deine Leitung"} hat den Start für „${rec.site}" freigegeben. Tippe auf „Schicht starten".` : `${rec.byName || "Deine Leitung"} möchte, dass du „${rec.site}" erst vor Ort startest.`,
   }).catch(() => undefined);
-  await recordProtocol(company.id, { kind: "log", actorEmail: w.me.email, actorName: w.me.name, summary: `${rec.why === EARLY_ASK ? "Früherer Start" : "Start nicht am Objekt"} ${rec.status === "frei" ? "freigegeben" : "abgelehnt"} · ${rec.userName} · ${rec.site} · ${farReasonLabel(rec.why)}` }).catch(() => undefined);
+  await recordProtocol(company.id, { kind: "log", actorEmail: w.me.email, actorName: w.me.name, summary: `${rec.why === EARLY_ASK ? "Früherer Start" : rec.why === PLAN_ASK ? "Start ohne Plan" : "Start nicht am Objekt"} ${rec.status === "frei" ? "freigegeben" : "abgelehnt"} · ${rec.userName} · ${rec.site} · ${farReasonLabel(rec.why)}` }).catch(() => undefined);
   return NextResponse.json({ release: { id: rec.id, status: rec.status } });
 }

@@ -17,6 +17,7 @@ struct LocationSheet: View {
     @State private var mine = "admin"
     @State private var preset = "admin"
     @State private var rule = "km"
+    @State private var free = false
     @State private var radius: [String: Int] = [:]
     @State private var showTeam = false
     @State private var showCircles = false
@@ -58,6 +59,7 @@ struct LocationSheet: View {
         .task {
             let c = state.company?.company
             rule = c?.startRule ?? (c?.locationRequired == false ? "frei" : "km")
+            free = c?.startFree == true
             await load()
         }
         .sheet(isPresented: $asking) {
@@ -100,6 +102,17 @@ struct LocationSheet: View {
                 Task { try? await Task.sleep(for: .milliseconds(900)); await state.refreshCompany() }
             }
             Text(Self.ruleText(rule)).font(.pt(15, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
+            // Angestellte starten nur, was geplant ist (Stefan, 02.01.2027). Wer es lockerer will, stellt es hier um.
+            Text(T("Ohne geplanten Einsatz")).font(Typo.strong).foregroundStyle(Palette.ink).padding(.top, 8)
+            segments([("nein", T("Leitung fragen")), ("ja", T("Frei starten"))], free ? "ja" : "nein") { v in
+                let on = v == "ja"
+                guard on != free else { return }
+                Haptics.select(); withAnimation(.schifta) { free = on }
+                send("api/company", ["action": "update", "startFree": on]) { free = !on }
+                Task { try? await Task.sleep(for: .milliseconds(900)); await state.refreshCompany() }
+            }
+            Text(free ? T("Dein Team startet auch ohne Einsatz im Plan.") : T("Ohne Einsatz im Plan fragt dein Team kurz bei dir nach.")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                .fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(24)
     }

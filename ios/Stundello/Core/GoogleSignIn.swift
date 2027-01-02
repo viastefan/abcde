@@ -10,6 +10,13 @@ final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProvid
 
     /// `apple` ist der Weg über den Browser, `appleApp` das Blatt des Systems.
     struct Providers: Decodable { var google: Bool?; var apple: Bool?; var appleApp: Bool? }
+
+    /// Google und Apple stehen immer nebeneinander über dem E-Mail-Feld, in jedem Bau (Stefan, 02.01.2027: „Warum noch nicht drin?").
+    /// Bis dahin blendete der Bau für TestFlight und App Store beide aus, solange der Server sie nicht meldete, und der meldet sie erst,
+    /// wenn die Schlüssel in Vercel stehen. Jetzt sagt ein Tipp in einem Satz, dass es noch nicht freigeschaltet ist, statt dass nichts da ist.
+    /// Auf `false` gilt wieder die alte Regel: nur zeigen, was der Server annimmt. Vor der Einreichung im App Store müssen die Schlüssel
+    /// stehen oder dieser Wert auf `false`: eine Anmelde-Taste, die nur eine Meldung zeigt, kann die Prüfung beanstanden.
+    nonisolated static let marksAlways = true
     struct Cancelled: Error {}
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {

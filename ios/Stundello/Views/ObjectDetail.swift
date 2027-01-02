@@ -265,7 +265,7 @@ struct ObjectDetailView: View {
     /// Kein Bild am Objekt: das Gebäude steht frei, der Name in Tinte darunter.
     @State private var bareHero = false
 
-    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people, hints, customer, end; var id: String { rawValue } }
+    private enum Sheet: String, Identifiable { case edit, task, plan, invite, money, people, hints, customer, end, leads; var id: String { rawValue } }
     /// Vorgewählte Person beim Einteilen aus „Hinzufügen".
     @State private var planWho = ""
 
@@ -338,6 +338,8 @@ struct ObjectDetailView: View {
                         Button { sheet = .task } label: { Label(T("Aufgaben anlegen"), systemImage: "checklist") }
                         Button { sheet = .plan } label: { Label(T("Einsatz planen"), systemImage: "calendar.badge.plus") }
                         Button { sheet = .invite } label: { Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus") }
+                        // Wer an diesem Objekt Ansprechperson ist, auch mehrere (SiteLeads.swift).
+                        Button { sheet = .leads } label: { Label(T("Leitung am Objekt"), systemImage: "person.2") }
                         Button { openRoute() } label: { Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond") }
                         // Objekt gekündigt oder aufgegeben (Stefan, 30.12.2026, 05:17): erst die Vorschau, dann das Ende.
                         Button(role: .destructive) { sheet = .end } label: { Label(T("Objekt beenden"), systemImage: "archivebox") }
@@ -365,6 +367,7 @@ struct ObjectDetailView: View {
                 case .customer: SiteCustomerSheet(siteId: siteId, customer: detail?.file?.customer)
                 case .money: if let detail { EconomicsSheet(siteId: siteId, site: row.name, detail: detail) { await load() } }
                 case .end: EndSheet(what: .site(id: siteId, name: row.name)) { dismiss() }
+                case .leads: SiteLeadsSheet(site: row.name)
                 }
             }
             .modifier(DetailDetents(low: s == .invite && inviteLook.sent)).schiftaSheet()

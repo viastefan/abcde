@@ -90,3 +90,77 @@ struct DotDays: View {
         }
     }
 }
+
+/// Wenige Spalten aus Punkten (Stefan, 02.01.2027: „solche Punkt-Statistiken öfter nutzen"): Wochen, Monate oder Personen nebeneinander,
+/// jeder Punkt steht für dasselbe Stück vom Wert. Der helle Teil oben ist, was noch nicht zählt (z. B. Zeiten vor der Freigabe).
+/// Über der Spalte kann der Wert stehen, darunter ihr Name.
+struct DotColumns: View {
+    struct Column: Identifiable {
+        let id: String
+        let label: String
+        let value: Double
+        /// So viel vom Wert ist noch offen und steht heller da.
+        var open: Double = 0
+        var tone: Color = Palette.calm
+        var top: String? = nil
+    }
+    let columns: [Column]
+    /// Höchstens so viele Punkte übereinander.
+    var most = 6
+    var dot: CGFloat = 12
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var on = false
+
+    private var step: Double { max(0.0001, (columns.map(\.value).max() ?? 0) / Double(most)) }
+    private func count(_ v: Double) -> Int { v > 0 ? min(most, max(1, Int((v / step).rounded()))) : 0 }
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(Array(columns.enumerated()), id: \.element.id) { i, c in
+                let n = count(c.value), solid = c.open > 0 ? min(n, max(0, count(c.value - c.open))) : n
+                VStack(spacing: 6) {
+                    if let t = c.top {
+                        Text(t).font(.pt(14, .semibold)).foregroundStyle(c.value > 0 ? Palette.ink : Palette.faint).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    VStack(spacing: 4) {
+                        if n == 0 { Circle().fill(Palette.ink.opacity(0.07)).frame(width: dot, height: dot) }
+                        ForEach((0..<n).reversed(), id: \.self) { r in
+                            Circle().fill(c.tone.opacity(r < solid ? 1 : 0.32)).frame(width: dot, height: dot)
+                                .scaleEffect(on || still ? 1 : 0.05)
+                                .animation(.spring(response: 0.42, dampingFraction: 0.7).delay(Double(i) * 0.05 + Double(r) * 0.04), value: on)
+                        }
+                    }
+                    .frame(height: CGFloat(most) * dot + CGFloat(most - 1) * 4, alignment: .bottom)
+                    Text(c.label).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .onAppear { on = true }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Eine Reihe gleicher Punkte oder Striche für gezählte Dinge (Tage, Personen): jeder steht für eins und trägt die Farbe seines Stands.
+struct DotRow: View {
+    /// Farbe je Punkt, von links.
+    let tones: [Color]
+    var height: CGFloat = 26
+    /// Ab so vielen werden aus Strichen schmale Striche, damit alle in eine Zeile passen.
+    var tight = 34
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var on = false
+
+    var body: some View {
+        HStack(spacing: tones.count > tight ? 2 : 3.5) {
+            ForEach(Array(tones.enumerated()), id: \.offset) { i, c in
+                Capsule().fill(c).frame(maxWidth: 9).frame(maxWidth: .infinity)
+                    .scaleEffect(y: on || still ? 1 : 0.05, anchor: .bottom)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.65).delay(Double(i) * 0.014), value: on)
+            }
+        }
+        .frame(height: height)
+        .onAppear { on = true }
+        .accessibilityHidden(true)
+    }
+}

@@ -28,12 +28,15 @@ final class AvenDictation: ObservableObject {
     private var part = ""
     private var hints: [String] = []
     private var stalls = 0
+    /// Nur mit der Erkennung auf dem iPhone selbst: für Unfall und Krankheit verlässt auch der Ton das Gerät nicht (02.01.2027).
+    private var localOnly = false
 
-    func start(from text: String, hints: [String], text onText: @escaping (String) -> Void, send onSend: @escaping () -> Void) {
+    func start(from text: String, hints: [String], localOnly: Bool = false, text onText: @escaping (String) -> Void, send onSend: @escaping () -> Void) {
         guard !on, !asking else { return }
         self.onText = onText
         self.onSend = onSend
         self.hints = hints
+        self.localOnly = localOnly
         base = text.trimmingCharacters(in: .whitespacesAndNewlines)
         part = ""
         stalls = 0
@@ -86,6 +89,11 @@ final class AvenDictation: ObservableObject {
             req.shouldReportPartialResults = true
             req.addsPunctuation = true
             req.taskHint = .dictation
+            if localOnly {
+                // Kann das iPhone diese Sprache nicht selbst erkennen, wird lieber getippt als der Ton verschickt.
+                guard recognizer.supportsOnDeviceRecognition else { throw LocalOnly() }
+                req.requiresOnDeviceRecognition = true
+            }
             req.contextualStrings = hints + ["Nello", "Stundello", "abschicken"]
             request = req
             let input = engine.inputNode
@@ -108,9 +116,10 @@ final class AvenDictation: ObservableObject {
         } catch {
             on = false
             hush()
-            problem = T("Das Mikrofon ist gerade nicht frei.")
+            problem = error is LocalOnly ? T("Diktieren auf dem Gerät gibt es für diese Sprache nicht. Bitte tippen.") : T("Das Mikrofon ist gerade nicht frei.")
         }
     }
+    private struct LocalOnly: Error {}
 
     private func got(_ text: String?, ended: Bool, from req: SFSpeechAudioBufferRecognitionRequest) {
         guard on, request === req else { return }

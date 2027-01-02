@@ -1,10 +1,13 @@
+import SafariServices
 import StoreKit
 import SwiftUI
 
 /// Tarif buchen, überall über diese eine Stelle: im Tarif-Blatt und in Nellos Chat (Stefan, 31.12.2026, 12:04: „dass man die dort im
 /// Chat gleich buchen könnte, so über den App Store, da eine Logik dahinter einbauen").
 ///
-/// Zwei Wege:
+/// Drei Wege:
+/// 0. **Frei zum Testen.** Steht auf dem Server der Schalter `TARIF_TEST_FREI` (src/lib/tarif-test.ts), meldet er `testFrei`. Dann
+///    wechselt die Inhaberin direkt im Tarif-Blatt, ohne Preis und ohne Kasse. Der Schalter ist ab Werk aus.
 /// 1. **App Store.** Gibt es das passende Produkt in App Store Connect, kauft die App mit StoreKit. Apple unterschreibt den Kauf, der
 ///    Server prüft die Unterschrift und schaltet die ganze Firma frei (`POST api/company/appstore`). Erst dann gilt der Kauf als erledigt.
 /// 2. **Browser.** Ohne Produkt öffnet sich wie bisher die Bezahlseite von Stripe, aber nur wo das erlaubt ist (`AppConfig.planBooking`).
@@ -28,8 +31,10 @@ final class PlanShop: ObservableObject {
         /// Läuft schon ein Abo über Stripe, wird dort umgestellt. Sonst zahlte die Firma doppelt.
         var abo: Contract?
         var appstore: Shelf?
+        /// Der Server lässt gerade jede Inhaberin ohne Zahlung wechseln (Schalter zum Testen).
+        var testFrei: Bool?
     }
-    enum Way { case store, browser, soon }
+    enum Way { case free, store, browser, soon }
     enum Outcome { case booked, browser(URL), waiting, cancelled, failed(String) }
     private struct Answer: Decodable { var url: String?; var tarif: String?; var unchanged: Bool? }
 
@@ -42,8 +47,18 @@ final class PlanShop: ObservableObject {
     /// Läuft der Tarif über den App Store, wird er auch dort geändert und gekündigt.
     var inStore: Bool { offer?.appstore?.aktiv != nil }
 
-    /// Darf hier überhaupt etwas angeboten werden? Im App Store nur, wenn es dort auch zu kaufen ist.
-    var sells: Bool { AppConfig.planBooking || !products.isEmpty }
+    /// Frei zum Testen: wechseln ohne Preis und ohne Kasse.
+    var testFree: Bool { offer?.testFrei == true }
+
+    /// Darf hier überhaupt etwas angeboten werden? Im App Store nur, wenn es dort auch zu kaufen ist, oder solange der Test läuft.
+    var sells: Bool { AppConfig.planBooking || !products.isEmpty || testFree }
+
+    /// „Tarif verwalten" auf der Website: die Tarife der Web-App, geöffnet im Fenster des Systems (`WebWindow`).
+    static var manageURL: URL? {
+        var parts = URLComponents(url: AppConfig.baseURL.appendingPathComponent("app"), resolvingAgainstBaseURL: false)
+        parts?.queryItems = [URLQueryItem(name: "tarif", value: "verwalten")]
+        return parts?.url
+    }
 
     func size(_ tarif: String, yearly: Bool) -> Offer.Size? {
         let pair = yearly ? offer?.appstore?.year : offer?.appstore?.month
@@ -52,6 +67,7 @@ final class PlanShop: ObservableObject {
     func product(_ tarif: String, yearly: Bool) -> Product? { size(tarif, yearly: yearly).flatMap { products[$0.id] } }
 
     func way(_ tarif: String, yearly: Bool) -> Way {
+        if testFree { return .free }
         if offer?.abo == nil, product(tarif, yearly: yearly) != nil { return .store }
         return AppConfig.planBooking && offer?.buchbar != false && !inStore ? .browser : .soon
     }
@@ -90,7 +106,7 @@ final class PlanShop: ObservableObject {
                 @unknown default: return .cancelled
                 }
             } catch { return .failed(oops) }
-        case .browser:
+        case .browser, .free:
             do {
                 let r: Answer = try await state.api.request("PATCH", "api/company/tarif", body: ["tarif": tarif, "interval": yearly ? "year" : "month"])
                 if let u = r.url.flatMap({ URL(string: $0) }) { return .browser(u) }
@@ -129,4 +145,18 @@ final class PlanShop: ObservableObject {
             }
         }
     }
+}
+
+/// Eine Seite von Stundello im Fenster des Systems (Safari in der App), ohne die App zu verlassen. Für „Tarif verwalten": dort meldet
+/// man sich an und stuft hoch; bezahlt wird nie in der App selbst.
+struct WebWindow: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let page = SFSafariViewController(url: url)
+        page.dismissButtonStyle = .close
+        return page
+    }
+
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }

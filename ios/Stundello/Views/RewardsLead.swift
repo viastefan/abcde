@@ -144,7 +144,9 @@ struct RewardsLead: View {
     private func flip(_ v: Bool) {
         let old = on
         withAnimation(.schifta) { on = v }
-        send(["action": "settings", "settings": ["enabled": v]]) { withAnimation(.schifta) { on = old } }
+        // Was das Team von Punkten sieht, hängt an diesem Schalter (RewardsGate).
+        RewardsGate.shared.set(v)
+        send(["action": "settings", "settings": ["enabled": v]]) { withAnimation(.schifta) { on = old }; RewardsGate.shared.set(old) }
     }
 
     private func send(_ body: [String: Any], failed: (() -> Void)? = nil) {

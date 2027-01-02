@@ -20,6 +20,8 @@ final class VoiceTalk: NSObject, ObservableObject {
     @Published var steps: [Step] = []
     /// „Ich starte jetzt hier in der Praxis": die Schicht-Karte zum Antippen (`NelloShift`).
     @Published var wish: ShiftWish?
+    /// „Schicht starten" und das Objekt steht fest: das Gespräch schließt sich, „Heute" drückt die Start-Taste (`VoiceStart.swift`).
+    @Published var startNow: VoiceStart?
 
     private weak var state: AppState?
     private let engine = AVAudioEngine()
@@ -181,8 +183,37 @@ final class VoiceTalk: NSObject, ObservableObject {
     /// Solange jemand eine Angabe auswählt, hört und spricht niemand dazwischen.
     func hold() { if phase == .listen || phase == .speak { hush(); phase = .pause } }
 
+    /// „Im Chat weiter": das Gespräch endet, ein offener Vorschlag fällt weg, der Satz geht mit in den Chat.
+    func handOver() -> String {
+        let text = (heard.isEmpty ? spoken : heard).trimmingCharacters(in: .whitespacesAndNewlines)
+        hush()
+        if let id = pendingId {
+            pendingId = nil
+            steps = []
+            Task { _ = await post(["cancel": true, "pendingId": id]) }
+        }
+        return text
+    }
+
+    /// Antwort auf „Welche?", getippt oder gesagt: das Objekt steht fest, „Heute" übernimmt den Start.
+    func chose(_ site: String) {
+        guard alive, let state, var w = wish, w.kind == .start else { return }
+        w.site = site
+        withAnimation(.schifta) { wish = w }
+        hush()
+        speak(w.words(state))
+        if state.activeShift == nil { startNow = VoiceStart.make(site, state, day: w.day) }
+    }
+
     #if DEBUG
-    func show(_ text: String, step: Step?) { alive = true; spoken = text; said = T("So würde ich es planen."); steps = step.map { [$0] } ?? []; phase = .pause }
+    /// Prüfstand: leer = Nello hört zu (groß in der Mitte), „Schicht starten" = die Frage „Welche?", sonst der Satz mit Vorschlag.
+    func show(_ text: String, step: Step?) {
+        alive = true
+        if text.isEmpty { phase = .listen; level = 0.35; return }
+        spoken = text
+        if text == "Schicht starten" { wish = ShiftWish(kind: .start, site: nil, day: Fmt.dayKey(Date())); said = T("Gern. In welchem Objekt bist du?"); phase = .pause; return }
+        said = T("So würde ich es planen."); steps = step.map { [$0] } ?? []; phase = .pause
+    }
     #endif
 
     func settle(_ ok: Bool) {
@@ -210,12 +241,20 @@ final class VoiceTalk: NSObject, ObservableObject {
             withAnimation(.schifta) { steps = [] }
             Task { _ = await post(["cancel": true, "pendingId": id]) }
         }
-        // Die eigene Schicht bleibt auf dem Gerät: Karte zeigen, tippen muss der Mensch selbst.
+        // Nello hat „Welche?" gefragt und jetzt fällt der Name eines Objekts: das bleibt auf dem Gerät und geht an kein Modell.
+        if let w = wish, w.kind == .start, w.site == nil, let state, state.activeShift == nil, let site = VoiceStart.named(text, state, day: w.day) {
+            log.append(["role": "user", "text": text])
+            chose(site)
+            return
+        }
+        // Die eigene Schicht bleibt auf dem Gerät: Karte zeigen, auslösen muss der Mensch selbst.
         let shift = state.flatMap { ShiftWish.read(text, $0) }
         withAnimation(.schifta) { wish = shift }
         if let shift, let state {
             log.append(["role": "user", "text": text])
             speak(shift.words(state))
+            // Objekt eindeutig und keine Schicht läuft: „Heute" löst den Start aus, mit denselben Sperren wie die Taste.
+            if shift.kind == .start, state.activeShift == nil, let site = shift.site { startNow = VoiceStart.make(site, state, day: shift.day) }
             return
         }
         turn += 1
@@ -296,15 +335,19 @@ extension VoiceTalk: AVSpeechSynthesizerDelegate {
     }
 }
 
-/// Gesprächs-Bild (Stefan, 01.01.2027, 13:52, nach dem Bild der KI-Seite): leere Fläche, groß der gesagte Satz mit markierten Angaben,
-/// unten die Welle. Ein Tipp auf eine Angabe ändert sie, ein Tipp auf die Welle unterbricht oder hört weiter zu.
+/// Gesprächs-Bild (Stefan, 01.01.2027, 13:52, nach dem Bild der KI-Seite; ausgebaut 02.01.2027, Punkt 31): Nello steht groß in der Mitte,
+/// man spricht frei. Sobald er etwas erkennt, wandert er nach oben links und der Satz erscheint groß, mit markierten Angaben: Personen mit
+/// ihrem runden Bild, Tag, Zeit und Ort farbig. Ein Tipp auf eine Angabe ändert sie. Unten „Freigeben" (führt den Vorschlag aus) und
+/// „Im Chat weiter"; ein Tipp auf die Welle unterbricht oder hört weiter zu.
 struct AvenVoiceView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @StateObject private var talk = VoiceTalk()
-    /// Nur für den Prüfstand: ein fertiger Satz.
+    /// Nur für den Prüfstand: ein fertiger Satz. Leer: Nello hört zu.
     var sample: String? = nil
+    /// „Im Chat weiter": wer das Gespräch geöffnet hat, bekommt den Satz. Ohne Angabe öffnet sich Nellos Chat damit.
+    var toChat: ((String) -> Void)? = nil
     @State private var picked: SpokenMark?
     @State private var editing: Edit?
     private struct Edit: Identifiable { let id = UUID(); let text: String }
@@ -322,15 +365,29 @@ struct AvenVoiceView: View {
     private var sentence: String { talk.heard.isEmpty ? talk.spoken : talk.heard }
     private var people: [(name: String, email: String)] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" }.map { ($0.displayName, $0.email) } }
     private var marks: [SpokenMark] { SpokenRead.marks(sentence, people: people, sites: state.sites.map(\.name)) }
+    /// Noch nichts gesagt: Nello groß in der Mitte. Danach sitzt er klein oben neben dem Stand.
+    private var big: Bool { sentence.isEmpty && talk.wish == nil && talk.steps.isEmpty && talk.phase != .error && talk.phase != .locked }
+    private var mood: AvenIris.Mood {
+        switch talk.phase {
+        case .listen: return .listening
+        case .think: return .thinking
+        case .speak: return .speaking
+        default: return .idle
+        }
+    }
+    /// Der Satz steht fest (niemand spricht, Nello hat geantwortet): jetzt gibt es unten die Tasten.
+    private var settled: Bool { !sentence.isEmpty && talk.heard.isEmpty && talk.phase != .think && talk.phase != .locked }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(status).font(.pt(17, .semibold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
+                // Neben dem kleinen Nello; steht er groß in der Mitte, steht der Stand dort unter ihm.
+                Text(big ? "" : status).font(.pt(17, .semibold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
+                    .padding(.leading, talk.phase == .locked || talk.phase == .error ? 0 : 54)
                 Spacer()
                 Button { dismiss() } label: { HeadDisc("xmark") }.buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
             }
-            .padding(.top, 14)
+            .frame(minHeight: 44).padding(.top, 14)
             if talk.phase == .locked {
                 Spacer(minLength: 0)
                 AvenIris(size: 110, mood: .idle).allowsHitTesting(false).frame(maxWidth: .infinity)
@@ -340,9 +397,12 @@ struct AvenVoiceView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         if sentence.isEmpty {
-                            Text(talk.phase == .error ? talk.said : T("Sag einfach, was du brauchst.")).font(.fixed(32, .semibold)).tracking(-1).foregroundStyle(Palette.faint).fixedSize(horizontal: false, vertical: true)
+                            if talk.phase == .error {
+                                Text(talk.said).font(.fixed(32, .semibold)).tracking(-1).foregroundStyle(Palette.faint).fixedSize(horizontal: false, vertical: true)
+                            }
                         } else {
                             SpokenSentence(text: sentence, marks: marks, pick: { m in talk.hold(); picked = m }, edit: { talk.hold(); editing = Edit(text: sentence) })
+                                .transition(.opacity.combined(with: .offset(y: 14)))
                             if !talk.said.isEmpty, talk.phase != .think, talk.heard.isEmpty {
                                 Text(talk.said).font(.pt(18, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).transition(.opacity)
                             }
@@ -358,13 +418,21 @@ struct AvenVoiceView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            if let w = talk.wish, talk.phase != .locked { NelloShiftCard(wish: w) { dismiss() }.id(w.kind.rawValue + (w.site ?? "")).transition(.move(edge: .bottom).combined(with: .opacity)) }
+            if let w = talk.wish, talk.phase != .locked {
+                Group {
+                    // Starten: Nello ordnet zu oder fragt „Welche?"; ausgelöst wird auf „Heute". Läuft schon eine Schicht, steht sie hier.
+                    if w.kind == .start, state.activeShift == nil { VoiceStartCard(wish: w) { talk.chose($0) } }
+                    else { NelloShiftCard(wish: w) { dismiss() } }
+                }
+                .id(w.kind.rawValue + (w.site ?? "")).transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             if !talk.steps.isEmpty { pending.transition(.move(edge: .bottom).combined(with: .opacity)) }
+            if settled, talk.wish == nil { actions.padding(.top, 12).transition(.move(edge: .bottom).combined(with: .opacity)) }
             if talk.phase != .locked {
                 Text(T("Stundello speichert keine Aufnahme.")).font(Typo.small).foregroundStyle(Palette.faint).frame(maxWidth: .infinity).padding(.top, 12)
                 Button { talk.tap() } label: {
                     NelloWave(level: talk.phase == .listen || talk.phase == .speak ? talk.level : 0, busy: talk.phase == .think)
-                        .frame(height: 190)
+                        .frame(height: big ? 190 : 150)
                         .overlay {
                             if talk.phase == .pause {
                                 Label(T("Weiterreden"), systemImage: "mic.fill").font(Typo.strong).foregroundStyle(Color(hex: 0x141414))
@@ -379,9 +447,13 @@ struct AvenVoiceView: View {
         }
         .padding(.horizontal, Metrics.pagePadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // Ein Nello für beide Lagen: groß in der Mitte, dann klein oben links. Er wandert, statt zu springen.
+        .overlay { if talk.phase != .locked, talk.phase != .error { stage } }
         .ignoresSafeArea(edges: .bottom)
         .background { Palette.page.ignoresSafeArea() }
         .animation(.schifta, value: talk.phase)
+        .animation(.spring(response: 0.62, dampingFraction: 0.84), value: big)
+        .animation(.schifta, value: settled)
         .sheet(item: $picked) { m in MarkPickSheet(mark: m, people: people) { swap(m, $0) }.environmentObject(state) }
         .sheet(item: $editing) { e in SpokenEditSheet(text: e.text) { talk.revise($0) } }
         .task {
@@ -390,8 +462,67 @@ struct AvenVoiceView: View {
             #endif
             await talk.start(state)
         }
+        .onChange(of: talk.startNow) { _, wish in if let wish { handStart(wish) } }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { talk.end(); UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    /// Nello und, solange er groß ist, darunter der Stand und die Einladung zu sprechen.
+    private var stage: some View {
+        GeometryReader { g in
+            let mid = g.size.height * 0.33
+            AvenIris(size: 168, mood: mood, level: talk.phase == .listen || talk.phase == .speak ? talk.level : nil)
+                .scaleEffect(big ? 1 : 44.0 / 168)
+                .position(x: big ? g.size.width / 2 : Metrics.pagePadding + 22, y: big ? mid : 36)
+            VStack(spacing: 8) {
+                Text(status).font(.pt(17, .semibold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
+                Text(T("Sag einfach, was du brauchst.")).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(width: max(0, g.size.width - 2 * Metrics.pagePadding))
+            .position(x: g.size.width / 2, y: mid + 84 + 58)
+            .opacity(big ? 1 : 0)
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// „Freigeben" führt den Vorschlag aus, „Im Chat weiter" nimmt den Satz mit in Nellos Chat. Beide gleich breit.
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Button { Haptics.tap(); chat() } label: {
+                Text(T("Im Chat weiter")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
+            }
+            if !talk.steps.isEmpty {
+                Button { Haptics.firm(); talk.settle(true) } label: {
+                    Text(T("Freigeben")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).lineLimit(1).minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
+                }
+            }
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func chat() {
+        let text = talk.handOver()
+        guard !text.isEmpty else { return }
+        NelloPower.shared.spent()
+        dismiss()
+        if let toChat { toChat(text) } else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { AvenGate.shared.ask(text) } }
+    }
+
+    /// Das Objekt steht fest: Nello sagt es noch, dann schließt sich alles und „Heute" drückt die Start-Taste.
+    private func handStart(_ wish: VoiceStart) {
+        let app = state
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1300))
+            guard talk.startNow == wish else { return }
+            dismiss()
+            // Auch der Chat dahinter schließt sich, sonst läge die Nachfrage zum Start verdeckt.
+            AvenGate.shared.open = false
+            try? await Task.sleep(for: .milliseconds(700))
+            app.voiceStart = wish
+        }
     }
 
     private func swap(_ m: SpokenMark, _ new: String) {
@@ -412,6 +543,7 @@ struct AvenVoiceView: View {
         .padding(.top, 18)
     }
 
+    /// Nellos Vorschlag: was er tun würde, mit Warnungen. Ausgeführt wird erst mit „Freigeben" darunter oder einem klaren „Ja".
     private var pending: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(talk.steps) { s in
@@ -421,16 +553,12 @@ struct AvenVoiceView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 10) {
-                Button { talk.settle(false) } label: {
-                    Text(T("Nein")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule())
-                }
-                Button { talk.settle(true) } label: {
-                    Text(T("Ja")).font(Typo.strong).foregroundStyle(Palette.keyGlyph).frame(maxWidth: .infinity, minHeight: 48).background(Palette.action, in: Capsule())
-                }
-            }.buttonStyle(PressStyle())
+            Button { Haptics.tap(); talk.settle(false) } label: {
+                Text(T("Verwerfen")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 15).frame(minHeight: 38).background(Palette.smallKey, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
         }
-        .padding(18).cardGround(26)
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
     }
 }
 

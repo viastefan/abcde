@@ -26,12 +26,14 @@ struct LoginView: View {
     @State private var error: String?
     @State private var hint: String?
     @FocusState private var focus: Field?
-    /// Was der Server eingerichtet hat. Im App Store stehen nur Tasten da, die wirklich anmelden; im Testbau immer beide, und wer tippt, bevor die
-    /// Schlüssel da sind, liest das in einem Satz.
+    /// Was der Server eingerichtet hat. Beide Tasten stehen immer da (`GoogleSignIn.marksAlways`), und wer tippt, bevor die Schlüssel
+    /// da sind, liest das in einem Satz. Mit `marksAlways = false` zeigt der Bau für den App Store wieder nur, was wirklich anmeldet.
     @State private var ready = GoogleSignIn.Providers()
-    @State private var hasGoogle = !AppConfig.isStoreBuild
+    /// Hat der Server schon geantwortet? Ohne Antwort (kein Netz) wird die Anmeldung einfach versucht.
+    @State private var asked = false
+    @State private var hasGoogle = GoogleSignIn.marksAlways || !AppConfig.isStoreBuild
     @State private var google = GoogleSignIn()
-    @State private var hasApple = !AppConfig.isStoreBuild
+    @State private var hasApple = GoogleSignIn.marksAlways || !AppConfig.isStoreBuild
     /// Kennung der Mail mit dem Code und die Nachfrage, ob sie ankam (A3).
     @State private var ticket: String?
     @State private var watch: Task<Void, Never>?
@@ -125,7 +127,7 @@ struct LoginView: View {
                             }
                             if hasApple {
                                 // Im Store das Blatt des Systems, im Testbau der Weg über den Browser: dort fehlt die Berechtigung von Apple.
-                                if AppConfig.isStoreBuild { AppleSignInKey(done: withApple) }
+                                if AppConfig.isStoreBuild { AppleSignInKey(ready: { !asked || ready.appleApp == true }, notReady: { notYet("apple") }, done: withApple) }
                                 else {
                                     Button { Haptics.tap(); viaWeb("apple") } label: { ProviderFace { AppleMark() } }
                                         .buttonStyle(PressStyle()).accessibilityLabel(T("Mit Apple anmelden"))
@@ -188,8 +190,8 @@ struct LoginView: View {
                 }
             }
             .task {
-                if let p: GoogleSignIn.Providers = try? await state.api.get("api/auth/providers") { ready = p }
-                if AppConfig.isStoreBuild {
+                if let p: GoogleSignIn.Providers = try? await state.api.get("api/auth/providers") { ready = p; asked = true }
+                if AppConfig.isStoreBuild, !GoogleSignIn.marksAlways {
                     // Im App Store nie Google ohne Apple (Regel 4.8).
                     withAnimation(.schifta) { hasApple = ready.appleApp == true; hasGoogle = hasApple && ready.google == true }
                 }
@@ -352,13 +354,19 @@ struct LoginView: View {
         }
     }
 
+    /// Der Anbieter ist auf dem Server noch nicht eingerichtet: ein Satz statt einer Taste, die nichts tut.
+    private func notYet(_ provider: String) {
+        withAnimation(.schifta) { error = T(provider == "google" ? "Google ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail." : "Apple ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail.") }
+    }
+
     /// Google und Apple über das sichere Browser-Fenster des Systems.
     private func viaWeb(_ provider: String) {
         guard !loading else { return }
         error = nil
-        guard provider == "google" ? ready.google == true : ready.apple == true else {
+        // Hat der Server geantwortet und den Anbieter nicht gemeldet, steht das gleich da. Ohne Antwort wird es versucht.
+        guard !asked || (provider == "google" ? ready.google == true : ready.apple == true) else {
             Haptics.notify(.warning)
-            withAnimation(.schifta) { error = T(provider == "google" ? "Google ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail." : "Apple ist noch nicht freigeschaltet. Nimm kurz den Code per E-Mail.") }
+            notYet(provider)
             return
         }
         loading = true

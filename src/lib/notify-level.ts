@@ -19,6 +19,8 @@ export function levelOf(n: AppNotification, now = new Date()): Level | undefined
   if (n.kind === "shift.start" && /noch nicht begonnen/i.test(words)) return "dringend";
   if (n.kind === "cover.assigned" || (soon && n.plan!.change !== "neu")) return "dringend";
   if (/Zahlung hat nicht geklappt/i.test(words)) return "dringend";
+  // Dringend gemeldetes Material wird heute noch gebraucht (lib/submit/material.ts setzt „Dringend:" vor den Titel).
+  if (n.kind === "material.request" && /^Dringend:/.test(n.title)) return "dringend";
   if (n.kind === "contract.deadline") {
     const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(n.body);
     return m && `${m[3]}-${m[2]}-${m[1]}` <= day(7) ? "dringend" : "wichtig";

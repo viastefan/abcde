@@ -66,6 +66,8 @@ struct ProtectionData: Decodable {
     var people: LossyList<Person>?
     var fixes: LossyList<Fix>?
     var receipts: LossyList<Receipt>?
+    /// Nur Leitung: wer nach seinem Lohn gefragt hat und noch keine Auszahlung vermerkt bekam (PayState.swift).
+    var asks: LossyList<PayAskInfo>?
     var terms: Current?
     var offer: Offer?
     var checked: Int?
@@ -139,7 +141,12 @@ struct ProtectionView: View {
     @State private var all = false
     private struct Ok: Decodable {}
 
-    private var lead: Bool { data?.role == "lead" }
+    /// Leitungssicht nur, wenn sie gewählt ist: in der Mitarbeitersicht steht hier nichts über Verträge und Zeiten anderer.
+    private var lead: Bool { data?.role == "lead" && state.lens == .admin }
+    private var asks: [PayAskInfo] { lead ? data?.asks?.items ?? [] : [] }
+    /// Erklärung zu einem Abschnitt: steht eine Ebene tiefer, ein Tipp auf das Zeichen zeigt sie (Stefan, 02.01.2027: „zu viel Text").
+    private enum Topic: String, Identifiable { case wage, time, log; var id: String { rawValue } }
+    @State private var about: Topic?
     private var changes: [ProtectionData.Change] { data?.changes?.items ?? [] }
     private var waiting: [ProtectionData.Change] { changes.filter { $0.status == "offen" } }
     private var past: [ProtectionData.Change] { Array(changes.filter { $0.status != "offen" }.prefix(6)) }
@@ -162,7 +169,7 @@ struct ProtectionView: View {
             VStack(alignment: .leading, spacing: 30) {
                 if let d = data {
                     overview(d)
-                    if d.offer != nil || !waiting.isEmpty || !fixes.isEmpty || !receipts.isEmpty { openSection(d) }
+                    if d.offer != nil || !waiting.isEmpty || !fixes.isEmpty || !receipts.isEmpty || !asks.isEmpty { openSection(d) }
                     wageSection(d)
                     timeSection(d)
                     logSection(d)
@@ -177,7 +184,8 @@ struct ProtectionView: View {
         .pageBackground()
         .pageTitle(T("Lohn und Zeiten"))
         .refreshable { await load() }
-        .task { await load() }
+        .task(id: state.lens == .admin) { await load() }
+        .sheet(item: $about) { t in aboutSheet(t).fittedSheet() }
         .sheet(item: $amend, onDismiss: reload) { AmendSheet(person: $0) }
         .sheet(item: $answer, onDismiss: reload) { AnswerSheet(change: $0, name: data?.name ?? "") }
         .sheet(item: $look, onDismiss: reload) { s in ShiftProofSheet(id: s.id, email: s.email).schiftaSheet() }
@@ -216,11 +224,43 @@ struct ProtectionView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func title(_ t: String, _ sub: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    /// Überschrift eines Abschnitts. Die Erklärung dazu steht nicht mehr darunter, ein Tipp auf das kleine Zeichen zeigt sie.
+    private func title(_ t: String, about topic: Topic? = nil) -> some View {
+        HStack(spacing: 8) {
             Text(t).sectionHead()
-            if let sub { Text(sub).font(Typo.body).foregroundStyle(Palette.soft) }
+            Spacer(minLength: 0)
+            if let topic {
+                Button { Haptics.tap(); about = topic } label: {
+                    Image(systemName: "info").font(.mark(13, .bold)).foregroundStyle(Palette.soft).frame(width: 30, height: 30).background(Palette.wellKey, in: Circle())
+                        .frame(width: 44, height: 44).contentShape(Rectangle()).padding(.vertical, -7)
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Erklärung"))
+            }
         }
+    }
+
+    /// Was hinter einem Abschnitt steckt: ein Zeichen, die Überschrift, zwei, drei Sätze.
+    private func aboutSheet(_ t: Topic) -> some View {
+        let symbol = t == .wage ? "lock" : t == .time ? "mappin.and.ellipse" : "checkmark.shield"
+        let head = t == .wage ? T("Lohn festgeschrieben") : t == .time ? T("Ort und Zeit geprüft") : T("Protokoll")
+        var lines: [String] = []
+        switch t {
+        case .wage:
+            lines = [lead ? T("Ein neuer Lohn gilt erst, wenn die Person zustimmt.") : T("Niemand ändert deinen Lohn ohne dich."), T("Eine Änderung ist ein Vorschlag mit Datum. Bis zur Zustimmung gilt der bisherige Vertrag.")]
+        case .time:
+            lines = [lead ? T("Ein Hinweis kürzt nichts. Du entscheidest.") : T("Deine Leitung sieht dasselbe. Ein Hinweis kürzt nichts."),
+                     T("Der Standort zählt nur beim Anfangen und Beenden, nicht dazwischen, nicht in Pausen und nicht danach. Die Prüfung nennt nur die Entfernung zum Objekt.")]
+        case .log:
+            lines = [T("Hier steht, wer wann etwas am Lohn oder an Zeiten getan hat."), T("Jeder Eintrag trägt eine Prüfsumme. Fehlt einer, fällt es auf.")]
+        }
+        return VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: symbol).font(.mark(26, .semibold)).foregroundStyle(Spark.blue).frame(height: 34)
+            Text(head).sheetTitle()
+            ForEach(lines, id: \.self) { l in Text(l).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24).padding(.top, Metrics.gripSpace).padding(.bottom, 28)
+        .sheetGround()
     }
 
     private func pill(_ t: String, filled: Bool, _ go: @escaping () -> Void) -> some View {
@@ -255,9 +295,25 @@ struct ProtectionView: View {
                     else { pill(T("Ansehen"), filled: mainKey == "aend-" + a.id) { answer = a } }
                 } }
             }
+            ForEach(asks, id: \.self) { askCard($0) }
             ForEach(receipts) { receiptCard($0) }
             ForEach(fixes) { fixCard($0) }
         }
+    }
+
+    /// Jemand hat nach seinem Lohn gefragt: von hier geht es zu den Löhnen, dort wird geantwortet und „gezahlt" vermerkt.
+    private func askCard(_ a: PayAskInfo) -> some View {
+        Card { HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("%@ fragt nach dem Lohn", (a.name ?? "").components(separatedBy: " ").first ?? (a.name ?? ""))).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                Text(Say.month(a.month) + ", " + T("noch nicht als gezahlt vermerkt")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            NavigationLink { PayrollAdminView() } label: {
+                Text(T("Löhne")).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(minHeight: 44).background(Palette.fill, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+        } }
     }
 
     private func receiptCard(_ r: ProtectionData.Receipt) -> some View {
@@ -304,7 +360,7 @@ struct ProtectionView: View {
     // Lohn festgeschrieben
     private func wageSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Lohn festgeschrieben"), lead ? T("Ein neuer Lohn gilt erst, wenn die Person zustimmt.") : T("Niemand ändert deinen Lohn ohne dich."))
+            title(T("Lohn festgeschrieben"), about: .wage)
             if lead {
                 Card(padding: 8) {
                     VStack(spacing: 0) {
@@ -358,7 +414,7 @@ struct ProtectionView: View {
     // Ort und Zeit geprüft
     private func timeSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Ort und Zeit geprüft"), lead ? T("Ein Hinweis kürzt nichts. Du entscheidest.") : T("Deine Leitung sieht dasselbe. Ein Hinweis kürzt nichts."))
+            title(T("Ort und Zeit geprüft"), about: .time)
             if shifts.isEmpty {
                 Card { Text(lead && (d.checked ?? 0) > 0 ? T("Alle %d Schichten der letzten 30 Tage passen.", d.checked ?? 0) : T("Noch keine beendeten Schichten in den letzten 30 Tagen.")).font(Typo.strong).foregroundStyle(Palette.ink) }
             }
@@ -418,7 +474,10 @@ struct ProtectionView: View {
     // Protokoll
     private func logSection(_ d: ProtectionData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            title(T("Protokoll"), d.chain.count == 0 ? T("Hier steht ab jetzt, wer wann etwas am Lohn oder an Zeiten getan hat.") : d.chain.ok ? (d.chain.count == 1 ? T("1 Eintrag, mit Prüfsumme.") : T("%d Einträge, jeder mit Prüfsumme.", d.chain.count)) : T("Die Kette hat eine Lücke. Deine Leitung sollte das Protokoll prüfen."))
+            title(T("Protokoll"), about: .log)
+            // Ein kurzer Satz zum Stand; die Erklärung steht hinter dem Zeichen.
+            Text(d.chain.count == 0 ? T("Noch keine Einträge.") : d.chain.ok ? (d.chain.count == 1 ? T("1 Eintrag, mit Prüfsumme.") : T("%d Einträge, jeder mit Prüfsumme.", d.chain.count)) : T("Die Kette hat eine Lücke. Deine Leitung sollte das Protokoll prüfen."))
+                .font(Typo.small).foregroundStyle(d.chain.ok ? Palette.soft : Palette.danger).fixedSize(horizontal: false, vertical: true)
             let entries = Array((d.log?.items ?? []).prefix(6))
             if !entries.isEmpty {
                 Card {
@@ -432,7 +491,6 @@ struct ProtectionView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Text(T("Der Standort zählt nur beim Anfangen und Beenden, nicht dazwischen, nicht in Pausen und nicht danach. Die Prüfung nennt nur die Entfernung zum Objekt.")).font(Typo.small).foregroundStyle(Palette.soft)
         }
     }
 
@@ -444,7 +502,8 @@ struct ProtectionView: View {
     }
     private func reload() { Task { await load() } }
     private func load() async {
-        do { data = try await state.api.get("api/protection"); failed = false }
+        // Mitarbeitersicht: nur die eigene Seite (`mine=1`), der Server schickt dann auch einer Leitung nichts über das Team.
+        do { let d: ProtectionData = try await state.api.get("api/protection", query: state.lens == .admin ? [:] : ["mine": "1"]); data = d; failed = false }
         catch { failed = data == nil; if data != nil { state.notice = state.handle(error) } }
     }
 }
@@ -659,16 +718,18 @@ struct OfferSheet: View {
 }
 
 /// Zeile unter Verdienst und Löhnen.
+/// Der Weg zur Seite „Lohn und Zeiten": ein Zeichen, eine Zeile, sonst nichts (Stefan, 02.01.2027: „zu viel Text, hässlich"). Was dahinter
+/// steckt, zeigt erst der Tipp.
 struct ProtectionLink: View {
     var body: some View {
         NavigationLink { ProtectionView() } label: {
-            HStack(spacing: 14) {
-                Image("i3d-vertrag").resizable().scaledToFit().frame(width: 30, height: 30)
-                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+            HStack(spacing: 12) {
+                Image(systemName: "lock.shield").font(.mark(19, .semibold)).foregroundStyle(Spark.blue).frame(width: 30, height: 30)
+                Text(T("Lohn und Zeiten geschützt")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 18).frame(minHeight: 60)
-            .cardGround(26)
+            .padding(.horizontal, 18).frame(minHeight: 56)
+            .cardGround(22).contentShape(Rectangle())
         }.buttonStyle(PressStyle())
     }
 }

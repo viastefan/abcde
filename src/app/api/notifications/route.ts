@@ -24,6 +24,8 @@ import type { AppNotification, NotificationBox } from "@/lib/types";
  *   delete · restore          — in den Papierkorb / zurück an den alten Ort
  *   important · normal        — selbst als wichtig markiert / Marke entfernt; `level` steht an jeder Nachricht
  *   archiveRead               — alle gelesenen aus dem Eingang ins Archiv
+ *   deleteAll                 — alles aus dem Eingang in den Papierkorb (Stefan, 02.01.2027: „alle löschen"); `box: "archive"` leert das Archiv
+ *   restoreAll                — alles aus dem Papierkorb zurück an den alten Ort
  */
 const BOXES: (NotificationBox | "all")[] = ["inbox", "archive", "trash", "all"];
 const ACTIONS = ["read", "unread", "seen", "archive", "unarchive", "delete", "restore", "important", "normal"] as const;
@@ -111,6 +113,16 @@ export async function PATCH(req: Request) {
       await updateJson<AppNotification>(notificationPath(user.email, n.id), (cur) =>
         cur ? apply(cur, action === "readAll" ? "read" : "archive", now) : undefined,
       );
+    }
+    return respond(user.email, { changed: targets.length });
+  }
+
+  if (action === "deleteAll" || action === "restoreAll") {
+    // Gelöscht heißt Papierkorb: dort bleibt alles abrufbar und lässt sich zurückholen. Offene Anträge bleiben offen.
+    const from: NotificationBox = action === "restoreAll" ? "trash" : body.box === "archive" ? "archive" : "inbox";
+    const targets = await listNotifications(user.email, { box: from, limit: 5000 });
+    for (const n of targets) {
+      await updateJson<AppNotification>(notificationPath(user.email, n.id), (cur) => (cur ? apply(cur, action === "restoreAll" ? "restore" : "delete", now) : undefined));
     }
     return respond(user.email, { changed: targets.length });
   }

@@ -19,6 +19,20 @@ struct DayRow: Decodable, Identifiable, Equatable {
     var rate: Double?
     var wage: Double?
     var locked: Bool?
+    /// Fürs Blatt des Tages (02.01.2027): Plan gegen Wirklichkeit, Pause, Freigabe, was an der Zeit geändert wurde.
+    struct Approval: Decodable, Equatable { var status: String?; var at: String?; var byName: String?; var comment: String? }
+    var breakMinutes: Int?
+    var plannedStart: String?
+    var plannedEnd: String?
+    var plannedMinutes: Int?
+    /// So viele Minuten weniger gearbeitet als geplant (ab 10 Minuten).
+    var short: Int?
+    var approval: Approval?
+    var fixes: Int?
+    var lateEntry: Bool?
+    var offline: Bool?
+    var tasksDone: Int?
+    var tasksAll: Int?
 }
 
 struct DayRowsResponse: Decodable { var day: String?; var rows: LossyList<DayRow>?; var lead: Bool?; var total: Double? }
@@ -189,7 +203,8 @@ struct ShiftEventsList: View {
     }
 }
 
-/// Eine eigene Schicht im Stundenzettel: Objekt, Zeit, Dauer. Ein Tipp zeigt den Verlauf.
+/// Eine eigene Schicht im Stundenzettel: Objekt, Zeit, Dauer. Ein Tipp öffnet das Blatt der Schicht mit allem: geplant und tatsächlich,
+/// Pause, Lohn, Freigabe, Verlauf, Protokoll (Stefan, 02.01.2027: „überall antippbar mit Fenster"). Vorher klappte nur der Verlauf auf.
 struct ShiftLogRow: View {
     @EnvironmentObject private var state: AppState
     let shift: Shift
@@ -200,7 +215,7 @@ struct ShiftLogRow: View {
     private struct Ok: Decodable {}
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Button { Haptics.tap(); withAnimation(.schifta) { open.toggle() } } label: {
+            Button { Haptics.tap(); open = true } label: {
                 HStack(spacing: 14) {
                     VStack(spacing: -2) {
                         Text(shift.startDate.map { $0.formatted(.dateTime.weekday(.short)) } ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft)
@@ -222,11 +237,13 @@ struct ShiftLogRow: View {
                         }
                         .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                         if returned { Text(T("Zurückgegeben")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger) }
+                        // Noch nicht entschieden: das steht an der Zeile, damit klar ist, dass sie für den Lohn noch nicht zählt.
+                        else if shift.isDone, shift.approval?.status == nil { Text(T("Wartet auf Freigabe")).font(.pt(14, .medium)).foregroundStyle(TagTone.yellow.ink) }
                     }
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PressStyle())
+            .buttonStyle(PressStyle()).accessibilityHint(T("Zeigt alles zu dieser Schicht"))
             // Zurückgeschickt: der Satz der Leitung und gleich darunter der Weg, es zu richten (Prüfung 31.12.2026, 15.6).
             if returned {
                 if let c = shift.approval?.comment, !c.isEmpty {
@@ -247,22 +264,11 @@ struct ShiftLogRow: View {
                     Text(T("Objekt zuordnen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule())
                 }
             }
-            if open {
-                ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity)
-                if shift.isDone {
-                    ProtocolKey(id: shift.id, day: String(shift.startAt.prefix(10))) { busy in
-                        HStack(spacing: 7) {
-                            if busy { ProgressView().tint(Palette.ink) } else { Image(systemName: "arrow.down.doc").font(.mark(14, .semibold)) }
-                            Text(T("Protokoll mit Zertifikat")).font(.pt(15, .semibold))
-                        }
-                        .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 42).background(Palette.fill, in: Capsule()).contentShape(Capsule())
-                    }
-                    .transition(.opacity)
-                }
-            }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .sheet(isPresented: $fixing) { TimeFixSheet(shift: shift).presentationDetents([.fraction(0.76), .large]).schiftaSheet() }
+        // Verlauf und Protokoll stehen jetzt im Blatt der Schicht, zusammen mit Plan, Lohn und Freigabe.
+        .sheet(isPresented: $open, onDismiss: { Task { await state.refreshShifts() } }) { TimesheetDaySheet(id: shift.id).fittedSheet() }
     }
 }
 
@@ -324,6 +330,8 @@ struct DayWagesCard: View {
     /// Aufgeklappte Person auf „Heute".
     @State private var who = ""
     @State private var busy = ""
+    /// Das Blatt einer Schicht: geplant und tatsächlich, Freigabe, Verlauf.
+    @State private var sheet: DayRow?
 
     private var rows: [DayRow] {
         (data?.rows?.items ?? []).filter { r in
@@ -364,6 +372,9 @@ struct DayWagesCard: View {
         }
         // Fängt jemand an oder hört auf, ist die Karte gleich auf dem neuen Stand.
         .task(id: Fmt.dayKey(day) + live.map(\.id).sorted().joined()) { await load() }
+        .sheet(item: $sheet, onDismiss: { Task { await load() } }) { r in
+            TimesheetDaySheet(id: r.id, email: r.email, known: r) { await load() }.fittedSheet()
+        }
     }
 
     /// Ein Mensch, eine Zeile: alle Schichten des Tages zusammen (Stefan, 26.12.2026, 23:38: „bau das logischer"). Vorher stand jemand mit
@@ -489,9 +500,9 @@ struct DayWagesCard: View {
 
     private func row(_ r: DayRow, inner: Bool = false) -> some View {
         return VStack(alignment: .leading, spacing: 12) {
-            Button { Haptics.tap(); withAnimation(.schifta) { open = open == r.id ? "" : r.id } } label: {
+            Button { Haptics.tap(); sheet = r } label: {
                 // Zwei klare Zeilen (Stefan, 26.12.2026, 20:18: „cleaner"): Name und Zeit, darunter das Objekt ganz ausgeschrieben; rechts Geld
-                // und Dauer. Die Tageslinie steht erst nach dem Antippen da.
+                // und Dauer. Ein Tipp öffnet das Blatt der Schicht (02.01.2027), dort stehen Tageslinie, Verlauf und die Freigabe.
                 HStack(spacing: 13) {
                     if !inner { Avatar(name: r.name, size: 44, email: r.email).background { if r.status != "done" { LiveHalo(size: 44) } } }
                     VStack(alignment: .leading, spacing: 1) {
@@ -519,18 +530,16 @@ struct DayWagesCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            if r.early != nil || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
+            if r.early != nil || r.short != nil || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
                 if let e = r.early { chip(T("%d min früher fertig", e), Palette.good) }
+                // Deutlich weniger gearbeitet als geplant: die Leitung sieht es schon in der Liste.
+                else if let n = r.short { chip(T("%@ weniger als geplant", ShiftCard.brief(n)), TagTone.yellow.ink) }
                 if r.locked != true, r.goodwill != nil {
                     Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(.pt(15, .bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))
                 }
             }
             .padding(.leading, inner ? 0 : 58) }
-            if open == r.id {
-                DayTrack(from: r.startAt, to: r.endAt, tint: (r.label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: r.label ?? "")).padding(.leading, inner ? 0 : 57).transition(.opacity)
-            }
-            if open == r.id { ShiftEventsList(id: r.id, email: r.email, label: r.label).padding(.horizontal, 4).padding(.top, 4).transition(.opacity) }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
     }
@@ -566,6 +575,103 @@ struct DayWagesCard: View {
             } catch { state.notice = state.handle(error) }
             await load()
             busy = ""
+        }
+    }
+}
+
+// MARK: - Stundensätze (Leitung)
+
+/// Im Stundenzettel der Leitung: der Stundensatz je Person, so wie er im Arbeitsvertrag steht (Stefan, 02.01.2027: „Admin setzt ihn,
+/// vertraglich, zusammen mit der Seite für Vertragsdokumente"). Ohne Vertrag legt die Leitung den Satz als Angebot fest, das die Person
+/// in der App unterschreibt; mit Vertrag geht eine Änderung nur als Vorschlag, dem sie zustimmt (lib/amendments.ts). Von hier geht es
+/// zu den Verträgen. Daten: `GET /api/protection` (nur Leitung). Lohndaten gehen nie an Nello oder ein Sprachmodell.
+struct RatesCard: View {
+    @EnvironmentObject private var state: AppState
+    @State private var people: [ProtectionData.Person] = []
+    /// Für wen schon ein Vorschlag wartet.
+    @State private var waiting: Set<String> = []
+    @State private var amend: ProtectionData.Person?
+    @State private var offer: ProtectionData.Person?
+    @State private var all = false
+
+    private var shown: [ProtectionData.Person] {
+        // Wer noch keinen Satz hat, steht oben: dort ist etwas zu tun.
+        let list = people.sorted { a, b in (a.terms.rate == nil ? 0 : 1, a.name) < (b.terms.rate == nil ? 0 : 1, b.name) }
+        return all ? list : Array(list.prefix(5))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !people.isEmpty {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(T("Stundensätze")).sectionHead()
+                        Spacer(minLength: 8)
+                        NavigationLink { ContractsNativeView() } label: {
+                            Text(T("Verträge")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
+                                .frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -4)
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    VStack(spacing: 0) { ForEach(shown) { row($0) } }
+                        .padding(.vertical, 6).cardGround(26).environment(\.onCard, true)
+                    if people.count > 5 {
+                        Button { withAnimation(.schifta) { all.toggle() } } label: {
+                            Text(all ? T("Weniger zeigen") : T("Alle %d zeigen", people.count)).font(Typo.strong).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    Text(T("Der Satz steht im Arbeitsvertrag. Eine Änderung gilt erst, wenn die Person zustimmt.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 10)
+            }
+        }
+        .task { await load() }
+        .sheet(item: $amend, onDismiss: { Task { await load() } }) { AmendSheet(person: $0) }
+        .sheet(item: $offer, onDismiss: { Task { await load() } }) { p in EmploymentOfferSheet(email: p.email, name: p.name) }
+    }
+
+    private func row(_ p: ProtectionData.Person) -> some View {
+        let open = waiting.contains(p.email)
+        return HStack(spacing: 12) {
+            Avatar(name: p.name, size: 40, email: p.email, live: false)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.shownName(p.name, p.email)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(line(p, open)).font(.pt(14, .medium)).foregroundStyle(p.terms.rate == nil ? Palette.danger : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 6)
+            if let r = p.terms.rate {
+                Text(Fmt.euro(r)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).monospacedDigit().lineLimit(1).fixedSize()
+                if !open { small(T("Ändern")) { amend = p } }
+            } else {
+                small(T("Festlegen")) { offer = p }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+    }
+
+    private func line(_ p: ProtectionData.Person, _ open: Bool) -> String {
+        if p.terms.rate == nil { return p.terms.state == "angeboten" ? T("Angebot wartet auf Unterschrift") : T("Noch kein Vertrag") }
+        if open { return T("Änderung wartet auf Zustimmung") }
+        if let n = p.terms.next { return T("Ab %1$@: %2$@", Say.day(n.from), Money.eur(n.hourlyRate)) }
+        let kind = Say.kind(p.terms.kind)
+        return kind.isEmpty ? T("je Stunde, laut Vertrag") : kind + ", " + T("je Stunde")
+    }
+
+    private func small(_ title: String, _ run: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); run() } label: {
+            Text(title).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).lineLimit(1).fixedSize()
+                .padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule()).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func load() async {
+        guard state.lens == .admin, let d: ProtectionData = try? await state.api.get("api/protection") else { return }
+        withAnimation(.schifta) {
+            people = d.people?.items ?? []
+            waiting = Set((d.changes?.items ?? []).filter { $0.status == "offen" }.map(\.email))
         }
     }
 }

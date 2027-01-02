@@ -109,6 +109,12 @@ final class AppState: ObservableObject {
     @Published var signFirst = false
     /// „Heute außer Plan hier arbeiten": dieses Objekt darf heute ohne den geplanten Einsatz starten.
     var unplannedOK: String?
+    /// Schicht per Stimme starten (Punkt 62, 02.01.2027): der Mensch hat es Nello in der App gesagt, Nello hat das Objekt zugeordnet.
+    /// „Heute" übernimmt den Wunsch, setzt ihn sofort auf nil und löst den Start über seine eigene Taste mit allen Sperren aus
+    /// (Ort, Zeit, Freigabe). Nimmt ihn niemand, springt nach gut einer Sekunde `VoiceStartHost` ein. Nie vom Konnektor gesetzt.
+    @Published var voiceStart: VoiceStart?
+    /// Name des Objekts, dessen Start-Taste gerade kurz „gedrückt" aussehen soll.
+    @Published var voicePress: String?
     /// Tipps ohne Netz, die noch zum Server müssen (OfflineStamps.swift). Die Schicht steht trotzdem schon richtig da.
     @Published private(set) var waiting: [OfflineStamp] = []
     /// Gerade geht etwas davon raus.
@@ -589,6 +595,12 @@ final class AppState: ObservableObject {
                 if let no, no.asksForPoint {
                     Haptics.notify(.warning)
                     farStart = FarStart(reason: no.reason ?? "", label: label ?? "", site: no.site, distanceM: no.distanceM, limitM: no.limitM, lead: no.lead ?? false)
+                    return
+                }
+                // Kein Einsatz heute an diesem Objekt: Angestellte bitten die Leitung um eine einmalige Freigabe (Stefan, 02.01.2027).
+                if no?.reason == "not-planned" {
+                    Haptics.notify(.warning)
+                    farStart = FarStart(reason: "not-planned", label: label ?? "", site: no?.site)
                     return
                 }
                 if no?.reason == "unterschrift" {

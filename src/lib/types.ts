@@ -224,6 +224,8 @@ export type JobSite = {
   areas?: { label: string; icon: string; checklist?: string[] }[];
   /** Aus einer Daten-Übernahme angelegt (Charge). */
   importBatchId?: string;
+  /** Leitung am Objekt: Adressen von Inhaberin oder Admins, die hier Ansprechperson sind. Nur Zuordnung, kein Recht (lib/site-leads). */
+  leads?: string[];
 };
 
 /** Standard-Radius für neue Einsatzorte, solange der Admin nichts anderes setzt. */
@@ -259,6 +261,8 @@ export type Company = {
   startNachUnterschrift?: boolean;
   /** Wo eine Schicht starten darf: nur am Objekt, bis 1 km (Standard) oder überall (lib/startgate, Stefan 29.12.2026). */
   startRule?: "objekt" | "km";
+  /** Angestellte dürfen auch ohne geplanten Einsatz starten. Standard: nein, nur was die Leitung geplant hat (Stefan, 02.01.2027). */
+  startFree?: boolean;
   industry?: string;
   /** Teamgröße aus dem Anlege-Ablauf — optional. */
   teamSize?: string;
@@ -1693,7 +1697,9 @@ export type AppNotification = {
     /** Beanstandung, Rundgang oder Bewertung: öffnet die Seite dazu statt der Dokumente. */
     | { type: "complaint" | "walk" | "rating"; id: string; email: string }
     /** Gespräch, aus dem die Nachricht kommt. */
-    | { type: "chat"; id: string; email: string };
+    | { type: "chat"; id: string; email: string }
+    /** Material gemeldet oder weiter: die App hebt genau diese Meldung hervor. */
+    | { type: "material"; id: string; email: string };
   /** Der Einsatz, um den es geht: „Heute" zeigt daraus Tag, Zeit und Objekt groß an. */
   plan?: NotificationPlan;
   /** Wer es ausgelöst hat: an diese Person geht eine Antwort. Fehlt bei allem, was von selbst passiert (Fristen, Erinnerungen). */
@@ -1784,6 +1790,12 @@ export type ChatMessage = {
   replyTo?: { id: string; fromName: string; text: string };
   /** Mit Effekt gesendet: spielt beim ersten Ansehen einmal ab. */
   effect?: ChatEffect;
+  /** Von der Person selbst nachträglich geändert (Stefan, 02.01.2027): die App zeigt klein „bearbeitet". */
+  editedAt?: string;
+  /** Von der Person selbst zurückgezogen: Text, Anhänge und Standort sind weg, die Blase sagt „Nachricht zurückgezogen". */
+  retractedAt?: string;
+  /** Kleine Marke an der Nachricht. „termin": es geht um einen geänderten Einsatz (feste Regeln in lib/chat-mark.ts, kein Sprachmodell). */
+  mark?: "termin";
 };
 /** wumms knallt auf die Seite, laut wächst, sanft blendet ein, konfetti fällt über das ganze Gespräch. */
 export type ChatEffect = "wumms" | "laut" | "sanft" | "konfetti";
@@ -1809,6 +1821,8 @@ export type Announcement = {
 export type MaterialItem = {
   label: string;
   qty: string;
+  /** Welche genau („die blauen, 60 l"): gehört zu diesem Posten und ist nie ein eigener (Stefan, 02.01.2027). */
+  note?: string;
 };
 
 /** Bestell-Kategorie (Bündel 10, Pland-Durchgang): Material, Geräte, Dokumente oder Sonstiges. */
@@ -1847,6 +1861,11 @@ export type MaterialOrder = {
   status: MaterialStatus;
   statusBy?: string;
   statusAt?: string;
+  /** Wann und von wem bestellt bzw. als da gemeldet: bleibt stehen, auch wenn der Stand weiterläuft. */
+  orderedAt?: string;
+  orderedBy?: string;
+  doneAt?: string;
+  doneBy?: string;
   createdAt: string;
 };
 

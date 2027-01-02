@@ -585,11 +585,27 @@ struct NewsClose: View {
 
 // MARK: - Arbeitgeber / Leitung (Mitarbeit)
 
-/// „Wer beschäftigt mich?" – Firma und Leitung mit Foto und Kontakt, damit man
-/// auch bei kurzfristigem Einsatz sofort weiß, an wen man sich wendet.
+/// „Wer beschäftigt mich?" (neu, Stefan, 02.01.2027: „Container Arbeitgeber total verwirrend", „Zeile nicht antippbar"). Oben die Firma
+/// mit Zeichen, Name und meiner Rolle dort; ein Tipp öffnet die Firma (`EmployerSheet`). Darunter, wer erreichbar ist: ein Tipp öffnet
+/// das Profil, daneben direkt schreiben oder mailen. Führe ich die Firma selbst und sehe gerade die Mitarbeitersicht, steht das kurz da,
+/// statt mich selbst als Ansprechperson zu zeigen.
+/// Alles öffnet sich als Fenster, nicht über die Seitenfolge: so geht es auch im Blatt der Schicht, wo es keine Seitenfolge gibt.
 struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
+    @State private var showFirm = false
+    @State private var person: Member?
+    @State private var chat: ChatPerson?
+
+    private var ownerMail: String { (state.company?.company?.ownerEmail ?? "").lowercased() }
+    private var myMail: String { (state.me?.email ?? "").lowercased() }
+
+    /// Wer die Firma führt, die Inhaberin zuerst, ohne mich selbst.
+    private var contacts: [Member] {
+        let all = state.company?.members?.items ?? []
+        let leads = all.filter { ($0.memberRole == "admin" || $0.email.lowercased() == ownerMail) && $0.email.lowercased() != myMail }
+        return leads.sorted { ($0.email.lowercased() == ownerMail ? 0 : 1) < ($1.email.lowercased() == ownerMail ? 0 : 1) }
+    }
 
     /// Runde, ruhige Taste ohne Farbe.
     private func reach(_ symbol: String) -> some View {
@@ -597,56 +613,72 @@ struct EmployerCard: View {
             .frame(width: 44, height: 44).background(Palette.fill, in: Circle()).contentShape(Circle())
     }
 
-    /// Ein Mensch je Zeile: der Name öffnet sein Profil, daneben direkt schreiben oder mailen (Stefan, 26.12.2026, 22:38: „cleaner, ohne blaue Icons").
-    private func person(_ m: Member, _ firm: String?) -> some View {
-        HStack(spacing: 8) {
-            NavigationLink { PersonProfileView(member: m) } label: {
-                HStack(spacing: 13) {
-                    Avatar(name: m.displayName, size: 52, email: m.email, url: m.avatarUrl)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(Who.shown(m.displayName, m.email)).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
-                        Text(T("Leitung")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
-                        if let firm { Text(firm).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressStyle())
-            // Sich selbst schreiben ergibt keinen Sinn.
-            if !isMe(m) {
-                NavigationLink { ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role)) } label: { reach("bubble.left") }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("Nachricht schreiben"))
-                Button { Haptics.tap(); if let url = URL(string: "mailto:\(m.email)") { openURL(url) } } label: { reach("envelope") }
-                    .buttonStyle(PressStyle()).accessibilityLabel(T("E-Mail"))
-            }
-        }
-    }
-
-    private func isMe(_ m: Member) -> Bool { m.email.lowercased() == state.me?.email.lowercased() }
-
-    private var leads: [Member] {
-        let owner = state.company?.company?.ownerEmail?.lowercased()
-        let all = state.company?.members?.items ?? []
-        let admins = all.filter { $0.memberRole == "admin" || $0.email.lowercased() == owner }
-        return admins.sorted { ($0.email.lowercased() == owner ? 0 : 1) < ($1.email.lowercased() == owner ? 0 : 1) }
-    }
-
     var body: some View {
         if let name = state.company?.company?.name, !name.isEmpty {
             // Überschrift wie bei „Objekte", darunter eine flache Karte: Firma, dann wer erreichbar ist (Stefan, 26.12.2026, 08:30).
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 Text(state.lens == .admin ? T("Leitung") : T("Arbeitgeber")).sectionHead().homeHead(.firma)
-                VStack(alignment: .leading, spacing: 16) {
-                    if leads.isEmpty { Text(name).font(.pt(20, .semibold)).foregroundStyle(Palette.ink).lineLimit(1) }
-                    ForEach(leads) { m in person(m, m.id == leads.first?.id ? name : nil) }
+                VStack(alignment: .leading, spacing: 4) {
+                    firm(name)
+                    ForEach(contacts) { m in contact(m) }
                 }
-                .padding(16)
+                .padding(.horizontal, 16).padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardGround(22)
                 .environment(\.onCard, true)
             }
+            .sheet(isPresented: $showFirm) { EmployerSheet().environmentObject(state).fittedSheet() }
+            .sheet(item: $person) { m in
+                NavigationStack {
+                    PersonProfileView(member: m)
+                        .toolbar { HeadItem(.topBarTrailing) { Button { person = nil } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
+                }
+                // Halb hoch reicht für die Karte; wer schreibt, zieht das Fenster hoch.
+                .environmentObject(state).presentationDetents([.medium, .large]).schiftaSheet()
+            }
+            .sheet(item: $chat) { p in NavigationStack { ChatThreadView(person: p) }.environmentObject(state).schiftaSheet() }
+        }
+    }
+
+    /// Die Firma: Zeichen, Name in einer Zeile, darunter meine Rolle dort.
+    private func firm(_ name: String) -> some View {
+        Button { Haptics.tap(); showFirm = true } label: {
+            HStack(spacing: 13) {
+                FirmMark(name: name, logo: state.company?.company?.logoUrl, size: 52)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(.pt(20, .semibold)).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(EmployerWords.mine(state)).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
+                    // Inhaber oder Leitung in der Mitarbeitersicht: das steht immer da, wo die eigene Firma steht.
+                    if state.leads, state.lens == .worker { ViewTag().padding(.top, 4) }
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 60).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet die Firma"))
+    }
+
+    /// Ein Mensch je Zeile: der Name öffnet sein Profil, daneben direkt schreiben oder mailen (Stefan, 26.12.2026, 22:38: „cleaner, ohne blaue Icons").
+    private func contact(_ m: Member) -> some View {
+        HStack(spacing: 8) {
+            Button { Haptics.tap(); person = m } label: {
+                HStack(spacing: 13) {
+                    Avatar(name: m.displayName, size: 44, email: m.email, url: m.avatarUrl, opens: false)
+                        .frame(width: 52)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(m.displayName).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                        Text(roleWord(owner: m.email.lowercased() == ownerMail, memberRole: "admin")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                    }
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 52).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle()).accessibilityHint(T("Öffnet das Profil"))
+            Button { Haptics.tap(); chat = ChatPerson(name: m.name, email: m.email, role: m.role) } label: { reach("bubble.left") }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Nachricht schreiben"))
+            Button { Haptics.tap(); if let url = URL(string: "mailto:\(m.email)") { openURL(url) } } label: { reach("envelope") }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("E-Mail"))
         }
     }
 }

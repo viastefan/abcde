@@ -22,6 +22,9 @@ struct AppleMark: View {
 /// Nur mit dem Zeichen, wie es Apple für kleine Tasten erlaubt; das Blatt selbst kommt vom System. Der Server prüft das Token (`api/auth/native/apple`).
 struct AppleSignInKey: View {
     struct Proof { let idToken: String; let code: String; let nonce: String; let name: String }
+    /// Nimmt der Server die Anmeldung schon an? Wenn nicht, fragt das System gar nicht erst nach Face ID, und `notReady` sagt es.
+    var ready: () -> Bool = { true }
+    var notReady: () -> Void = {}
     let done: (Result<Proof, Error>) -> Void
     @Environment(\.authorizationController) private var controller
     @State private var busy = false
@@ -36,6 +39,7 @@ struct AppleSignInKey: View {
 
     private func go() {
         guard !busy else { return }
+        guard ready() else { Haptics.notify(.warning); notReady(); return }
         busy = true
         Haptics.tap()
         let nonce = Self.random()

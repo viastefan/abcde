@@ -84,9 +84,11 @@ export const FAR_REASONS = [
 ] as const;
 /** Vor der geplanten Zeit anfangen (Stefan, 01.01.2027, 14:24): dieselbe einmalige Freigabe, nur mit anderem Grund. Gilt nie für einen Start weit weg. */
 export const EARLY_ASK = "frueher";
-export type FarReason = (typeof FAR_REASONS)[number]["id"] | typeof EARLY_ASK;
+/** Kein Einsatz im Plan: Angestellte bitten um eine einmalige Freigabe für heute an diesem Objekt (Stefan, 02.01.2027). */
+export const PLAN_ASK = "ohne-plan";
+export type FarReason = (typeof FAR_REASONS)[number]["id"] | typeof EARLY_ASK | typeof PLAN_ASK;
 export const isFarReason = (v: unknown): v is FarReason => FAR_REASONS.some((r) => r.id === v);
-export const farReasonLabel = (id: string) => id === EARLY_ASK ? "Möchte früher anfangen" : FAR_REASONS.find((r) => r.id === id)?.label || "Anderer Grund";
+export const farReasonLabel = (id: string) => id === EARLY_ASK ? "Möchte früher anfangen" : id === PLAN_ASK ? "Kein Einsatz geplant" : FAR_REASONS.find((r) => r.id === id)?.label || "Anderer Grund";
 
 export type StartRelease = {
   id: string;

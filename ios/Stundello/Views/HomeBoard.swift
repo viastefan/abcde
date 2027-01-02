@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // „Heute" selbst zusammenstellen (E3, Stefan, 28.12.2026, 17:37: „alles anpinnbar und verschiebbar bei Heute, eigenes UI bauen können"):
@@ -101,10 +102,19 @@ final class HomeBoard: ObservableObject {
     private(set) var lead = true
     private var mail = ""
     private let api = APIClient.shared
+    private var watch: AnyCancellable?
+
+    init() {
+        // Schaltet die Leitung Punkte ein oder aus, ordnet sich „Heute" mit (RewardsGate).
+        watch = RewardsGate.shared.objectWillChange.sink { [weak self] _ in
+            Task { @MainActor [weak self] in self?.objectWillChange.send() }
+        }
+    }
 
     // Abgeleitet: alle Abschnitte in der eigenen Folge, davon angepinnt, normal und ausgeblendet.
 
-    private var usual: [HomePart] { HomePart.usual(lead: lead) }
+    /// „Punkte" gehört nur dazu, wenn die Leitung sie eingeschaltet hat: sonst steht das Wort auch nicht im Blatt „Heute anpassen".
+    private var usual: [HomePart] { HomePart.usual(lead: lead).filter { $0 != .punkte || RewardsGate.shared.on == true } }
 
     /// Eigene Reihenfolge; was darin fehlt (neuer Abschnitt nach einem Update), steht hinter seinem üblichen Vorgänger.
     private var full: [HomePart] {
@@ -191,6 +201,8 @@ final class HomeBoard: ObservableObject {
     func use(_ state: AppState) {
         mail = (state.me?.email ?? "").lowercased()
         lead = state.lens == .admin
+        // Einmal je Konto und Firma nachsehen, ob die Leitung Punkte eingeschaltet hat; davor gilt der gemerkte Stand.
+        Task { await RewardsGate.shared.load(state) }
         let here = read(), there = lead ? state.me?.home?.leitung : state.me?.home?.kraft
         var next = here ?? HomeLayout()
         if let there, there.at > next.at { next = there; write(there, unsent: false) }

@@ -152,8 +152,8 @@ enum NelloFree {
     }
 }
 
-/// Eigene Seite in „Mehr" (ausgebaut, Stefan, 31.12.2026, 01:00): oben das Sprachmodell, darunter, was Nello tun darf und ob mit
-/// oder ohne Nachfrage, und was immer bei dir bleibt.
+/// Eigene Seite in „Mehr" (ausgebaut, Stefan, 31.12.2026, 01:00; 02.01.2027): oben das Sprachmodell, darunter, was Nello ohne Nachfrage
+/// tun darf, dann die verbundenen KI-Dienste mit ihren Schaltern (`KiRights.swift`) und in einer Zeile, was immer bei dir bleibt.
 struct NelloModelPage: View {
     @EnvironmentObject private var state: AppState
     @State private var free = NelloFree.on
@@ -195,16 +195,10 @@ struct NelloModelPage: View {
                     .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
                     Text(T("Bei Warnungen fragt Nello trotzdem. Gilt nur auf diesem Gerät.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("Bleibt immer bei dir")).sectionHead()
-                    VStack(alignment: .leading, spacing: 12) {
-                        never("play.circle", T("Schicht starten und beenden"))
-                        never("cross.case", T("Krankmeldungen und Unfälle"))
-                        never("eurosign.circle", T("Lohn und Lohndaten"))
-                        never("location", T("Live-Standort"))
-                    }
-                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).cardGround(26)
-                }
+                // Welche verbundenen KI-Dienste hier mitarbeiten und was jeder darf (02.01.2027, Punkt 37).
+                KiServices()
+                // Ein Zeichen, eine Zeile; die vier Dinge stehen im Blatt dahinter (vorher ein Kasten mit vier Zeilen: „sieht komisch aus").
+                KiNeverRow()
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 40)
         }
@@ -213,11 +207,4 @@ struct NelloModelPage: View {
         .pageTitle(T("Nello und Sprachmodell"))
     }
 
-    private func never(_ symbol: String, _ title: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbol).font(.mark(18, .regular)).foregroundStyle(Palette.soft).frame(width: 27, height: 27)
-            Text(title).font(Typo.row).foregroundStyle(Palette.ink)
-            Spacer(minLength: 0)
-        }
-    }
 }

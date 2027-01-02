@@ -10,6 +10,7 @@ import type { StoredUser } from "@/lib/types";
 import { currentUser } from "@/lib/session";
 import { garantieAktiv, garantieStarten } from "@/lib/garantie";
 import { gutscheinAnFirma } from "@/lib/gutschein";
+import { testFreiFuer } from "@/lib/tarif-test";
 import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, START_GUTSCHEIN, startRabattFuer, TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
 /**
@@ -18,6 +19,8 @@ import { abrechenbareMitarbeiter, GARANTIE_EUR, GARANTIE_MONATE, monatspreis, ST
  * /api/company). Bezahlt wird über Stripe (lib/billing.ts), freigeschaltet
  * erst nach der Zahlung. Ohne Stripe-Schlüssel lässt sich nichts buchen; frei
  * umschalten dürfen nur die Beispiel-Firma und Adressen aus SCHIFTA_TARIF_FREI.
+ * Zum Testen gibt es den Schalter TARIF_TEST_FREI=1 (lib/tarif-test.ts, Standard aus): dann wechselt jede Inhaberin
+ * ohne Kasse, außer bei ihr läuft schon ein bezahltes Abo.
  * Abgerechnet wird pro Mitarbeiter (lib/tarif.ts, docs/preise.md).
  */
 
@@ -40,12 +43,15 @@ export async function GET() {
   const company = me ? await companyOfOwner(me.email) : null;
   if (!company) return notOwner(me);
   const mitarbeiter = abrechenbareMitarbeiter(await companyMembers(company.id), company.id);
+  // Schalter „frei zum Testen": die Apps zeigen die Wahl dann direkt, ohne Preis und ohne Kasse.
+  const testFrei = !user.demo && testFreiFuer({ stripe: liveSub(company), appstore: appAktiv(company) });
   return NextResponse.json({
     tarif: tarifIdOf(company),
     mitarbeiter,
     abrechnung: billingOn(),
     // Ohne Kasse keine Taste: sie hätte keine Wirkung.
-    buchbar: billingOn() || Boolean(user.demo) || tarifFrei(user.email),
+    buchbar: billingOn() || Boolean(user.demo) || tarifFrei(user.email) || testFrei,
+    testFrei,
     abo: company.billing?.subscriptionId ? { status: company.billing.status, interval: company.billing.interval, endsAt: company.billing.endsAt } : null,
     garantie: { aktiv: garantieAktiv(company), bis: company.garantie?.bis ?? null, preis: GARANTIE_EUR, monate: GARANTIE_MONATE },
     // Gemerkter Start-Gutschein: gilt für das erste Abo bei monatlicher Zahlung.
@@ -82,7 +88,9 @@ export async function PATCH(req: Request) {
   }
   // Mit Stripe: Buchen geht über die Bezahlseite, Kündigen zum Ende des Zeitraums.
   // Beispiel-Firma und freigegebene Adressen schalten frei um, außer es läuft schon ein bezahltes Abo.
-  const frei = Boolean(user.demo) || (tarifFrei(user.email) && !liveSub(company));
+  // Dazu der Schalter „frei zum Testen" für alle Inhaber (TARIF_TEST_FREI). Ein Abo im App Store ist oben schon abgewiesen.
+  const test = !user.demo && testFreiFuer({ stripe: liveSub(company), appstore: false });
+  const frei = Boolean(user.demo) || (tarifFrei(user.email) && !liveSub(company)) || test;
   if (!frei && ziel !== "free" && !billingOn()) {
     return NextResponse.json({ error: "Das Buchen wird gerade eingerichtet. Bald geht es hier." }, { status: 503 });
   }
@@ -116,7 +124,7 @@ export async function PATCH(req: Request) {
     actorName: user.name,
     action: "company.tarif",
     targetEmail: user.email,
-    summary: `Tarif gewechselt: ${TARIFE[vorher].name} → ${TARIFE[ziel].name} (Firma ${company.name})${churn ? `, Grund: ${churnLabel(churn.reason)}` : ""}`,
+    summary: `Tarif gewechselt: ${TARIFE[vorher].name} → ${TARIFE[ziel].name} (Firma ${company.name})${test ? ", Test ohne Zahlung" : ""}${churn ? `, Grund: ${churnLabel(churn.reason)}` : ""}`,
   });
-  return NextResponse.json({ ok: true, tarif: ziel, tarifSeit: company.tarifSeit });
+  return NextResponse.json({ ok: true, tarif: ziel, tarifSeit: company.tarifSeit, ...(test ? { testFrei: true } : {}) });
 }

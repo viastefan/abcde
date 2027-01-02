@@ -228,28 +228,29 @@ private struct ProfileContent: View {
                 // und klappt beim Antippen auf. So passt das ganze Profil auf einen Blick, und nichts fällt weg.
                 if failed { LoadFailed { failed = false; Task { await load() } }.padding(.vertical, 24) } else {
                     VStack(spacing: 0) {
-                        fold(.me, "formular", PageTone.ai, T("Name und über dich"), saved.about ?? "") { aboutFields }
-                        fold(.contact, "chat", PageTone.messages, T("Kontakt"), [saved.phone ?? "", state.me?.email ?? saved.email ?? ""].first { !$0.isEmpty } ?? "") {
+                        fold(.me, "person.text.rectangle", T("Name und über dich"), saved.about ?? "") { aboutFields }
+                        fold(.contact, "phone", T("Kontakt"), [saved.phone ?? "", state.me?.email ?? saved.email ?? ""].first { !$0.isEmpty } ?? "") {
                             phoneRow(.phone)
                             fixed(T("E-Mail"), state.me?.email ?? saved.email ?? "")
                         }
-                        fold(.address, "home", PageTone.live, T("Anschrift"), addressLine) {
+                        fold(.address, "house", T("Anschrift"), addressLine) {
                             row(.street, T("Straße"), T("Straße und Hausnummer"), .default, .fullStreetAddress)
                             HStack(alignment: .top, spacing: 10) {
                                 row(.zip, T("PLZ"), "", .numberPad, .postalCode).frame(width: 112)
                                 row(.city, T("Ort"), "", .default, .addressCity)
                             }
                         }
-                        fold(.emergency, "unfall", Color(hex: 0xD4462B), T("Im Notfall"), [saved.emergencyName ?? "", saved.emergencyPhone ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")) {
+                        fold(.emergency, "cross.case", T("Im Notfall"), [saved.emergencyName ?? "", saved.emergencyPhone ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")) {
                             row(.emergencyName, T("Wen rufen wir an?"), T("Name"), .default, .name)
                             phoneRow(.emergencyPhone)
                         }
-                        if hasWork { fold(.work, "uhr", PageTone.keys, T("Arbeit"), workLine) { workFields } }
+                        if hasWork { fold(.work, "clock", T("Arbeit"), workLine) { workFields } }
                     }
                     .padding(.vertical, 6)
                     .cardGround(28).environment(\.onCard, true)
                 }
-                EmployersSection()
+                // Meine Firmen: wo ich dabei bin, welche gewählt ist, und wie eine dazukommt (Workplaces.swift).
+                WorkplacesSection()
                 if state.lens != .client { links }
                 if let e = error, e.0 == nil, !e.1.isEmpty { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).fixedSize(horizontal: false, vertical: true) }
             }
@@ -408,7 +409,9 @@ private struct ProfileContent: View {
     }
 
     /// Eine Zeile, die sich zu ihren Feldern öffnet. Fehlt etwas, sagt sie es.
-    private func fold<C: View>(_ p: Part, _ icon: String, _ tone: Color, _ title: String, _ line: String, @ViewBuilder _ content: () -> C) -> some View {
+    /// Zeichen und Schrift sind dieselben wie in den Zeilen von „Mehr" (`RowLabel`): Linien-Zeichen des Systems in 18, Titel in `Typo.row`,
+    /// darunter der Wert in `Typo.rowSmall` (Stefan, 02.01.2027: „Profil: gleiche Zeichen und Schrift wie bei Mehr").
+    private func fold<C: View>(_ p: Part, _ symbol: String, _ title: String, _ line: String, @ViewBuilder _ content: () -> C) -> some View {
         let on = open == p
         return VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -418,14 +421,14 @@ private struct ProfileContent: View {
                 if locked { expand() }
                 withAnimation(.schifta) { open = on ? nil : p }
             } label: {
-                HStack(spacing: 14) {
+                HStack(spacing: 10) {
                     // Ohne graue Kachel, wie die Zeilen in „Mehr" (Stefan, 26.12.2026, 22:43).
-                    Image("gross-" + icon).renderingMode(.template).resizable().scaledToFit().frame(width: 26, height: 26)
-                        .foregroundStyle(Palette.ink).frame(width: 30, height: 42).accessibilityHidden(true)
+                    Image(systemName: RowLabel.line(symbol: symbol, image: nil)).font(.mark(18, .regular))
+                        .foregroundStyle(Palette.ink).frame(width: 27, height: 27).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
+                        Text(title).font(Typo.row).foregroundStyle(Palette.ink)
                         // Leer steht nichts darunter: wie voll der Abschnitt ist, zeigt der Kreis rechts (Stefan, 31.12.2026, 05:24).
-                        if !on, !line.isEmpty { Text(line).font(Typo.small).foregroundStyle(Palette.soft).truncationMode(.tail) }
+                        if !on, !line.isEmpty { Text(line).font(Typo.rowSmall).foregroundStyle(Palette.soft).truncationMode(.tail) }
                     }
                     .lineLimit(1)
                     Spacer(minLength: 6)
@@ -518,22 +521,27 @@ private struct ProfileContent: View {
         }
     }
 
+    /// Die Wege aus dem Profil, als dieselben Zeilen wie in „Mehr": gleiches Zeichen je Ziel, gleiche Schrift (Stefan, 02.01.2027).
+    /// Vorher standen hier Kacheln mit eigenen Zeichen.
     private var links: some View {
-        VStack(spacing: 10) {
-            UnevenPair(wide: 0.5) {
-                SunkTile(title: T("Meine Stunden"), icon: "uhr", tone: Spark.blue) { place = .hours }
-                SunkTile(title: T("Verdienst"), icon: "geld", tone: Spark.teal) { place = .earnings }
-            }
-            UnevenPair(wide: 0.5) {
-                SunkTile(title: T("Dokumente"), icon: "dokumente", tone: Spark.slate) { place = .documents }
-                SunkTile(title: T("Abwesenheiten"), icon: "kalender", tone: Spark.violet) { place = .absences }
-            }
-            UnevenPair(wide: 0.5) {
-                SunkTile(title: T("Wissen"), icon: "wunsch", tone: Spark.amber) { place = .learn }
-                SunkTile(title: T("Geräte"), icon: "geraet", tone: Spark.orange) { place = .devices }
+        Card(rows: true) {
+            VStack(spacing: 0) {
+                link("clock.fill", T("Meine Stunden"), .hours)
+                link("eurosign.circle", T("Verdienst"), .earnings)
+                link("doc.text.fill", T("Dokumente"), .documents)
+                link("airplane", T("Abwesenheiten"), .absences)
+                link("lightbulb.fill", T("Wissen"), .learn)
+                link("iphone", T("Geräte"), .devices)
             }
         }
         .padding(.top, 4)
+    }
+
+    private func link(_ symbol: String, _ title: String, _ to: Place) -> some View {
+        Button { Haptics.tap(); place = to } label: {
+            RowLabel(symbol: symbol, title: title, showsChevron: true).padding(.horizontal, 12)
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func row(_ field: Field, _ label: String, _ hint: String, _ keys: UIKeyboardType, _ content: UITextContentType?) -> some View {

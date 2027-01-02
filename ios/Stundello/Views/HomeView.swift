@@ -240,6 +240,16 @@ struct HomeView: View {
             // Erst das Blatt darüber schließen lassen, sonst verschluckt das System die Frage.
             Task { try? await Task.sleep(for: .milliseconds(650)); startTapped() }
         }
+        // „Schicht starten" per Stimme (Nello, Stefan 02.01.2027): derselbe Weg und dieselben Sperren wie der Tipp auf die Taste,
+        // die Taste drückt sich dabei sichtbar.
+        .onChange(of: state.voiceStart) { _, w in
+            guard let w else { return }
+            state.voiceStart = nil
+            guard state.activeShift == nil else { return }
+            withAnimation(.schifta) { selectedSite = w.site }
+            state.voicePress = w.site
+            Task { try? await Task.sleep(for: .milliseconds(420)); state.voicePress = nil; startTapped() }
+        }
         .onChange(of: state.pickSiteAsk) { _, ask in
             guard ask else { return }
             state.pickSiteAsk = false
@@ -389,6 +399,15 @@ struct HomeView: View {
         if let why = state.tooEarly(selectedSite) {
             Haptics.notify(.warning)
             state.notice = why
+            return
+        }
+        // Angestellte starten nur, was heute für sie geplant ist (Stefan, 02.01.2027). Sonst fragt das Blatt kurz bei der Leitung nach.
+        // Der Server prüft dasselbe noch einmal.
+        if state.lens == .worker, state.company?.company?.startFree != true, let name = selectedSite, !name.isEmpty, state.unplannedOK?.lowercased() != name.lowercased(),
+           !state.schedule.contains(where: { $0.date == Fmt.dayKey(Date()) && ($0.place(state.sites).isEmpty || $0.place(state.sites).lowercased() == name.lowercased()) }),
+           !state.nextShiftEntries.contains(where: { ($0.label ?? $0.title ?? "").lowercased() == name.lowercased() && ($0.date ?? "") > Fmt.dayKey(Date()) }) {
+            Haptics.notify(.warning)
+            state.farStart = FarStart(reason: "not-planned", label: name, site: name)
             return
         }
         // Ein geplanter Einsatz startet an seinem Tag (Stefan, 29.12.2026: der Einsatz vom 31. ließ sich am 29. starten).
@@ -653,11 +672,15 @@ struct ShiftCard: View {
             }
 
             // Eine Gruppe ohne eigenen Abstand: ohne Räume bleibt unter der Taste keine Lücke (M31).
+            // Weit vor dem Beginn sagt der Kopf schon alles (Tag, Zeit, „In 3 Tagen"): keine zweite Kachel mit derselben Zeit
+            // (Stefan, 02.01.2027, 00:49: „das hier verwirrt total"). Wer nur Geplantes startet, sieht ohne Plan auch keine Start-Taste.
+            if !(calmDown && upcoming != nil) && !(planOnly && shift == nil && upcoming == nil && fresh == nil) {
             VStack(alignment: .leading, spacing: 0) {
                 keys(paused: paused)
 
                 // Was zuerst dran ist: eine Zeile unter der Taste, ein Tipp öffnet alle Räume nach Priorität.
                 if shift == nil, !place.isEmpty, fresh == nil, !state.isFree, !calmDown { RoomChips(site: place).transition(.opacity) }
+            }
             }
 
             if !place.isEmpty { OnSiteCrew(site: place, overview: overview, own: shift) }
@@ -693,6 +716,35 @@ struct ShiftCard: View {
     /// Kopf (Stefan, 26.12.2026, 22:46: „Container cleaner machen"): links die Datums-Kachel wie bei „Als Nächstes", daneben das Objekt.
     /// Zeit und Stand stehen nicht mehr hier, sie stecken in der Taste darunter (`LiveKey`). Ort und Kalender liegen im Menü.
     private func cardHead(_ place: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            pinLine
+            headRow(place)
+        }
+    }
+
+    /// Kleine farbige Zeile über dem Kopf, wie „Angepinnt" in Health (Stefan, 01.01.2027, 19:47): links Zeichen und Wort in Farbe,
+    /// rechts leise, wann es so weit ist, daneben die drei Punkte. So steht jede Angabe genau einmal in der Karte.
+    private var pin: (icon: String, word: String, tint: Color, when: String) {
+        if let shift { return shift.isPaused ? ("pause.fill", T("Pause"), Palette.amber, "") : ("circle.fill", T("Läuft"), Palette.go, "") }
+        if fresh != nil { return ("building.2.fill", T("Neues Objekt"), Palette.calm, "") }
+        guard let e = upcoming, let at = e.startsAt ?? Fmt.date(fromDayKey: e.date) else { return ("calendar", T("Heute"), Palette.soft, "") }
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: at)).day ?? 0
+        return ("calendar", days <= 0 ? T("Heute") : days == 1 ? T("Morgen") : T("Nächste Schicht"), Palette.calm, days > 1 ? T("In %d Tagen", days) : "")
+    }
+    private var pinLine: some View {
+        let p = pin
+        return HStack(spacing: 7) {
+            Image(systemName: p.icon).font(.mark(p.icon == "circle.fill" ? 9 : 13, .bold))
+            Text(p.word).font(.pt(15, .semibold)).contentTransition(.opacity)
+            Spacer(minLength: 8)
+            if !p.when.isEmpty { Text(p.when).font(.pt(15, .medium)).foregroundStyle(Palette.soft) }
+            headMenu
+        }
+        .foregroundStyle(p.tint).lineLimit(1).frame(height: 26)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func headRow(_ place: String) -> some View {
         HStack(alignment: .center, spacing: 13) {
             // Links das Bild vom Objekt (Stefan, 26.12.2026, 22:57), der Tag steckt in der Taste darunter.
             if !place.isEmpty { SitePhotoBadge(name: place, size: 54) }
@@ -713,30 +765,32 @@ struct ShiftCard: View {
                 }
             }
             Spacer(minLength: 0)
-            headMenu
         }
         .fixedSize(horizontal: false, vertical: true)
     }
     /// Der Tag, um den es geht: heute oder der des nächsten Einsatzes.
     private var day: Date { shift == nil ? upcoming.flatMap { Fmt.date(fromDayKey: $0.date) } ?? Date() : Date() }
     private func headLine(_ place: String, short: Bool = false) -> String {
-        if place.isEmpty, loose == nil { return shift == nil ? T("Starte trotzdem, du wählst das Objekt.") : "" }
-        if fresh != nil { return T("Neu angelegt") }
-        let tomorrow = Calendar.current.isDateInTomorrow(day)
+        if place.isEmpty, loose == nil { return shift != nil ? "" : planOnly ? T("Deine Leitung plant die Einsätze.") : T("Starte trotzdem, du wählst das Objekt.") }
+        if fresh != nil { return T("Noch nichts geplant") }
+        // Ohne Einsatz im Plan steht das da, statt einer leeren Zeile (Stefan, 02.01.2027: „nur Injoy, keine Zeiten, kein Datum").
+        if shift == nil, upcoming == nil { return T("Kein Einsatz geplant") }
         // Die gemachte Pause steht hier, in der Taste ist nur Platz für die laufende Zeit.
         let rest = shift.map { $0.breakMs() >= 60_000 ? T("%@ Pause", ShiftCard.brief(Int($0.breakMs() / 60_000))) : "" } ?? ""
         // Wann die Schicht ist, steht direkt unter dem Objekt (Stefan, 26.12.2026, 23:22).
         var plan = ""
         if shift == nil, let e = upcoming, !e.timeRange.isEmpty {
             plan = [e.startTime, e.endTime].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " – ")
+            // Liegt der Einsatz weiter weg, gehört der Tag dazu: oben steht dann nur „In 3 Tagen".
+            if !pin.when.isEmpty { plan = Fmt.dayShort(day) + ", " + plan }
             if !short, let a = Self.minutes(e.startTime), let b = Self.minutes(e.endTime), a != b { plan += ", " + Self.brief(b > a ? b - a : b - a + 1440) }
         }
-        return [loose?.title ?? "", shift == nil && tomorrow ? T("Morgen") : "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [loose?.title ?? "", plan, rest, progress ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
     @ViewBuilder private var headMenu: some View {
         if onPlace != nil || onCalendar != nil || (shift == nil && onClose != nil) {
             Menu {
-                if let onPlace { Button { onPlace() } label: { Label(shift == nil ? T("Ort ändern") : T("Objekt ändern"), systemImage: "mappin.and.ellipse") } }
+                if let onPlace, !planOnly || shift != nil { Button { onPlace() } label: { Label(shift == nil ? T("Ort ändern") : T("Objekt ändern"), systemImage: "mappin.and.ellipse") } }
                 if let onCalendar { Button { onCalendar() } label: { Label(T("Kalender"), systemImage: "calendar") } }
                 if shift == nil, let onClose { Button { onClose() } label: { Label(T("Schließen"), systemImage: "chevron.up") } }
             } label: {
@@ -774,6 +828,9 @@ struct ShiftCard: View {
 
     /// Erst zwölf Stunden vor dem Beginn kommt die Start-Taste (Stefan, 01.01.2027, 14:24: „dass nicht so oft dieser Schicht-starten-Button
     /// unnötig da ist"). Davor steht nur, wann es losgeht, ohne Karte und Räume.
+    /// Angestellte starten nur, was geplant ist, außer die Firma erlaubt freies Starten (Stefan, 02.01.2027). Gilt auch für die Leitung,
+    /// solange sie sich die Sicht der Kraft ansieht.
+    private var planOnly: Bool { state.lens == .worker && state.company?.company?.startFree != true }
     private var calmDown: Bool {
         guard shift == nil, fresh == nil, let at = upcoming?.startsAt else { return false }
         return at.timeIntervalSinceNow > 12 * 3600
@@ -816,6 +873,8 @@ struct ShiftCard: View {
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
                 LiveKey(shift: shift, entry: upcoming, day: day, busy: busy, run: shift == nil ? onStart : paused ? onResume : onEnd)
+                    .scaleEffect(shift == nil && state.voicePress != nil && state.voicePress?.lowercased() == (targetName ?? "").lowercased() ? 0.94 : 1)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.6), value: state.voicePress)
             }
             if shift == nil, let e = upcoming, e.date == Fmt.dayKey(Date()) { LateKeys(entry: e).padding(.top, -10) }
             if paused, let shift {
@@ -1085,7 +1144,8 @@ struct LiveKey: View {
             return Face(title: Fmt.clock(ms: ms), sub: T("Seit %@", Fmt.time(iso: s.startAt)), side: T("Beenden"), spoken: T("Beenden") + ", " + T("Arbeitszeit %@", Fmt.duration(ms: ms)), clock: true)
         }
         var f = Face(title: T("Schicht starten"), spoken: T("Schicht starten"))
-        guard let e = entry, !e.timeRange.isEmpty else { return f }
+        // Ohne Einsatz im Plan (die Leitung darf immer starten): die Taste sagt, dass die Zeit ab dem Tipp läuft.
+        guard let e = entry, !e.timeRange.isEmpty else { f.sub = T("Nichts geplant, die Zeit läuft ab jetzt"); return f }
         f.spoken += ", " + T("%@ Uhr", e.timeRange)
         guard let a = ShiftCard.minutes(e.startTime), let b = ShiftCard.minutes(e.endTime), a != b else { return f }
         let length = b > a ? b - a : b - a + 1440

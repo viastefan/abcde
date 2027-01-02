@@ -74,6 +74,7 @@ const ABILITIES: Record<TarifId, string[]> = {
     "Notizen und Schäden an Objekten festhalten",
     "Geräte, Schlüssel, Material, Objekte, Verträge und Rechnungen pflegen",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
+    "Ganze Wochen planen: Nello schlägt vor, du gibst frei oder änderst",
     "Live mit Nello sprechen",
   ],
   ultra: ["Den Plan für einen Zeitraum automatisch einteilen"],

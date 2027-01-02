@@ -15,7 +15,7 @@ import { belongsTo, entriesAt, shiftsAt } from "@/lib/workdata";
 
 /**
  * Stundenzettel: GET ?day= die Schichten eines Tages (Leitung: alle mit Lohn,
- * Team: eigene) · GET ?shift=&email=[&check=1] Verlauf einer Schicht, auf Wunsch mit Prüfung · POST round/unround
+ * Team: eigene) · GET ?shift=&email=[&check=1][&row=1] Verlauf einer Schicht, auf Wunsch mit Prüfung und der Zeile des Tages · POST round/unround
  * rundet auf die volle Stunde auf (Leitung, vor der Freigabe).
  */
 async function who() {
@@ -41,7 +41,14 @@ export async function GET(req: Request) {
       const check = report(shift, { plan, others });
       checked = { check, lines: reportLines(check) };
     }
-    return NextResponse.json({ events: await shiftEvents(company, shift), goodwill: shift.goodwill, label: shift.label, ...checked });
+    // ?row=1: dazu die Zeile des Stundenzettels (Plan, Pause, Lohn, Freigabe) für das Blatt des Tages. Nur die eigene, die Leitung auch die ihres Teams.
+    let row = {};
+    if (q.get("row") === "1" && company) {
+      const day = berlinDateStr(shift.startAt);
+      const hit = (await dayRows(company, day, email)).find((r) => r.id === shift.id);
+      if (hit) row = { row: hit };
+    }
+    return NextResponse.json({ events: await shiftEvents(company, shift), goodwill: shift.goodwill, label: shift.label, ...checked, ...row });
   }
   const day = /^\d{4}-\d{2}-\d{2}$/.test(q.get("day") || "") ? q.get("day")! : berlinDateStr(new Date());
   const company = w.lead || (await companyOfUser(w.me));

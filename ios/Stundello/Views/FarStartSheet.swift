@@ -50,6 +50,7 @@ struct FarStartSheet: View {
                 switch info.reason {
                 case "need-location": needLocation
                 case "not-today": notToday
+                case "not-planned": notPlanned
                 default: tooFar
                 }
             }
@@ -61,7 +62,7 @@ struct FarStartSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .sheetGround().presentationDetents([.height(height + Metrics.gripSpace)]).schiftaSheet()
-        .task { if info.reason == "too-far", !info.lead { await look() } }
+        .task { if info.reason == "not-planned" || (info.reason == "too-far" && !info.lead) { await look() } }
         .task(id: stage) {
             // Solange die Bitte offen ist, alle 8 Sekunden nachsehen.
             guard stage == .asked else { return }
@@ -253,6 +254,54 @@ struct FarStartSheet: View {
                 dismiss()
                 state.startAsk = name
             }
+        }
+    }
+
+    // MARK: Nichts geplant
+
+    /// Kein Einsatz heute an diesem Objekt (Stefan, 02.01.2027: „Wieso kann ich als Putzkraft einfach bei einem Objekt starten, das ich
+    /// wähle?"). Angestellte starten nur, was die Leitung geplant hat: eine kurze Bitte genügt, die Leitung gibt den Start für heute frei.
+    /// Wer die Firma selbst führt, plant den Einsatz oder startet trotzdem.
+    @ViewBuilder private var notPlanned: some View {
+        let lead = by.isEmpty ? T("Deine Leitung") : by
+        Image(systemName: "calendar.badge.exclamationmark").font(.mark(22, .bold)).foregroundStyle(Palette.amber)
+            .frame(width: 52, height: 52).background(Palette.amber.opacity(0.14), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(stage == .free ? T("Du kannst starten.") : stage == .asked ? T("Deine Leitung schaut drauf.") : T("Hier ist heute nichts für dich geplant."))
+                .sheetTitle().fixedSize(horizontal: false, vertical: true)
+            Text(stage == .free ? T("%@ hat den Start freigegeben.", lead)
+                 : stage == .asked ? T("Sobald sie antwortet, steht es hier und du bekommst eine Mitteilung.")
+                 : stage == .no ? T("%@ möchte, dass du heute nicht bei %@ startest.", lead, info.place)
+                 : state.leads ? T("Plane den Einsatz für %@ oder starte trotzdem.", info.place) : T("Die Leitung plant die Einsätze. Frag kurz nach, sie gibt den Start für %@ frei.", info.place))
+                .font(Typo.body).foregroundStyle(stage == .free ? Spark.blue : Palette.soft).fixedSize(horizontal: false, vertical: true)
+        }
+        if let fail {
+            Text(fail).font(.pt(15, .medium)).foregroundStyle(Palette.danger).padding(.horizontal, 16).padding(.vertical, 13)
+                .frame(maxWidth: .infinity, alignment: .leading).background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        VStack(spacing: 8) {
+            if state.leads {
+                PrimaryButton(title: T("Einsatz planen"), solid: true) { dismiss(); state.noteTarget = .plan }
+                QuietButton(title: T("Trotzdem starten"), isLoading: working) { state.unplannedOK = info.label; start(nil) }
+            } else if stage == .free {
+                PrimaryButton(title: T("Schicht starten"), isLoading: working, solid: true) { start(nil) }
+            } else if stage == .asked || stage == .no {
+                QuietButton(title: T("In Ordnung")) { dismiss() }
+            } else {
+                PrimaryButton(title: T("Leitung fragen"), isLoading: working, solid: true) { Task { await askPlan() } }
+            }
+        }
+    }
+
+    private func askPlan() async {
+        stage = .work; fail = nil
+        do {
+            let _: Ok = try await state.api.request("POST", "api/shifts/release", body: ["site": info.place, "why": "ohne-plan"])
+            Haptics.notify(.success)
+            stage = .asked
+        } catch {
+            stage = .ask
+            fail = error.localizedDescription
         }
     }
 

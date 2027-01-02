@@ -40,8 +40,14 @@ export type DraftSlot = {
   date: string;
   startTime: string;
   endTime: string;
-  /** Woher die Zeit stammt: hinterlegter Bedarf, bisheriger Verlauf, Vorgabe im Sheet. */
-  source: "bedarf" | "verlauf" | "vorgabe";
+  /** Woher die Zeit stammt: hinterlegter Bedarf, bisheriger Verlauf, Rhythmus des Objekts (Reinigungsart), Vorgabe im Sheet. */
+  source: "bedarf" | "verlauf" | "rhythmus" | "vorgabe";
+  /** Wochenplan per Satz (lib/ai/week-plan): fester Schlüssel des Platzes, damit Änderungen der Leitung einen neuen Lauf überstehen. */
+  key?: string;
+  /** Kein Mensch gefunden: warum nicht, ehrlich und ohne den Grund einer Abwesenheit. */
+  gap?: string;
+  /** Hinweis, der nichts sperrt (langer Tag, selbst gewählt trotz Bedenken). */
+  warn?: string;
   demandId?: string;
   email?: string;
   name?: string;
@@ -65,6 +71,10 @@ export type PlanDraft = {
   createdAt: string;
   confirmedAt?: string;
   createdEntries?: { id: string; email: string; slotId?: string }[];
+  /** Wochenplan per Satz: der gelesene Auftrag, was die Leitung von Hand geändert hat und Hinweise (Feiertag, Wetter). */
+  order?: import("./week-plan").WeekOrder;
+  pins?: Record<string, import("./week-plan").SlotPin>;
+  notes?: string[];
 };
 
 export type SlotDefaults = { startTime: string; endTime: string; weekdays: number[] };
@@ -75,7 +85,7 @@ const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(em
 export async function getDraft(companyId: string, id: string): Promise<PlanDraft | null> {
   return getJson<PlanDraft>(draftPath(companyId, id));
 }
-async function saveDraft(d: PlanDraft) {
+export async function saveDraft(d: PlanDraft) {
   await putJson(draftPath(d.companyId, d.id), d);
 }
 
@@ -389,6 +399,7 @@ export async function confirmDraft(opts: {
   const created: { id: string; email: string; slotId?: string }[] = [];
   const skipped: string[] = [];
   const perPerson = new Map<string, number>();
+  const firstOf = new Map<string, ScheduleEntry>();
 
   for (const slot of draft.slots) {
     const choice = Object.prototype.hasOwnProperty.call(opts.choices, slot.id) ? opts.choices[slot.id] : slot.email;
@@ -426,6 +437,8 @@ export async function confirmDraft(opts: {
     slot.email = email;
     slot.name = person.user.name;
     perPerson.set(email, (perPerson.get(email) || 0) + 1);
+    const first = firstOf.get(email);
+    if (!first || `${entry.date}${entry.startTime}` < `${first.date}${first.startTime}`) firstOf.set(email, entry);
   }
   draft.status = "uebernommen";
   draft.confirmedAt = new Date().toISOString();
@@ -438,8 +451,11 @@ export async function confirmDraft(opts: {
       userEmail: email,
       companyId: opts.company.id,
       kind: "assignment",
-      title: "Neue Einsätze im Plan",
+      title: n === 1 ? "Neuer Einsatz für dich" : `${n} neue Einsätze für dich`,
       body: `${n} ${n === 1 ? "Einsatz" : "Einsätze"} von ${fmt(draft.from)} bis ${fmt(draft.to)} — schau in deinen Plan.`,
+      from: opts.decidedBy.toLowerCase(),
+      // Der erste Einsatz steht als Karte in der Nachricht und öffnet sich beim Antippen (wie beim Planen von Hand).
+      ...(firstOf.get(email) ? (() => { const e = firstOf.get(email)!; return { ref: { type: "shift" as const, id: e.id, email }, plan: { date: e.date, startTime: e.startTime, endTime: e.endTime, place: e.label || e.title, title: e.title, change: "neu" as const, count: n } }; })() : {}),
     }).catch(() => undefined);
   }
   return { draft, created: created.length, skipped };

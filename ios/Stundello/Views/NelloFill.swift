@@ -53,6 +53,12 @@ struct NelloFill: View {
         }
         .animation(.schifta, value: step)
         .task { if startsAsking, step == .closed { send("") } }
+        // Schon unten in der Pille gesagt (`NelloDesk`, 02.01.2027): das Blatt geht auf und ist gefüllt. Sätze von Seiten mit `field:`
+        // (Unfall, Krank) gehen an keinen Server, sie stehen nur in ihrem einen Feld.
+        .task {
+            guard step == .closed, let said = NelloDesk.shared.take(topic) else { return }
+            if let f = said.fields { withAnimation(.schifta) { apply(f) }; Haptics.notify(.success) } else { send(said.text) }
+        }
         #if DEBUG
         .task { if let n = Szenen.aktiv, n == 21 || n == 22, step == .closed { try? await Task.sleep(nanoseconds: 700_000_000); send("Beispiel") } }
         #endif

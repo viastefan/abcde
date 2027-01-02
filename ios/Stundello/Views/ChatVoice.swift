@@ -292,13 +292,15 @@ struct ChatQuote: View {
 struct ChatReplyBar: View {
     let name: String
     let text: String
+    /// Eigene Überschrift, zum Beispiel „Nachricht bearbeiten". Ohne sie steht „Antwort an …" da.
+    var title: String? = nil
     let cancel: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
             Capsule().fill(Palette.link).frame(width: 3)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name == T("Ich") ? T("Antwort an dich") : T("Antwort an %@", name)).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(title ?? (name == T("Ich") ? T("Antwort an dich") : T("Antwort an %@", name))).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -307,7 +309,7 @@ struct ChatReplyBar: View {
                     .frame(width: 32, height: 32).contentShape(Circle())
             }
             .buttonStyle(PressStyle())
-            .accessibilityLabel(T("Antwort verwerfen"))
+            .accessibilityLabel(title == nil ? T("Antwort verwerfen") : T("Verwerfen"))
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 6)
         .fixedSize(horizontal: false, vertical: true)

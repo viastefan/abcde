@@ -34,6 +34,8 @@ struct ShiftDetailSheet: View {
     /// Eine Unterseite ist offen, dann gehört ihr die ganze Höhe.
     @State private var pushed = false
     @StateObject private var info = ShiftInfoModel()
+    /// Eine beendete Schicht von heute, ganz aufgeschlagen (Plan, Lohn, Freigabe, Verlauf).
+    @State private var worked: Shift?
 
     /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
     private var foreign: Bool { entry?.userEmail.map { $0.lowercased() != state.me?.email.lowercased() } ?? false }
@@ -137,6 +139,9 @@ struct ShiftDetailSheet: View {
                     if let e = entry { entryHeader(e) } else { header }
                     if let e = entry { AusfallBanner(entry: e) }
                     if isLive, let active { liveCard(active) } else if canStart { startCard }
+                    // Ist die Schicht zu diesem Einsatz beendet, steht hier ihr Stand: wartet, freigegeben oder zurückgegeben mit Grund.
+                    // Die Leitung gibt sie genau hier frei oder schickt sie zurück (Stefan, 02.01.2027: „über das Schicht-Blatt freigeben").
+                    if let e = entry, !isLive, (e.date ?? "") <= Fmt.dayKey(Date()) { ShiftApprovalBlock(entry: e, site: siteName ?? "") }
                     if !tasksHere.isEmpty || !serverTasks.isEmpty || (entry != nil && job != nil) { tasksCard }
                     if let e = detailEntry {
                         ShiftActionsBlock(entry: e, live: isLive, model: info, hasSite: !(siteName ?? "").isEmpty,
@@ -193,6 +198,7 @@ struct ShiftDetailSheet: View {
                 }
                 .environmentObject(state)
             }
+            .sheet(item: $worked, onDismiss: { Task { await state.refreshShifts() } }) { s in TimesheetDaySheet(id: s.id).fittedSheet() }
             .alert(T("Einsatz löschen?"), isPresented: $askRemove) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Löschen"), role: .destructive) { if let e = entry { Task { await remove(e) } } }
@@ -233,12 +239,8 @@ struct ShiftDetailSheet: View {
             HStack(spacing: 13) {
                 if let n = siteName, !n.isEmpty { SitePhotoBadge(name: n, size: 64) }
                 Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                // Kein X mehr in der Karte (Stefan, 02.01.2027: „das X kann weg beim Schicht-Container"): das Blatt zieht man herunter.
                 Spacer(minLength: 0)
-                Button { Haptics.tap(); dismiss() } label: {
-                    Image(systemName: "xmark").font(.fixed(15, .bold)).foregroundStyle(Palette.ink)
-                        .frame(width: 36, height: 36).background(Palette.wellKey, in: Circle()).frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(e.timeRange.isEmpty ? T("Ohne Uhrzeit") : e.timeRange)
@@ -450,15 +452,23 @@ struct ShiftDetailSheet: View {
                     Text(T("Heute noch keine Zeit erfasst.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 ForEach(todayShifts) { shift in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text(Fmt.time(iso: shift.startAt) + " – " + (shift.endAt != nil ? Fmt.time(iso: shift.endAt) : T("läuft")))
-                                .font(Typo.small).foregroundStyle(Palette.soft)
+                    // Jede Zeile ist antippbar und öffnet das Blatt der Schicht; bei beendeten steht der Stand der Freigabe dabei.
+                    Button { Haptics.tap(); worked = shift } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                Text(Fmt.time(iso: shift.startAt) + " – " + (shift.endAt != nil ? Fmt.time(iso: shift.endAt) : T("läuft")))
+                                    .font(Typo.small).foregroundStyle(Palette.soft)
+                            }
+                            Spacer(minLength: 6)
+                            VStack(alignment: .trailing, spacing: 4) {
+                                Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                                if shift.isDone { ApprovalTag(status: shift.approval?.status) }
+                            }
                         }
-                        Spacer()
-                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).foregroundStyle(Palette.ink)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(PressStyle()).accessibilityHint(T("Zeigt alles zu dieser Schicht"))
                 }
                 NavigationLink { TimesheetView().onAppear { pushed = true }.onDisappear { pushed = false } } label: {
                     HStack(spacing: 4) {

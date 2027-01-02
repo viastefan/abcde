@@ -29,6 +29,8 @@ import { currentUser } from "@/lib/session";
 import { endMemberPlan, endSite, memberImpact, siteImpact, type EndPlan } from "@/lib/offboard";
 import { listJson, putJson } from "@/lib/store";
 import { inviteStatus, warDa, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
+import { dropLeadEverywhere, setSiteLead, withoutLeads } from "@/lib/site-leads";
+import { saveGameSettings } from "@/lib/game";
 
 const companyPath = (id: string) => `tmax/companies/${id}.json`;
 
@@ -50,6 +52,13 @@ function cleanText(value: unknown, max: number): string | undefined {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Punkte und Belohnungen sind in einer neuen Firma aus, bis die Leitung sie einschaltet (Stefan, 02.01.2027: „anfangs
+ * entscheidet der Admin, ob sie an sind"). Bestehende Firmen und Beispiel-Firmen bleiben, wie sie sind. Scheitert das
+ * Schreiben, entsteht die Firma trotzdem.
+ */
+const rewardsStartOff = (companyId: string) => saveGameSettings(companyId, { enabled: false }).then(() => undefined).catch(() => undefined);
 
 /** Anzeige-Adresse eines Objekts aus den strukturierten Teilen:
     „Straße 12, 84028 Ort" — EINE Form für Anzeige, Karten und Links. */
@@ -116,11 +125,12 @@ export async function GET() {
       ownerEmail: company.ownerEmail,
       // Ein Objekt ohne genauen Punkt (nur der Ort) gibt keine Koordinaten heraus: sonst rechnen die Apps
       // die Entfernung zur Ortsmitte (lib/startgate). `needsPin` sagt der Leitung, dass der Punkt fehlt.
-      sites: (leads ? company.sites || [] : (client ? ownSites(me, company.sites) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest)).map((s) =>
+      sites: (leads ? company.sites || [] : (client ? ownSites(me, company.sites).map(withoutLeads) : company.sites || []).map(({ clientEmail: _c, ...rest }) => rest)).map((s) =>
         sitePrecise(s) ? s : { ...s, lat: 0, lng: 0, ...((s.lat || s.lng || s.city || s.address) ? { needsPin: true } : {}) },
       ),
       // Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei".
       startRule: startRuleOf(company),
+      startFree: company.startFree === true,
       startLimitKm: 1,
       industry: company.industry,
       // Standort beim Schichtstart (Stefan, 22.12.2026): Regel der Firma und ob sie für mich gilt.
@@ -207,6 +217,7 @@ export async function POST(req: Request) {
       const next = becomeOwner(me, now?.id || null, mode !== "leave");
       await saveUser(next);
       const own = await createCompany(next, name, { gutschein: await gemerkterGutschein(next) });
+      await rewardsStartOff(own.id);
       if (now && mode === "leave") {
         await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: now.ownerEmail, companyId: now.id, action: "company.leave", summary: `${user.name} ist aus der Firma „${now.name}" ausgetreten. Die Zeiten bleiben dokumentiert.` });
         await notifyUser({ userEmail: now.ownerEmail, companyId: now.id, kind: "invite", title: "Mitglied ausgetreten", body: `${user.name} hat „${now.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.` });
@@ -229,6 +240,7 @@ export async function POST(req: Request) {
         ...(region ? { region } : {}),
       });
     }
+    if (!existed && !user.demo) await rewardsStartOff(company.id);
     if (!existed) {
       await recordAudit({
         actorEmail: user.email,
@@ -248,11 +260,12 @@ export async function POST(req: Request) {
     }
     const own = await adminCompanyOf(me);
     if (!own) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 404 });
-    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean; startRule?: "objekt" | "km" } = {};
+    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; locationRequired?: boolean; startRule?: "objekt" | "km"; startFree?: boolean } = {};
     if (typeof body.locationRequired === "boolean") patch.locationRequired = body.locationRequired;
     // Eine Wahl statt zwei Schalter: "objekt" | "km" | "frei" (lib/startgate).
     if (body.startRule === "objekt" || body.startRule === "km") Object.assign(patch, { startRule: body.startRule, locationRequired: true });
     else if (body.startRule === "frei") patch.locationRequired = false;
+    if (typeof body.startFree === "boolean") patch.startFree = body.startFree;
     const name = cleanText(body.name, 80);
     if (name) patch.name = name;
     const industry = cleanText(body.industry, 40);
@@ -374,6 +387,9 @@ export async function POST(req: Request) {
     // nicht wieder herein, offene Einladungen an ihre Adresse gelten nicht mehr, KI-Zugänge enden.
     // Zurück kommt sie nur mit einer neuen Einladung an genau diese Adresse.
     await markRemoved(company, email, true);
+    // Wer geht, steht an keinem Objekt mehr als Leitung (lib/site-leads).
+    const ohne = dropLeadEverywhere(company.sites, email);
+    if (ohne) await mergeCompany(company, { ...company, sites: ohne }).catch(() => company);
     await revokeOpenInvitesTo(company.id, email).catch(() => 0);
     await revokeTokensOf(email, company.id).catch(() => 0);
     await recordAudit({
@@ -751,6 +767,39 @@ export async function POST(req: Request) {
         : `Client-Zuordnung für „${site.name}" entfernt.`,
     });
     return NextResponse.json({ sites });
+  }
+
+  if (action === "site.leads") {
+    // LEITUNG AM OBJEKT (Stefan, 02.01.2027): wer an diesem Objekt Ansprechperson ist. Nur eine Zuordnung, die Rechte
+    // kommen weiter allein aus der Rolle. Eintragen lässt sich nur, wer die Firma ohnehin mitführt (lib/site-leads).
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    }
+    const company = await adminCompanyOf(me);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "E-Mail wird gebraucht." }, { status: 400 });
+    const on = body.on !== false;
+    const owner = email === company.ownerEmail.toLowerCase();
+    const member = owner ? null : await findMember(email, company.id);
+    const person = owner ? { email, memberRole: "admin" } : member ? { email: member.email, memberRole: member.memberRole } : null;
+    const r = setSiteLead(company, { siteId: body.siteId, site: body.site }, email, on, person);
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
+    if (r.changed) {
+      await mergeCompany(company, { ...company, sites: r.sites });
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: email,
+        action: "site.leads",
+        summary: on ? `${email} ist jetzt Leitung am Objekt „${r.site.name}".` : `${email} ist nicht mehr Leitung am Objekt „${r.site.name}".`,
+      });
+      // Die Person erfährt es, außer sie hat sich selbst eingetragen.
+      if (on && email !== me.email.toLowerCase()) {
+        await notifyUser({ userEmail: email, companyId: company.id, kind: "invite", title: `Du leitest jetzt „${r.site.name}"`, body: `${user.name} hat dich als Leitung an diesem Objekt eingetragen.` }).catch(() => undefined);
+      }
+    }
+    return NextResponse.json({ siteId: r.site.id, site: r.site.name, leads: r.leads });
   }
 
   if (action === "site.update") {

@@ -96,7 +96,8 @@ struct RewardsView: View {
             VStack(alignment: .leading, spacing: 32) {
                 if let me {
                     if me.enabled == false {
-                        Card { Text(T("Belohnungen sind in deiner Firma ausgeschaltet.")).font(Typo.body).foregroundStyle(Palette.soft) }
+                        // Aus ist der Anfang: die Leitung entscheidet, ob es Punkte gibt (Stefan, 02.01.2027).
+                        Card { Text(leads ? T("Punkte sind aus. Dein Team sieht nichts davon, bis du sie einschaltest.") : T("Belohnungen sind in deiner Firma ausgeschaltet.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
                         if leads { RewardsLead(changed: { await load() }) }
                     } else {
                         film(me)
@@ -132,7 +133,7 @@ struct RewardsView: View {
     private var leads: Bool { state.lens == .admin && state.company?.company != nil }
 
     private func load() async {
-        do { let r: GameMe = try await state.api.get("api/game/me", cacheKey: "game"); withAnimation(.schifta) { me = r }; failed = false }
+        do { let r: GameMe = try await state.api.get("api/game/me", cacheKey: "game"); withAnimation(.schifta) { me = r }; failed = false; RewardsGate.shared.set(r.enabled != false) }
         catch { failed = me == nil && !(error is CancellationError); state.handle(error) }
         loaded = true
     }
@@ -515,23 +516,65 @@ private struct TrophySheet: View {
     }
 }
 
+// MARK: - Sind Punkte an?
+
+/// Ob es in der gewählten Firma Punkte und Belohnungen gibt (Stefan, 02.01.2027: „anfangs entscheidet der Admin, ob sie an sind").
+/// Die Leitung sieht ihre Seite immer: dort schaltet sie ein. Das Team sieht Punkte nur, wenn sie an sind, sonst nichts davon:
+/// keine Karte auf „Heute", keine Zeile in „Mehr", keine Kachel im Schnellzugriff. Gefragt wird einmal je Konto und Firma
+/// (`api/game/me`, davor der gemerkte Stand), nie im Takt.
+@MainActor
+final class RewardsGate: ObservableObject {
+    static let shared = RewardsGate()
+    /// nil: noch nicht bekannt. Dann sieht das Team vorerst nichts.
+    @Published private(set) var on: Bool?
+    private var asked = ""
+
+    /// Stehen Punkte für diese Person da?
+    func shows(_ state: AppState) -> Bool {
+        switch state.lens {
+        case .admin: return true
+        case .client: return false
+        case .worker: return on == true
+        }
+    }
+
+    func set(_ value: Bool) { if on != value { on = value } }
+
+    func load(_ state: AppState) async {
+        guard let firm = state.company?.company?.id else {
+            if on != nil { on = nil }
+            asked = ""
+            return
+        }
+        let key = (state.me?.email ?? "").lowercased() + "|" + firm
+        guard asked != key else { return }
+        asked = key
+        if let c = state.api.cached(GameMe.self, key: "game") { set(c.enabled != false) } else if on != nil { on = nil }
+        if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { set(r.enabled != false) }
+    }
+}
+
 // MARK: - Punkte-Chip auf Heute
 
 /// Eigener Abschnitt am Ende von „Heute": Punkte, Stufe und wie weit es bis zur nächsten ist (Stefan, 26.12.2026, 08:32).
 struct PointsChip: View {
     @EnvironmentObject private var state: AppState
+    @ObservedObject private var gate = RewardsGate.shared
     @State private var me: GameMe?
 
     var body: some View {
-        if me?.enabled != false {
-            VStack(alignment: .leading, spacing: Metrics.headingGap) {
+        // Der Stapel steht immer da, auch leer: sonst liefe das Laden nie, solange die Karte fehlt. Ohne Inhalt ist er null hoch.
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            // Erst wenn feststeht, dass die Leitung Punkte eingeschaltet hat (vorher blitzte die Karte kurz auf).
+            if gate.shows(state), me?.enabled == true {
                 Text(T("Punkte")).sectionHead()
                 NavigationLink { RewardsView() } label: { card }.buttonStyle(PressStyle())
             }
-            .task {
-                me = state.api.cached(GameMe.self, key: "game")
-                if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { me = r }
-            }
+        }
+        .task {
+            me = state.api.cached(GameMe.self, key: "game")
+            if let r: GameMe = try? await state.api.get("api/game/me", cacheKey: "game") { me = r }
+            if let me { gate.set(me.enabled != false) }
         }
     }
 

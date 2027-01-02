@@ -289,6 +289,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Dieser Einsatz ist für ${day} geplant. Er startet an seinem Tag.`, reason: "not-today", date: entry.date }, { status: 409 });
     }
   }
+  // Angestellte starten nur, was für sie geplant ist (Stefan, 02.01.2027: „Wieso kann ich als Putzkraft einfach bei einem Objekt
+  // starten, das ich wähle? Das gehört alles dem Admin."). Ohne Einsatz heute an diesem Objekt braucht es die einmalige Freigabe
+  // der Leitung, außer die Firma erlaubt freies Starten (START_OHNE_PLAN=frei stellt nur für lokale Prüfläufe die Vorgabe um). Wer die Firma führt, plant selbst. Beispiel-Firmen und offline Erfasstes bleiben frei.
+  let planFree: Awaited<ReturnType<typeof freeRelease>> = null;
+  if (company && !company.demo && !shift.offline && shift.label && (company.startFree ?? process.env.START_OHNE_PLAN === "frei") !== true && !(company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin")) {
+    const today = berlinDateStr(new Date(shift.startAt)), here = shift.label.trim().toLowerCase();
+    const mine = (await listEntries(user.email).catch(() => [])).some((e) => e.date === today && (!(e.label || "").trim() || (e.label || "").trim().toLowerCase() === here));
+    if (!mine) {
+      planFree = await freeRelease(company.id, user.email, shift.label).catch(() => null);
+      if (!planFree) return NextResponse.json({ error: `Für heute ist bei „${shift.label}" kein Einsatz für dich geplant. Frag deine Leitung.`, reason: "not-planned", site: shift.label }, { status: 409 });
+    }
+  }
   // Start nur am Objekt (lib/startgate): zu weit weg startet nichts. Die App fragt nach dem Grund.
   const site = matchSite(company?.sites, shift.label);
   const gate = checkStart({ company, site, geo: shift.startGeo, offline: shift.offline });
@@ -307,6 +319,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Du bist ${farText(gate.distanceM || 0)} von „${site.name}" entfernt. Die Schicht startet nur am Objekt.`, reason: "too-far", ...base }, { status: 409 });
     }
   }
+  // Die Freigabe ohne Plan gilt einmal.
+  if (planFree) await useRelease(planFree).catch(() => false);
   // Hat die Leitung einen früheren Start freigegeben, ist die Bitte damit eingelöst (api/shifts/release).
   if (company && shift.label) { const soon = await freeRelease(company.id, user.email, shift.label, true).catch(() => null); if (soon) await useRelease(soon).catch(() => false); }
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });

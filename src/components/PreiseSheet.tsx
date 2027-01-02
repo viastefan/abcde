@@ -29,15 +29,21 @@ export default function PreiseSheet({ open, onClose, bezahlt = false }: { open: 
   );
 }
 
-/** Zurück von der Bezahlseite (?tarif=gebucht): Tarife öffnen und sagen, wie es weitergeht. */
+/**
+ * Zurück von der Bezahlseite (?tarif=gebucht): Tarife öffnen und sagen, wie es weitergeht.
+ * Aus der iPhone-App („Tarif verwalten", ?tarif=verwalten): dieselben Tarife, ohne den Satz nach einer Zahlung.
+ */
 export function PreiseNachKasse() {
   const [open, setOpen] = useState(false);
+  const [bezahlt, setBezahlt] = useState(true);
   useEffect(() => {
     const url = new URL(window.location.href);
     if (!url.searchParams.has("tarif")) return;
-    if (url.searchParams.get("tarif") === "gebucht") setOpen(true);
+    const wahl = url.searchParams.get("tarif");
+    if (wahl === "gebucht") setOpen(true);
+    if (wahl === "verwalten") { setBezahlt(false); setOpen(true); }
     url.searchParams.delete("tarif");
     window.history.replaceState(window.history.state, "", url);
   }, []);
-  return <PreiseSheet open={open} onClose={() => setOpen(false)} bezahlt />;
+  return <PreiseSheet open={open} onClose={() => setOpen(false)} bezahlt={bezahlt} />;
 }

@@ -52,8 +52,17 @@ struct EarningsView: View {
     @State private var loaded = false
     @State private var failed = false
 
-    private var rows: [WageRow] { res?.rows ?? [] }
-    private var isLead: Bool { res?.role == "lead" }
+    /// Leitungssicht nur, wenn die Leitung sie auch gewählt hat. In der Mitarbeitersicht („Putzkonto") steht hier nichts über andere,
+    /// auch wenn das Konto Leitungsrechte hat (Stefan, 02.01.2027: „fremde Löhne gehen mich nichts an, nur Admin").
+    private var isLead: Bool { res?.role == "lead" && state.lens == .admin }
+    /// Der Server liefert in der Mitarbeitersicht schon nur die eigene Zeile (`mine=1`); hier noch einmal gefiltert, falls ein
+    /// älterer Server alle schickt.
+    private var rows: [WageRow] {
+        let all = res?.rows ?? []
+        guard !isLead else { return all }
+        let mine = (state.me?.email ?? "").lowercased()
+        return all.filter { $0.email.lowercased() == mine }
+    }
     private var total: Double { rows.reduce(0) { $0 + ($1.totalAmount ?? 0) } }
     private var minutes: Int { rows.reduce(0) { $0 + ($1.minutes ?? 0) } }
     private var open: Int { rows.reduce(0) { $0 + ($1.shiftsOpen ?? 0) } }
@@ -76,7 +85,9 @@ struct EarningsView: View {
                     ProtectionLink()
                 } else {
                     hero
-                    if !isLead, let r = rows.first { breakdown(r) }
+                    if !isLead, let r = rows.first, hasBreakdown(r) { breakdown(r) }
+                    // Wann der Lohn kommt und ob er schon als gezahlt vermerkt ist: nur die eigenen Monate.
+                    if !isLead { PayMonthsCard() }
                     if !isLead { ProtectionLink() }
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
@@ -85,10 +96,11 @@ struct EarningsView: View {
                                 .padding(6)
                                 .cardGround(26).environment(\.onCard, true)
                         }
+                        // Ruhige graue Taste, nie blau (Stefan, 02.01.2027).
                         NavigationLink { PayrollAdminView() } label: {
-                            Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
-                                .font(.pt(16, .heavy)).foregroundStyle(open > 0 ? Palette.ink : Palette.keyGlyph)
-                                .frame(maxWidth: .infinity, minHeight: 48).background(open > 0 ? AnyShapeStyle(Palette.fill) : Palette.key, in: Capsule())
+                            Text(T("Löhne freigeben und auszahlen"))
+                                .font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+                                .frame(maxWidth: .infinity, minHeight: 48).background(Palette.fill, in: Capsule()).contentShape(Capsule())
                         }.buttonStyle(PressStyle())
                     }
                 }
@@ -103,30 +115,53 @@ struct EarningsView: View {
         .task { await load() }
     }
 
-    /// Oben der Betrag des Monats (neu 26.12.2026, 12:49 und 13:14): im Verlauf der Seite, daneben groß das Zeichen. Warten Schichten auf die
-    /// Freigabe, ist genau das die eine Taste; vorher stand dort nur „0,00 €" ohne ein Wort, warum.
+    /// Oben der Betrag des Monats (neu 26.12.2026, 12:49 und 13:14): im Verlauf der Seite, daneben groß das Zeichen.
+    /// 02.01.2027 (Stefan: „Taste oben: Text nicht mittig, keine blaue Taste, oben schöner"): unter der Zahl steht, was noch wartet, als
+    /// ruhige graue Zeile mit dem Text in der Mitte, und in einem Satz, wozu die Freigabe da ist. Keine gefüllte Taste mehr.
     private var hero: some View {
         GlowHead(icon: "geld", tone: PageTone.money) {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text((isLead ? T("Löhne") : T("Dein Verdienst")) + ", " + monthLabel).font(.pt(15, .medium)).opacity(0.85).lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(isLead ? T("Löhne") + ", " + monthLabel : monthLabel + ", " + T("brutto")).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1)
                     Text(Money.eur(total)).font(.fixed(44, .heavy)).tracking(-1.3).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText(value: total))
-                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.85)
+                        .padding(.trailing, 70)
+                    Text(Money.hours(minutes).replacingOccurrences(of: " h", with: " ") + T("Std.") + ", " + (approved == 1 ? T("1 Schicht freigegeben") : T("%d Schichten freigegeben", approved))).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 if isLead, total > 0, rows.filter({ ($0.totalAmount ?? 0) > 0 }).count > 1 { shares }
+                if !isLead, let rate = rows.first?.hourlyRate { rateLine(rate) }
                 // Bei der Kraft steht dieselbe Zahl schon unter „Zusammensetzung", mit dem Weg zum Stundenzettel.
                 if open > 0, isLead {
-                    NavigationLink { ApprovalsView() } label: {
-                        HStack(spacing: 10) {
-                            Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                            Spacer(minLength: 4)
-                        }
-                        .foregroundStyle(Palette.keyGlyph).padding(.horizontal, 16).frame(minHeight: 46).background(Palette.action, in: Capsule()).contentShape(Capsule())
+                    VStack(alignment: .leading, spacing: 8) {
+                        NavigationLink { ApprovalsView() } label: { waitingRow }.buttonStyle(PressStyle())
+                        Text(T("Für den Lohn zählen nur freigegebene Zeiten.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft)
+                            .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
                     }
-                    .buttonStyle(PressStyle())
                 }
             }
         }
+    }
+
+    /// „1 Schicht wartet auf Freigabe": grau, Text genau in der Mitte.
+    private var waitingRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "clock").font(.mark(14, .semibold)).foregroundStyle(Palette.soft)
+            Text(open == 1 ? T("1 Schicht wartet auf Freigabe") : T("%d Schichten warten auf Freigabe", open)).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85)
+        }
+        .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
+        .background(Palette.wellKey, in: Capsule()).contentShape(Capsule())
+    }
+
+    /// Der eigene Stundenlohn, mit dem Weg zum Vertrag, in dem er steht.
+    private func rateLine(_ rate: Double) -> some View {
+        NavigationLink { ProtectionView() } label: {
+            HStack(spacing: 8) {
+                Text(T("%@ je Stunde", Money.eur(rate))).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("laut Vertrag")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1).minimumScaleFactor(0.85).frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -8)
+        }
+        .buttonStyle(PressStyle())
     }
 
     /// Wer wie viel Anteil hat, als ein Band.
@@ -169,7 +204,7 @@ struct EarningsView: View {
                     .frame(height: 8).clipShape(Capsule()).padding(.top, 14).padding(.bottom, 8)
                 }
                 ForEach(parts, id: \.0) { p in line(p.0, Money.eur(p.1), dot: parts.count > 1 ? p.2 : nil) }
-                if let rate = r.hourlyRate { line(T("Stundenlohn"), Money.eur(rate)) }
+                // Der Stundenlohn steht oben in der Karte, mit dem Weg zum Vertrag.
                 if (r.freeDays ?? 0) > 0 { line(T("Freie Tage"), "\(r.freeDays ?? 0)") }
                 if waiting > 0 {
                     NavigationLink { TimesheetView() } label: {
@@ -191,6 +226,11 @@ struct EarningsView: View {
             .cardGround(26).environment(\.onCard, true)
         }
     }
+    /// Ohne Beträge, freie Tage und offene Schichten gibt es nichts aufzuschlüsseln.
+    private func hasBreakdown(_ r: WageRow) -> Bool {
+        let sum = (r.baseAmount ?? 0) + (r.nightAmount ?? 0) + (r.earlyAmount ?? 0) + (r.sundayAmount ?? 0) + (r.holidayAmount ?? 0) + (r.bonusAmount ?? 0)
+        return sum > 0 || (r.freeDays ?? 0) > 0 || (r.shiftsOpen ?? 0) > 0
+    }
     private func line(_ name: String, _ value: String, dot: Color? = nil) -> some View {
         HStack(spacing: 10) {
             if let dot { Circle().fill(dot).frame(width: 8, height: 8) }
@@ -207,7 +247,7 @@ struct EarningsView: View {
             Avatar(name: r.name ?? r.email, size: 46, email: r.email)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(Who.shown(r.name ?? r.email, r.email)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(state.shownName(r.name ?? r.email, r.email)).font(Typo.strong).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Text(Money.eur(r.totalAmount)).font(Typo.strong).foregroundStyle((r.totalAmount ?? 0) > 0 ? Palette.ink : Palette.faint)
                 }
@@ -236,10 +276,21 @@ struct EarningsView: View {
     }
 
     private func load() async {
-        if res == nil, let cached = state.api.cached(WageSummaryResponse.self, key: "wages") { res = cached }
-        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages"); failed = false }
+        // Je Sicht ein eigener Merkzettel: was die Leitung zuletzt sah (alle Löhne), darf in der Mitarbeitersicht nie aufblitzen.
+        let lead = state.lens == .admin, key = lead ? "wages" : "wages-ich"
+        if res == nil, let cached = state.api.cached(WageSummaryResponse.self, key: key) { res = cached }
+        do { res = try await state.api.get("api/wages/summary", query: lead ? [:] : ["mine": "1"], cacheKey: key); failed = false }
         catch { failed = true; if res != nil { state.notice = state.handle(error) } }
         loaded = true
+    }
+}
+
+extension AppState {
+    /// „Ich" statt des eigenen Namens (Regel), gelesen aus genau diesem Zustand. `Who.shown` geht über den zuletzt angelegten Zustand und
+    /// traf die eigene Zeile nicht immer (Stefan, 02.01.2027: „bei mir steht wieder mein Name statt Ich").
+    func shownName(_ name: String, _ email: String?) -> String {
+        guard let email, let mine = me?.email, email.lowercased() == mine.lowercased() else { return name }
+        return T("Ich")
     }
 }
 

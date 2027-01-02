@@ -463,14 +463,16 @@ struct TodayContainer: View {
 
     /// Der nächste Einsatz nach heute steht unter dem Container wie die weiteren von heute: Tag, Objekt, Uhrzeit (Stefan, 31.12.2026, 23:10).
     private var nextBelow: ScheduleEntry? {
-        guard !state.needsFirstSite, let e = after else { return nil }
-        // Ohne Einsatz heute zeigt die Karte oben schon den nächsten: darunter steht der danach, nie derselbe zweimal.
-        if state.activeShift == nil, entries.isEmpty, stageSite == nil, elsewhere == nil, fresh.isEmpty, !allDone,
-           selectedSite == nil || selectedSite?.lowercased() == name(e).lowercased(), state.nextShiftEntries.first?.id == e.id {
-            return state.nextShiftEntries.dropFirst().first { ($0.date ?? "") > today }
-        }
-        // Oben schon geöffnet: dann nicht zweimal.
-        return state.activeShift == nil && opened?.lowercased() == name(e).lowercased() ? nil : e
+        guard !state.needsFirstSite else { return nil }
+        // Nie derselbe Einsatz zweimal (Stefan, 02.01.2027, 00:49: „das hier verwirrt total"): was die große Karte zeigt, fehlt darunter.
+        return state.nextShiftEntries.first { ($0.date ?? "") > today && $0.id != shownNext }
+    }
+    /// Der Einsatz, den die große Karte gerade zeigt, wenn heute nichts (mehr) ansteht.
+    private var shownNext: String? {
+        guard state.activeShift == nil else { return nil }
+        if let own = stageSite { return state.nextShiftEntries.first { name($0).lowercased() == own.lowercased() }?.id }
+        if entries.isEmpty, fresh.isEmpty, !allDone { return state.nextShiftEntries.first?.id }
+        return nil
     }
     private func nextRow(_ e: ScheduleEntry) -> some View {
         Button { Haptics.tap(); onOpen(.entry(e)) } label: { coming(e) }.buttonStyle(PressStyle()).transition(.opacity)
@@ -566,7 +568,8 @@ struct TodayContainer: View {
             // Karte, und dort steht „Woanders starten" direkt unter dem Start. Die Wahl des Objekts bleibt also erreichbar.
             // Steht oben die Karte eines neu angelegten Objekts, bleibt diese Taste weg: dort sind schon Planen, Start und Karte,
             // mehr Tasten überladen den Blick (Stefan, 30.12.2026, 20:47: „zu viel buttons"). Der Ort lässt sich über die drei Punkte ändern.
-            if let onPlace, placeShown, fresh.isEmpty, !(allDone && !todayDone.isEmpty) {
+            // Wer nur Geplantes startet (Angestellte, Stefan 02.01.2027), wählt vor dem Start kein anderes Objekt.
+            if let onPlace, placeShown, fresh.isEmpty, !(allDone && !todayDone.isEmpty), state.activeShift != nil || state.lens != .worker || state.company?.company?.startFree == true {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))

@@ -176,24 +176,31 @@ struct AbsencesView: View {
     /// Ab dem wievielten Krankheitstag die Firma einen Krankenschein verlangt (0 = nie).
     @State private var sickFrom = 0
 
+    /// Leitungssicht: nur dann steht hier etwas über andere. In der Mitarbeitersicht („Putzkonto") gehen mich Urlaube und Fehlzeiten der
+    /// anderen nichts an, auch wenn das Konto Leitungsrechte hat (Stefan, 02.01.2027).
+    private var lead: Bool { state.lens == .admin }
     private var mine: [AbsenceEntry] { items.filter { $0.userEmail == nil || $0.userEmail?.lowercased() == myEmail } }
-    private var waiting: [AbsenceEntry] { team.isEmpty ? [] : items.filter { $0.status == "beantragt" } }
+    private var waiting: [AbsenceEntry] { lead ? items.filter { $0.status == "beantragt" } : [] }
     /// Wer aus dem Team fehlt oder bald fehlt: genehmigte Abwesenheiten anderer, die heute laufen oder noch kommen (nur Leitung).
     /// Vorher stand das nirgends auf der Seite (Stefan, 30.12.2026, 20:48).
     private var away: [AbsenceEntry] {
-        guard !team.isEmpty else { return [] }
+        guard lead else { return [] }
         let today = Fmt.dayKey(Date())
         return items.filter { $0.status == "genehmigt" && $0.to >= today && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.sorted { $0.from < $1.from }
     }
     /// Schon entschiedene Krankmeldungen aus dem Team mit Arztschein, nur für die Leitung. Offene stehen oben.
     private var teamNotes: [AbsenceEntry] {
-        team.isEmpty ? [] : Array(items.filter { $0.attachment != nil && $0.status != "beantragt" && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.prefix(6))
+        lead ? Array(items.filter { $0.attachment != nil && $0.status != "beantragt" && $0.userEmail != nil && $0.userEmail?.lowercased() != myEmail }.prefix(6)) : []
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // Läuft heute etwas oder steht ein genehmigter Urlaub bevor, steht das zuerst da (Stefan, 02.01.2027: „live anzeigen").
+                if loaded { AbsenceLiveCard(entries: mine, left: vacation?.remaining) }
                 if let v = vacation { account(v) } else if !loaded { SkeletonCards(count: 1, height: 220) }
+                // Dieselbe Art Statistik für Krank wie für den Urlaub darüber.
+                if loaded { SickStatCard(entries: mine) }
                 HStack(spacing: 10) {
                     ForEach(AbsenceKindPick.allCases) { k in
                         Button { Haptics.tap(); newKind = k } label: {
@@ -211,20 +218,24 @@ struct AbsencesView: View {
                     }
                 }
                 if !waiting.isEmpty { waitingCard }
-                if !team.isEmpty {
+                if lead {
                     SectionTitle(text: T("Wer fehlt")).padding(.top, 10)
+                    // Heute und die nächsten sieben Tage auf einen Blick, nur in der Leitungssicht.
+                    if loaded { TeamAwayCard(items: items) { await load() } }
+                    // Wer heute fehlt, steht schon in der Karte darüber: darunter nur, was noch kommt.
+                    let later = away.filter { !$0.covers(Fmt.dayKey(Date())) }
                     if away.isEmpty {
                         Text(T("Zurzeit fehlt niemand und es ist nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                             .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(22)
-                    } else {
+                    } else if !later.isEmpty {
                         VStack(spacing: 10) {
-                            ForEach(away) { item in
+                            ForEach(later) { item in
                                 NavigationLink { AbsenceDetail(item: item) { await load() } } label: { row(item, who: item.userName) }.buttonStyle(PressStyle())
                             }
                         }
                     }
                 }
-                if !team.isEmpty { sickNoteCard }
+                if lead { sickNoteCard }
                 if !teamNotes.isEmpty {
                     SectionTitle(text: T("Krankenscheine")).padding(.top, 10)
                     VStack(spacing: 10) {
@@ -247,7 +258,7 @@ struct AbsencesView: View {
                         }
                     }
                 }
-                if !team.isEmpty { teamCard }
+                if lead, !team.isEmpty { teamCard }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
@@ -256,7 +267,8 @@ struct AbsencesView: View {
         .pageBackground()
         .pageTitle(T("Abwesenheiten"))
         .refreshable { await load() }
-        .task { await load() }
+        // Wechselt die Sicht, wird neu gefragt: was die Leitung sah, bleibt nicht stehen.
+        .task(id: lead) { await load() }
         .sheet(item: $newKind) { k in
             NewAbsenceSheet(initialKind: k.rawValue, sickFrom: sickFrom) { await load() }
                 .fittedSheet()
@@ -432,7 +444,7 @@ struct AbsencesView: View {
                                 Avatar(name: p.name, size: 46, email: p.email)
                                 VStack(alignment: .leading, spacing: 7) {
                                     HStack(spacing: 6) {
-                                        Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                        Text(state.shownName(p.name, p.email)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                                         if p.confirmed == false { Text(T("bestätigen")).font(.pt(14, .semibold)).foregroundStyle(Palette.link).lineLimit(1).fixedSize() }
                                     }
                                     GeometryReader { g in
@@ -552,13 +564,18 @@ struct AbsencesView: View {
     }
 
     private func load() async {
+        // In der Mitarbeitersicht fragt die App nur nach dem Eigenen (`mine=1`), mit eigenem Merkzettel: der Server schickt dann auch
+        // einer Leitung nichts über andere. Zur Sicherheit wird hier noch einmal gefiltert.
+        let asLead = state.lens == .admin
         do {
-            let res: AbsencesResponse = try await state.api.get("api/absences", cacheKey: "absences")
+            let res: AbsencesResponse = try await state.api.get("api/absences", query: asLead ? [:] : ["mine": "1"], cacheKey: asLead ? "absences" : "absences-ich")
+            let mail = (res.me?.email ?? state.me?.email ?? "").lowercased()
+            let all = (res.absences ?? []).sorted { $0.from > $1.from }
             withAnimation(.schifta) {
-                items = (res.absences ?? []).sorted { $0.from > $1.from }
+                items = asLead ? all : all.filter { $0.userEmail == nil || $0.userEmail?.lowercased() == mail }
                 vacation = res.vacation
-                team = res.balances?.items ?? []
-                myEmail = (res.me?.email ?? state.me?.email ?? "").lowercased()
+                team = asLead ? res.balances?.items ?? [] : []
+                myEmail = mail
                 sickFrom = res.sickNoteFromDay ?? 0
             }
         } catch { let said = state.handle(error); if items.isEmpty { state.notice = said } }
@@ -810,7 +827,8 @@ struct NewAbsenceSheet: View {
         if kind == .urlaub, let h = p.holidays, !h.isEmpty { out.append(T("%@ zählt nicht.", h.joined(separator: ", "))) }
         if let l = p.left { out.append(l < 0 ? T("Das sind %@ mehr, als noch übrig sind.", days(-l)) : T("Danach bleiben %@.", days(l))) }
         if let s = p.shifts, s > 0 { out.append(s == 1 ? T("1 Einsatz fällt in die Zeit.") : T("%d Einsätze fallen in die Zeit.", s)) }
-        if kind == .urlaub, let o = p.othersOff, o > 0 { out.append(o == 1 ? T("1 Person aus dem Team ist auch weg.") : T("%d aus dem Team sind auch weg.", o)) }
+        // Nur in der Leitungssicht: in einem kleinen Team verrät schon die Zahl, wer Urlaub hat.
+        if kind == .urlaub, state.lens == .admin, let o = p.othersOff, o > 0 { out.append(o == 1 ? T("1 Person aus dem Team ist auch weg.") : T("%d aus dem Team sind auch weg.", o)) }
         return out.joined(separator: " ")
     }
 

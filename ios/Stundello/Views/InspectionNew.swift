@@ -58,6 +58,8 @@ struct InspectionNewSheet: View {
             if let here = state.activeShift?.label, sites.contains(here) { site = here } else { site = sites.first ?? "" }
         }
         .task(id: site) { await fetch() }
+        // In der Pille auf „Kontrollen" gesagt (NelloDesk, 02.01.2027): der Satz steht als Notiz da, ein genanntes Objekt ist gewählt.
+        .nelloTake("kontrolle") { said in note = said; if let s = NelloDesk.site(in: said, sites) { site = s } }
     }
 
     private var sitePick: some View {

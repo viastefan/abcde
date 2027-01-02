@@ -14,6 +14,10 @@ import { shiftsAt } from "@/lib/workdata";
  * derselben Firma. Kennzahlen des laufenden Monats; die Telefonnummer sieht die Leitung, und
  * alle sehen die der Leitung. Wer sich auf dem Marktplatz eine Karte angelegt hat (Einstellungen, „Meine Karte"),
  * zeigt hier auch seinen Satz und seine Bewertung. Anschrift, Notfall-Kontakt und Lohn gibt diese Route nie heraus.
+ *
+ * Arbeitszahlen anderer (Stunden im Monat, Schichten, gerade im Einsatz, dabei seit) sieht nur, wer die Firma führt
+ * (Stefan, 02.01.2027: was andere im Team arbeiten, geht eine Kraft nichts an). Für alle anderen stehen dort Nullen und
+ * `stats: false`; die eigene Karte bleibt vollständig. Siehe docs/rollen-und-ansichten.md.
  */
 export async function GET(req: Request) {
   const session = await currentUser();
@@ -34,7 +38,9 @@ export async function GET(req: Request) {
   const role = roleOf(person);
   const viewerLeads = roleOf(me) !== "worker";
   const month = berlinDateStr(new Date()).slice(0, 7);
-  const shifts = client && !self ? [] : (await shiftsAt(company.id, person.email)).filter((s) => berlinDateStr(s.startAt).startsWith(month));
+  // Zahlen zur Arbeit: die eigenen immer, die anderer nur für die Leitung.
+  const stats = self || viewerLeads;
+  const shifts = !stats ? [] : (await shiftsAt(company.id, person.email)).filter((s) => berlinDateStr(s.startAt).startsWith(month));
   const done = shifts.filter((s) => s.endAt);
   // Die persönliche Karte vom Marktplatz: Satz über sich, Ort und Bewertungen. Alle in der Firma sehen sie.
   const own = await getPerson(person.email.toLowerCase()).catch(() => null);
@@ -51,7 +57,8 @@ export async function GET(req: Request) {
       client: isClientOf(person, company),
       cardLook: person.cardLook || null,
       company: company.name,
-      since: person.startDate || person.createdAt || null,
+      since: stats ? person.startDate || person.createdAt || null : null,
+      stats,
       monthMinutes: Math.round(done.reduce((sum, s) => sum + netMs(s), 0) / 60000),
       shifts: shifts.length,
       sites: isClientOf(person, company)

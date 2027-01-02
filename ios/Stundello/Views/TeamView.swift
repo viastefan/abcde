@@ -330,53 +330,13 @@ struct SitesView: View {
 
     private func busy(_ item: Item) -> Bool { !HereNow.people(item.name, state, known: row(for: item).liveNow ?? []).isEmpty }
 
-    private static let tall: CGFloat = 156
     private func siteCard(_ item: Item) -> some View {
         let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
         let r = row(for: item)
-        let here = HereNow.people(item.name, state, known: r.liveNow ?? []), open = r.openTasks ?? 0, crew = r.crew ?? []
-        // Neu 26.12.2026, 12:02: großes Bild über die ganze Kartenhöhe, Name und Adresse daneben, darunter nur, was es wirklich gibt.
-        // Nullen („0 im Team, 0 offen") sagen niemandem etwas und fallen weg.
+        // Inhalt der Karte: `SiteListCard` in ObjectsHome.swift (02.01.2027): Name einzeilig über die ganze Breite, darunter Bild, Adresse,
+        // nächster Einsatz, offene Aufgaben, Reinigungsart, letzter Besuch. In der Mitarbeitersicht nur Eigenes.
         return Button { Haptics.tap(); selected = r } label: {
-            HStack(spacing: 16) {
-                PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
-                           coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
-                           size: CGSize(width: 300, height: 400), address: item.address)
-                    .frame(width: 116, height: Self.tall).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                // Alles bündig untereinander, ohne Pfeil (Stefan, 26.12.2026, 23:47): Name, Ort, wer da ist, was offen ist.
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(item.name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).minimumScaleFactor(0.8)
-                    // Straße und Ort untereinander, nichts abgeschnitten; alle Karten gleich hoch und mit Luft (Stefan, 27.12.2026, 00:05).
-                    Text(item.address.flatMap { $0.isEmpty ? nil : $0.replacingOccurrences(of: ", ", with: "\n", range: $0.range(of: ", ")) } ?? (state.lens == .admin ? T("Adresse fehlt") : ""))
-                        .foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading).lineSpacing(1).padding(.top, 3)
-                    Spacer(minLength: 12)
-                    if let p = here.first {
-                        HStack(spacing: 10) {
-                            Avatar(name: p.name, size: 28, email: p.email, url: p.photo, live: false).background { if !p.paused { LiveHalo(size: 28) } }
-                            Text(here.count > 1 ? T("%d sind da", here.count) : p.email.lowercased() == state.me?.email.lowercased() ? T("Du bist da") : T("%@ ist da", p.name.components(separatedBy: " ").first ?? p.name)).foregroundStyle(Palette.ink)
-                        }
-                    } else if !crew.isEmpty {
-                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 28, email: p.email, url: p.avatarUrl, live: false) } }.padding(.leading, -1.5)
-                    } else if state.lens == .admin { Text(T("Noch niemand eingeteilt")).foregroundStyle(Palette.faint) }
-                    if open > 0 {
-                        // Derselbe Ring wie an der Aufgabe selbst: er füllt sich mit dem, was heute geschafft ist.
-                        HStack(spacing: 10) {
-                            let part = (r.todayTasks ?? 0) > 0 ? Double(r.todayDone ?? 0) / Double(r.todayTasks ?? 1) : 0
-                            Circle().inset(by: 1).stroke(Palette.faint.opacity(0.42), lineWidth: 2)
-                                .overlay { Circle().inset(by: 1).trim(from: 0, to: part).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.4, lineCap: .round)).rotationEffect(.degrees(-90)) }
-                                .frame(width: 20, height: 20).frame(width: 28)
-                            Text(open == 1 ? T("1 Aufgabe") : T("%d Aufgaben", open)).foregroundStyle(Palette.soft)
-                        }
-                        .padding(.top, 10)
-                    }
-                }
-                .font(.pt(15, .medium)).lineLimit(1)
-                .padding(.vertical, 7)
-                .frame(maxWidth: .infinity, minHeight: Self.tall, alignment: .leading)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(10).padding(.trailing, 6)
-            .cardGround(28).contentShape(Rectangle())
+            SiteListCard(name: item.name, address: item.address, imageUrl: rec?.imageUrl ?? r.imageUrl, row: state.lens == .admin ? r : nil)
         }
         .buttonStyle(PressStyle()).environment(\.onCard, true)
         .contextMenu {
