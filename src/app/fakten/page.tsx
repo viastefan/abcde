@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: TITEL,
   description: BESCHR,
   alternates: { canonical: "/fakten" },
-  openGraph: { type: "website", url: "/fakten", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }] },
+  openGraph: { type: "website", url: "/fakten", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }] },
 };
 
 const jsonLd = [

@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description: BRAND.description,
-    images: ["/og-stundello.png?v=6"],
+    images: ["/og-stundello.png?v=7"],
   },
   robots: { index: true, follow: true },
   // Statusleisten-Regel (Stefan, 11.12.2026, 15:38 Uhr): Über dem
@@ -67,10 +67,10 @@ export const metadata: Metadata = {
   // Google nimmt Vielfache von 48. Das App-Icon (apple-touch-icon, manifest) bleibt das weiße S auf Blau.
   icons: {
     icon: [
-      { url: "/icons/fav-hell-32.png?v=102", sizes: "32x32", type: "image/png" },
-      { url: "/icons/fav-hell-48.png?v=102", sizes: "48x48", type: "image/png" },
-      { url: "/icons/fav-hell-96.png?v=102", sizes: "96x96", type: "image/png" },
-      { url: "/icons/fav-hell-192.png?v=102", sizes: "192x192", type: "image/png" },
+      { url: "/icons/fav-hell-32.png?v=103", sizes: "32x32", type: "image/png" },
+      { url: "/icons/fav-hell-48.png?v=103", sizes: "48x48", type: "image/png" },
+      { url: "/icons/fav-hell-96.png?v=103", sizes: "96x96", type: "image/png" },
+      { url: "/icons/fav-hell-192.png?v=103", sizes: "192x192", type: "image/png" },
     ],
     apple: "/icons/apple-touch-icon.png?v=101",
   },

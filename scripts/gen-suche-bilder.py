@@ -9,8 +9,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 R = Path(__file__).resolve().parent.parent
-# Das S der Favicons (gleichmäßiges Blau wie fav-site-lm-*.png), scharf aus der Form gerechnet: scripts/logo/stundello-s-form.svg mit einem Verlauf.
-FORM = (R / "scripts/logo/stundello-s-form.svg").read_text().replace("<path ", '<defs><linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cb2fd"/><stop offset=".5" stop-color="#3e99f8"/><stop offset="1" stop-color="#338df4"/></linearGradient></defs><path fill="url(#v)" ', 1)
+# Das S der Website: einfarbig im Blau der Tasten (--taste in components/neu), genau wie im Kopf der Seite (Stefan, 02.01.2027: „nicht das alte Blau, das vom Logo der Website").
+BLAU = "#0a74e8"
+FORM = (R / "scripts/logo/stundello-s-form.svg").read_text().replace("<path ", f'<path fill="{BLAU}" ', 1)
 JS = """const { chromium } = require('playwright'); (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +process.argv[3], height: +process.argv[4] } });
 await p.goto(process.argv[1]); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2], omitBackground: true }); await b.close(); })();"""
 

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `So funktioniert es — ${BRAND.name}`,
     description: "Schicht starten, arbeiten, fertig — der Ablauf in drei Schritten.",
-    images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
