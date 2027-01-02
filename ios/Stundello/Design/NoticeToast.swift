@@ -2,7 +2,7 @@ import SwiftUI
 
 // Die kleine Meldung („Erinnerung ist raus.") und die Spur einer Nachricht (Stefan, 02.01.2027).
 //
-// · Meldung: gefärbtes Liquid Glass in der Farbe der App, klein, einzeilig, unten knapp über der Such-Pille statt oben.
+// · Meldung: helles Liquid Glass mit dunkler Schrift (nicht blau), klein, einzeilig, unten knapp über der Such-Pille statt oben.
 //   Blendet ruhig ein und aus. Vorher: blauer runder Kasten am oberen Rand.
 // · Kein Netz („Flugmodus"): nicht blau, sondern grau, der ganze Hinweis etwa 80 % deckend, ohne Glas dahinter.
 // · Spur: Trägt eine Nachricht eine Marke in Farbe (neu, dringend, Einladung …), steht dieselbe Marke in derselben Farbe auch dort,
@@ -119,15 +119,12 @@ private struct NoticePill: View {
     let text: String
     let offline: Bool
 
-    /// Farbe der App, in beiden Darstellungen dunkel genug für weiße Schrift.
-    private var tone: Color { Palette.isPlain ? Color(light: 0x1F7AF0, dark: 0x2B78E0) : Color(hex: Accent.now.light) }
-
     private func words(_ lines: Int?) -> some View {
         HStack(spacing: 7) {
             if offline { Image(systemName: "wifi.slash").font(.mark(13, .semibold)) }
             Text(text).font(.pt(14, .semibold)).lineLimit(lines).multilineTextAlignment(.center).fixedSize(horizontal: lines == 1, vertical: true)
         }
-        .foregroundStyle(Color.white)
+        .foregroundStyle(offline ? Color.white : Palette.ink)
         .padding(.horizontal, 15).padding(.vertical, 8)
     }
 
@@ -138,23 +135,25 @@ private struct NoticePill: View {
             label.background(Color(light: 0x5B6068, dark: 0x4A4F57), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .opacity(0.8)
         } else {
-            label.modifier(TintedGlass(tint: tone))
+            // Nicht mehr blau (Stefan, 02.01.2027, Punkt 10: „nicht blau … Liquid Glass"): helles Glas mit dunkler Schrift, nur ein Hauch
+            // der App-Farbe darin. Im Bild vom 02.01. stand die Meldung noch als blaue Kapsel da.
+            label.modifier(TintedGlass(tint: Palette.isPlain ? Palette.surface : Color(hex: Accent.now.light)))
         }
     }
 }
 
-/// Gefärbtes Liquid Glass ab iOS 26, davor feines Material mit derselben Farbe darüber.
+/// Leicht gefärbtes Liquid Glass ab iOS 26, davor feines Material mit einem Hauch derselben Farbe darüber.
 private struct TintedGlass: ViewModifier {
     let tint: Color
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.tint(tint.opacity(0.82)), in: shape)
+            content.glassEffect(.regular.tint(tint.opacity(Palette.isPlain ? 0.55 : 0.16)), in: shape)
         } else {
             content.background {
-                shape.fill(.ultraThinMaterial)
-                    .overlay { shape.fill(tint.opacity(0.84)) }
-                    .overlay { shape.strokeBorder(Color.white.opacity(0.22), lineWidth: 0.8) }
+                shape.fill(.regularMaterial)
+                    .overlay { shape.fill(tint.opacity(Palette.isPlain ? 0.5 : 0.14)) }
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
             }
         }
     }

@@ -548,13 +548,15 @@ struct AbsencesView: View {
                 Image((AbsenceKindPick(rawValue: a.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 38, height: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(who ?? Self.kindLabel(a.kind)).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text(Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft)
+                    Text(Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    // Unter dem Zeitraum statt daneben: daneben brach der Zeitraum um und „Genehmigt" zerfiel in zwei Zeilen (Bild 194, 02.01.2027).
+                    if a.attachment == nil, a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(.pt(14, .semibold)).foregroundStyle(Palette.danger).lineLimit(1) }
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 if a.attachment != nil { Image(systemName: "paperclip").foregroundStyle(Palette.soft) }
-                else if a.kind == "krank", needsNote(a) { Text(T("Schein fehlt")).font(.pt(15, .bold)).foregroundStyle(Palette.danger) }
                 Text(Self.statusLabel(a.status))
-                    .font(.pt(15, .bold))
+                    .font(.pt(15, .bold)).lineLimit(1).fixedSize()
                     .foregroundStyle(a.status == "genehmigt" ? Palette.calm : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background((a.status == "genehmigt" ? Palette.good : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
