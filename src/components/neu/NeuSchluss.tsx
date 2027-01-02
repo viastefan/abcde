@@ -30,7 +30,7 @@ export default async function NeuSchluss(_: { qr?: SignQr }) {
         <AgentKopieren className={`${s.zweite} ${s.agent}`} vorn={<span aria-hidden>{["claude-glyph.png", "chatgpt.svg", "gemini.svg"].map((n) => <img key={n} src={`/connectors/${n}`} alt="" />)}</span>} />
       </div>
       <Link prefetch={false} href="/preise" className={s.facher} data-facher>
-        {preise.map(([k, name, p, je]) => <span key={k} data-k={k}>{k === "ultra" ? <Korn art="tief" /> : null}<b>{name}</b><strong>{euro(p)}</strong><small>{je}</small></span>)}
+        {preise.map(([k, name, p, je]) => <span key={k} data-k={k}>{k === "ultra" ? <Korn art="ultra" /> : null}<b>{name}</b><strong>{euro(p)}</strong><small>{je}</small></span>)}
       </Link>
       <p className={s.netto}>{t("site.bt.g.netto", { plus: euro(einstieg("team")), ultra: euro(einstieg("ultra")) }).replaceAll(" €", "\u00a0€")}</p>
       <Link prefetch={false} href="/register?von=probier" className={s.wort} style={{ "--l": (KANTEN[lang] ?? KANTEN.de)[0], "--r": (KANTEN[lang] ?? KANTEN.de)[1] } as CSSProperties}><span>{t("site.neu.probier")}</span></Link>

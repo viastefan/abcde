@@ -1,6 +1,6 @@
 /**
  * Telefon mit feinem weißem Rand (Stefan, 31.12.2026: „kein schwarzer Rand, nur fein weiß"), ohne Statusleiste und Kamera:
- * das Bild der App sitzt unten an, die obersten gut 100 Bildpunkte fallen durch das Seitenverhältnis weg. Maße in site-head.css (.iph18).
+ * das Bild der App sitzt unten an, die obersten Bildpunkte fallen durch das Seitenverhältnis weg (seit 02.01.2027 nur noch gut 50). Maße in site-head.css (.iph18).
  */
 export default function Iphone({ src, className = "", alt = "" }: { src: string; className?: string; alt?: string }) {
   return (
