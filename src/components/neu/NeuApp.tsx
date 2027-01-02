@@ -33,7 +33,7 @@ const uhr = (s: number) => `${String(Math.floor(s / 3600)).padStart(2, "0")}:${S
 const Z = ({ d }: { d: string }) => <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 const HAKEN = <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 8.5 6.7 11.5 12.5 5" /></svg>;
 const WELLE = <span className={a.welle} aria-hidden><i /><i /><i /><i /></span>;
-const ZEICHEN: Record<Ansicht, string> = {
+export const ZEICHEN: Record<Ansicht, string> = {
   heute: "M3.5 9 10 3.5 16.5 9v7a.5.5 0 0 1-.5.5h-3.5v-4.5h-5v4.5H4a.5.5 0 0 1-.5-.5z",
   plan: "M4 5h12a.5.5 0 0 1 .5.5V16a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V5.5A.5.5 0 0 1 4 5zM3.5 8.5h13M7 3.5v3M13 3.5v3",
   team: "M7.5 9.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5zM2.5 16.5c.3-2.6 2.3-4.2 5-4.2s4.7 1.6 5 4.2M13 4.3a2.6 2.6 0 0 1 0 5M14.6 12.6c1.6.5 2.6 1.9 2.9 3.9",

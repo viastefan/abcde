@@ -2,10 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { nahe } from "@/lib/nahe";
-import NeuApp, { ANSICHTEN, type Ansicht, type AppTexte } from "./NeuApp";
+import NeuApp, { ANSICHTEN, ZEICHEN, type Ansicht, type AppTexte } from "./NeuApp";
 import s from "./einblick.module.css";
 
 /** Bildschirme der iPhone-App: Aufnahmen aus dem Prüfstand der App (.github/workflows/ios.yml), im letzten Reiter am Rechner drei nebeneinander. */
+const TELEFON = "M6.5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 16V4a1.5 1.5 0 0 1 1.5-1.5zM8.75 14.75h2.5";
 const DREI = ["schicht", "tag", "zettel"];
 const bild = (n: string) => `/media/neu/app/handy-${n}.webp?v=6`;
 const useSofort = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -35,7 +36,7 @@ export default function Einblick({ t, locale, aria, wahl, reiter }: { t: AppText
   const waehle = (i: number) => { setGriff((g) => g + 1); setHandy(i === 4); if (i < 4) setAnsicht(ANSICHTEN[i]); };
   return (
     <>
-      <div ref={leiste} className={s.reiter} role="group" aria-label={wahl}><i aria-hidden />{reiter.map((r, i) => <button key={r} type="button" aria-pressed={i === nr} onClick={() => waehle(i)}>{r}</button>)}</div>
+      <div ref={leiste} className={s.reiter} role="group" aria-label={wahl}><i aria-hidden />{reiter.map((r, i) => <button key={r} type="button" aria-pressed={i === nr} onClick={() => waehle(i)}><span aria-hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={i < 4 ? ZEICHEN[ANSICHTEN[i]] : TELEFON} /></svg></span>{r}</button>)}</div>
       <div ref={rahmen} className={s.rahmen} data-handy={handy || undefined}>
         <div className={s.fenster} data-neu-fenster role="group" aria-label={aria} inert={handy}><NeuApp t={t} locale={locale} ansicht={ansicht} setAnsicht={setAnsicht} an={an && !handy && !schmal} griff={griff} /></div>
         <div className={s.drei} aria-hidden>{DREI.map((n) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={n} src={bild(n)} alt="" width={780} height={1696} loading="lazy" draggable={false} />)}</div>
