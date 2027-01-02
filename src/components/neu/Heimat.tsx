@@ -24,7 +24,7 @@ const zwischen = (a: Blick, b: Blick, e: number): Blick => { const m = (x: numbe
 
 /**
  * Kopfbühne von /unternehmen (Stefan, 31.12.2026: „mach das außergewöhnlich“): eine Landschaft aus fast zweitausend Punkten. Aus Bayern laufen Wellen hindurch, Bögen fliegen in den ganzen DACH-Raum und wieder nach Frankfurt,
- * dann heben die Punkte ab und werden zur Zahl 2018 und zum S. Sie folgt der Maus, die Punkte unter ihr heben sich. Antippen der Striche wechselt den Halt. Ohne Grafikkarte steht die flache Punktkarte da.
+ * dann heben die Punkte ab und werden zur Jahreszahl (2027; Stefan, 02.01.2027) und zum S. Sie folgt der Maus, die Punkte unter ihr heben sich. Antippen der Striche wechselt den Halt. Ohne Grafikkarte steht die flache Punktkarte da.
  */
 export default function Heimat({ halte }: { halte: Halt[] }) {
   const { ref, visible } = useInView<HTMLDivElement>(0.3), cv = useRef<HTMLCanvasElement>(null), schilder = useRef<HTMLDivElement>(null);

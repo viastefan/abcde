@@ -3,7 +3,7 @@ import { S_H, S_PATH, S_W } from "./brand-s";
 
 /**
  * Landschaft aus Punkten für /unternehmen (Heimat.tsx; Stefan, 31.12.2026: „mach das außergewöhnlich“).
- * Dieselben Punkte liegen erst als Karte von Deutschland, Österreich und der Schweiz im Raum, werden dann zur Zahl 2018 und zum S und wieder zur Karte. Aus Bayern laufen Wellen durch die Punkte, Bögen fliegen zu den Städten.
+ * Dieselben Punkte liegen erst als Karte von Deutschland, Österreich und der Schweiz im Raum, werden dann zur Jahreszahl 2027 und zum S und wieder zur Karte. Aus Bayern laufen Wellen durch die Punkte, Bögen fliegen zu den Städten.
  * Alles auf der Grafikkarte: je Punkt drei feste Orte, dazwischen wird im Schattierer gemischt. Kein Kartendienst, nichts zu laden.
  */
 const VERT = `#version 300 es
@@ -85,7 +85,7 @@ export class Landschaft {
     for (const k of ["res", "mitte", "fokus", "dpr", "t", "gross", "an", "dauer", "dreh"]) this.v[k] = gl.getUniformLocation(this.bogen, k);
     const karte: [number, number][] = []; for (const l of [DACH_PUNKTE_DE, DACH_PUNKTE_AT, DACH_PUNKTE_CH]) for (let i = 0; i < l.length; i += 2) karte.push(auf(l[i], l[i + 1]));
     const n = (this.n = karte.length), nachX = <T extends number[]>(l: T[]) => l.map((p, i) => [p[0] + p[1] * 0.12, i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => l[i]);
-    const zahl = nachX(fuellen(n, 1200, 420, (x) => { x.font = `560 440px ${schrift}`; x.textAlign = "center"; x.textBaseline = "middle"; if ("letterSpacing" in x) x.letterSpacing = "-26px"; x.fillText("2018", 587, 226); }, 2));
+    const zahl = nachX(fuellen(n, 1200, 420, (x) => { x.font = `560 440px ${schrift}`; x.textAlign = "center"; x.textBaseline = "middle"; if ("letterSpacing" in x) x.letterSpacing = "-26px"; x.fillText("2027", 587, 226); }, 2));
     const marke = nachX(fuellen(n, S_W, S_H, (x) => x.fill(new Path2D(S_PATH)), S_W / S_H * 1.5)), ort = nachX(karte);
     const daten = new Float32Array(n * 10); ort.forEach((p, i) => { daten.set([p[0], p[1], zahl[i][0], zahl[i][1], 0, marke[i][0], marke[i][1], 0, Math.random() * 0.45 + 0.55 * (i / n), Math.random()], i * 10); });
     this.feld = gl.createVertexArray()!; gl.bindVertexArray(this.feld); this.lege(daten); [[0, 2, 0], [1, 3, 2], [2, 3, 5], [3, 2, 8]].forEach(([k, g, o]) => { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, g, gl.FLOAT, false, 40, o * 4); });

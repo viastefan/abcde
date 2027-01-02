@@ -89,11 +89,12 @@ void main(){
 }`;
 
 /** Wer auftreten kann. Weiß ist Nello selbst, die anderen vier sind Stefans verkleidete Nellos (31.12.2026). Maße in Bildpunkten der Datei. */
-export type Wer = "weiss" | "anzug" | "hut" | "schuerze" | "wagen";
+export type Wer = "weiss" | "anzug" | "hut" | "schuerze" | "wagen" | "sicher";
 type Gelenk = { o: [number, number]; r: [number, number]; breit: number };
 type Kostuem = { mitte: [number, number]; augen: [number, number, number, number]; lid: [number, number, number]; g: Gelenk[] };
 const KOSTUEM: Record<Exclude<Wer, "weiss">, Kostuem> = {
   anzug: { mitte: [564, 565], augen: [445, 363, 583, 363], lid: [30, 75, 0], g: [{ o: [266, 531], r: [-0.95, -0.3], breit: 180 }] },
+  sicher: { mitte: [564, 609], augen: [445, 407, 583, 407], lid: [30, 75, 0], g: [{ o: [266, 575], r: [-0.95, -0.3], breit: 180 }] }, // Kappe und Abzeichen: scripts/neu/nello-sicher.py
   hut: { mitte: [520, 561], augen: [467, 411, 584, 434], lid: [31, 66, 0.17], g: [{ o: [243, 481], r: [-0.93, -0.36], breit: 100 }, { o: [827, 654], r: [0.85, 0.53], breit: 100 }, { o: [176, 874], r: [-0.99, 0.1], breit: 118 }] },
   schuerze: { mitte: [420, 507], augen: [322, 323, 435, 323], lid: [25, 64, 0], g: [{ o: [663, 474], r: [0.97, -0.25], breit: 180 }] },
   wagen: { mitte: [571, 561], augen: [246, 357, 358, 356], lid: [25, 64, 0], g: [{ o: [930, 606], r: [0.2, -0.98], breit: 150 }, { o: [102, 504], r: [-0.7, 0.7], breit: 70 }] },

@@ -77,7 +77,7 @@ export default function PreisInfo({ start, n: n0, jahr: j0, lang, zu }: { start:
           <div className={s.hinweis} role="status">{satz ? <p key={satz} data-gut={rabatt ? "" : undefined}>{satz}</p> : !jahr && <button type="button" onClick={() => { setEingabe(START_GUTSCHEIN.code); setCode(START_GUTSCHEIN.code); }}><b>{START_GUTSCHEIN.code}</b>{fuell(x.vorschlag, { p: START_GUTSCHEIN.prozent, m: START_GUTSCHEIN.monate })}</button>}</div>
         </div>
         <div className={s.preis} data-tarif={tarif}>
-          {tarif === "ultra" && <Korn art="tief" />}
+          {tarif === "ultra" && <Korn art="ultra" />}
           <h3>Stundello {TARIFE[tarif].name}</h3>
           <p className={s.zahl} aria-live="polite"><Ziffern wert={euro(jahr ? jahrPreis : klein)} /></p>
           <p className={s.unter}>{jahr ? x.jahr : x.monat}, {x.netto}{(rabatt || jahr) && <>. {jahr ? fuell(x.je, { a: euro(rund(jahrPreis / 12)) }) : fuell(x.dauer, { a: euro(voll) })}</>}</p>

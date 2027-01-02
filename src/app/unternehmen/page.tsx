@@ -38,16 +38,16 @@ const jsonLd = {
 };
 
 const WEG: [jahr: string, h: string, p: string][] = [
-  ["2018", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
-  ["2026", "Gründen", "Aus den Projekten wird Forma SI, gegründet am 1. Oktober 2026 in Bayern."],
+  ["2026", "Gründen", "Forma SI wird am 1. Oktober 2026 in Bayern gegründet."],
+  ["2027", "Entdecken", "Die ersten Websites und Software-Projekte für Betriebe."],
   ["Heute", "Stundello", "Schichtplanung, Zeiten und Kontrolle für Reinigungsfirmen, im Browser und bald als App für iPhone und Android."],
 ];
-const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2018 in Web und Software"], ["Sitz", "Bayern"], ["Hosting", "Frankfurt, Deutschland"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"]];
+const FAKTEN: [string, string][] = [["Produkt", "Stundello"], ["Anbieter", "Forma SI"], ["Gründer", "Stefan Dirnberger"], ["Erfahrung", "seit 2027 in Web und Software"], ["Sitz", "Bayern"], ["Hosting", "Frankfurt, Deutschland"], ["Für wen", "Reinigungsfirmen und Betriebe mit wechselnden Einsatzorten"]];
 const HALTE: Halt[] = [
   { art: "bayern", wort: "Bayern", dazu: "Sitz und Team" },
   { art: "dach", wort: "DACH-Raum", dazu: "Deutschland, Österreich und die Schweiz sind unser Einzugsgebiet" },
   { art: "frankfurt", wort: "Frankfurt", dazu: "Hier liegen deine Daten" },
-  { art: "zahl", wort: "2018", dazu: "Seitdem bauen wir Websites und Software" },
+  { art: "zahl", wort: "2027", dazu: "Seitdem bauen wir Websites und Software" },
   { art: "marke", wort: "Stundello", dazu: "Inhabergeführt, Entwicklung und Betreuung aus einer Hand" },
 ];
 const LEUTE = [

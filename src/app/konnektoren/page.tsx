@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { appBaseUrl } from "@/lib/appurl";
-import { Karten, Kopf, Mehr, Seite, Teil, seite as s } from "@/components/neu/Seite";
+import { Kopf, Mehr, Seite, Teil } from "@/components/neu/Seite";
 import Verbindung from "@/components/neu/Verbindung";
-import Adresse from "@/components/neu/Adresse";
+import KiEinrichten from "@/components/neu/KiEinrichten";
+import KiKann, { KiRegeln, type Werkzeug } from "@/components/neu/KiKann";
 import SeitenLd from "@/components/site/SeitenLd";
 
 const SITE_URL = appBaseUrl();
@@ -25,33 +26,15 @@ export const metadata: Metadata = {
   },
 };
 
-const steps = [
-  {
-    nr: "1",
-    title: "Adresse kopieren",
-    text: "Die Adresse steht hier unten und in der App unter „KI verbinden“.",
-  },
-  {
-    nr: "2",
-    title: "In deiner KI eintragen",
-    text: "Als eigenen Konnektor in Claude oder ChatGPT (dort im Browser und je nach Tarif). In Gemini unter Custom apps, offiziell bisher nur in den USA.",
-  },
-  {
-    nr: "3",
-    title: "Anmelden und erlauben",
-    text: "Stundello öffnet sich, du meldest dich an und klickst auf Erlauben. Fertig.",
-  },
-];
-
-const tools = [
-  { name: "stundello_team_list", text: "Team ansehen: Wer gehört zur Firma, mit Name, Rolle und E-Mail." },
-  { name: "stundello_schedule_list", text: "Einsätze lesen: Wer arbeitet wann und wo." },
-  { name: "stundello_schedule_create", text: "Einsätze anlegen: Person, Objekt, Datum und Zeit, direkt im Plan." },
-  { name: "stundello_tasks_list", text: "Aufgaben lesen: Was ist offen, was ist erledigt." },
-  { name: "stundello_task_create", text: "Aufgaben anlegen: Titel, Objekt und Termin, für eine Person im Team." },
-  { name: "stundello_chat_send", text: "Nachrichten senden: An eine Person aus dem Team, im Stundello-Chat." },
-  { name: "stundello_times_list", text: "Zeiten lesen: Arbeitszeiten je Person und Monat." },
-  { name: "stundello_report_create", text: "Berichte erstellen: Kunden-Bericht als PDF aus den Schichten eines Monats." },
+const WERKZEUGE: Werkzeug[] = [
+  { art: "schreiben", h: "Einsätze anlegen", p: "Person, Objekt, Datum und Zeit, direkt im Plan.", satz: "Lena morgen von 8 bis 12 in die Praxis.", name: "stundello_schedule_create" },
+  { art: "lesen", h: "Plan lesen", p: "Wer arbeitet wann und wo.", satz: "Wer ist am Freitag im Büro am Stadtpark?", name: "stundello_schedule_list" },
+  { art: "schreiben", h: "Aufgaben anlegen", p: "Titel, Objekt und Termin, für eine Person im Team.", satz: "Kerstin soll bis Freitag die Glastür putzen.", name: "stundello_task_create" },
+  { art: "lesen", h: "Zeiten lesen", p: "Arbeitszeiten je Person und Monat.", satz: "Wie viele Stunden hat Marco im Dezember?", name: "stundello_times_list" },
+  { art: "schreiben", h: "Nachrichten senden", p: "An eine Person aus dem Team, im Stundello-Chat.", satz: "Schreib Anna, dass der Schlüssel im Büro liegt.", name: "stundello_chat_send" },
+  { art: "lesen", h: "Aufgaben lesen", p: "Was ist offen, was ist erledigt.", satz: "Was ist in der Kita noch offen?", name: "stundello_tasks_list" },
+  { art: "schreiben", h: "Berichte erstellen", p: "Kunden-Bericht als PDF aus den Schichten eines Monats.", satz: "Mach den Dezember-Bericht für das Büro fertig.", name: "stundello_report_create" },
+  { art: "lesen", h: "Team ansehen", p: "Wer gehört zur Firma, mit Name, Rolle und E-Mail.", satz: "Wer gehört alles zum Team?", name: "stundello_team_list" },
 ];
 
 const configSnippet = `{
@@ -65,26 +48,20 @@ const configSnippet = `{
   }
 }`;
 
-/** Konnektoren im neuen Stil (Stefan, 31.12.2026): eine Szene mit der eigenen KI, drei Schritte samt Adresse zum Kopieren, die acht wichtigsten von 37 Werkzeugen (lib/mcp/tools.ts), die Regeln. */
+/** Konnektoren (neu am 02.01.2027; Stefan: „schneller, mehr Aufwand, gesamte Seite, Logos klicken"): eine schnelle Szene mit vier KIs zum Anklicken, Einrichten je KI, die acht wichtigsten Werkzeuge (lib/mcp/tools.ts) mit dem Satz dazu, die Regeln zum Ausprobieren. */
 export default function KonnektorenPage() {
   return (
     <Seite>
       <SeitenLd pfad="/konnektoren" name="Konnektoren" />
       <Kopf h1="Deine KI. Deine Firma." grau="Verbunden." satz="Stundello spricht MCP, den offenen Standard, mit dem Claude, ChatGPT, Gemini und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Stundello aus deiner KI." tasten={[["/register?von=konnektoren", "Kostenlos starten"], ["/ki", "Mehr zu Nello"]]}><Verbindung /></Kopf>
       <Teil h="Einrichten" hell="in drei Schritten." grau>
-        <Karten karten={steps.map((x, i) => ({ z: ["dokumente", "zauber", "freigabe"][i], h: x.title, p: x.text }))} />
-        <Adresse url={MCP_URL} code={configSnippet} />
+        <KiEinrichten url={MCP_URL} code={configSnippet} />
       </Teil>
-      <Teil h="Das kann deine KI" hell="in Stundello." p="Kein Vollzugriff, keine Hintertür: Deine KI bekommt feste Werkzeuge, hier die wichtigsten. Lesen geht in jedem Tarif, planen und schreiben ab Plus. Jede Aktion läuft mit deinen Rechten und steht im Protokoll.">
-        <div className={s.werkzeuge}>
-          {tools.map((x) => { const [kurz, ...rest] = x.text.split(": "); return <article key={x.name}><h3>{kurz}</h3><p>{rest.join(": ")}</p><code>{x.name}</code></article>; })}
-        </div>
+      <Teil h="Das kann deine KI" hell="in Stundello." p="Du sagst einen Satz, deine KI erledigt es mit festen Werkzeugen. Hier die wichtigsten. Lesen geht in jedem Tarif, planen und schreiben ab Plus.">
+        <KiKann werkzeuge={WERKZEUGE} />
       </Teil>
       <Teil h="Deine Regeln." hell="Deine Schlüssel." grau>
-        <Karten spalten={2} karten={[
-          { z: "schluessel", h: "Eigener KI-Schlüssel (BYOK)", p: "Hinterlege deinen Anthropic-Schlüssel in den Einstellungen, dann läuft die App-KI über dein Konto. Er wird nie im Klartext angezeigt." },
-          { z: "kontrolle", h: "Sicher per Design", p: "Deine KI darf, was du darfst, nicht mehr. Ein Klick in den Einstellungen trennt die Verbindung." },
-        ]} />
+        <KiRegeln />
         <Mehr links={[["/sicherheit", "Sicherheit und Garantie"], ["/ki", "Nello"], ["/daten", "Wo deine Daten liegen"]]} />
       </Teil>
     </Seite>

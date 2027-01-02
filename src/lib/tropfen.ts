@@ -19,6 +19,7 @@ uniform vec4 ort[N];    // x, y, Radius, Phase
 uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
 uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
 uniform vec4 bild[N];   // Ort auf der Bilderwand (in Feldern), Felder je Radius, Handschuh erlaubt
+uniform vec4 stil;       // x: klare Linse statt Wasserkugel (0 bis 1), y: Kachel statt Kreis (0 bis 1)
 uniform sampler2D wand;
 
 float einer(int i, vec2 px, out vec2 v){
@@ -28,7 +29,7 @@ float einer(int i, vec2 px, out vec2 v){
   // Eine Blase, oben nur einen Hauch schmaler (Stefan, 31.12.2026, morgens: „wieder wie die Bubbles davor, aber minimal oben geformt").
   float h = smoothstep(-.2, 1.2, -q.y), tip = form[i].w; h *= h;
   q.y += tip*(.24*h - .05); q.x /= 1. - min(tip*.42*h, .7);
-  float l = length(q), w = atan(q.y, q.x);
+  float ne = 2. + 2.6*stil.y, l = stil.y > 0. ? pow(pow(abs(q.x), ne) + pow(abs(q.y), ne), 1./ne) : length(q), w = atan(q.y, q.x);
   float d = l - 1. - lage[i].x*(sin(2.*w + ph + t*.55) + .7*sin(3.*w - ph*1.7 + t*.38) + .3*sin(5.*w + ph + t*.7))*smoothstep(.1, .9, l);
   d *= ort[i].z*min(form[i].x*lage[i].y, form[i].y*lage[i].z);
   return d;
@@ -75,7 +76,7 @@ void main(){
   vec4 grund = vec4(0.);
   if (a > -2.) {
     float b = alle(px - vec2(.5, 1.2)*k, e, z), sch = 1. - smoothstep(-1.7*k, 1.35*k, b), kaust = exp(-pow((b + .75*k)/(.5*k), 2.));
-    float al = .27*sch*sch*(1. - .62*kaust); grund = vec4(mix(vec3(.22, .29, .42), vec3(.86, .93, 1.), kaust*.8)*al, al);
+    float al = .27*(1. - .42*stil.x)*sch*sch*(1. - .62*kaust); grund = vec4(mix(vec3(.22, .29, .42), vec3(.86, .93, 1.), kaust*.8)*al, al);
   }
   if (a > 2.) { aus = grund; return; }
   const float s = .75;
@@ -89,42 +90,43 @@ void main(){
   float tief = clamp(-a/(R*.34), 0., 1.), rand = 1. - tief; rand *= rand*rand; // 1 am Rand, 0 innen
   // Wölbung: am Rand steil, in der Mitte flach. Daraus kommen Licht und Brechung.
   float hang = 1. - clamp(-a/(R*.92), 0., 1.); float voll = pow(hang, 1.35); hang = pow(hang, 2.1); vec3 W = normalize(vec3(n*hang, sqrt(max(1. - hang*hang, 0.)) + .04)), V = normalize(vec3(n*voll, sqrt(max(1. - voll*voll, 0.)) + .02));
-  vec3 farbe = vec3(0.);
+  vec3 farbe = vec3(0.); float K = stil.x;
   for (int i = 0; i < N; i++) {
     if (e[i] < .004) continue;
     hs = bild[i].w; float ph = ort[i].w; vec3 st = seide(v[i] - n*rand*.33, ph), c = st;
     if (lage[i].w > 0.) {
       // auf die Kugel gelegt: in der Mitte groß, zum Rand hin rücken die Nachbarbilder zusammen
-      vec2 m = v[i]; m.y -= .06*form[i].w; float l = min(length(m), .985); m *= asin(l)/max(l, .001);
-      float gr = bild[i].z/ort[i].z/dpr*(.72 + rand*2.8);
-      vec2 q = m - n*(rand*.44 + hang*hang*.16); c = hol(bild[i].xy + q*bild[i].z, gr);
-      if (rand > .04) { vec2 f = n*rand*.011*bild[i].z; c.r = hol(bild[i].xy + q*bild[i].z + f, gr).r; c.b = hol(bild[i].xy + q*bild[i].z - f, gr).b; } // ein Hauch Farbe nur ganz außen, kein Regenbogen
-      c = mix(st, c, lage[i].w*mix(.3, 1., smoothstep(.0, .5, tief))); // zum Rand hin wird das Bild zu klarem Wasser
+      vec2 m = v[i]; m.y -= .06*form[i].w; float l = min(length(m), .985); m *= mix(asin(l)/max(l, .001), 1., K*.85);
+      float gr = bild[i].z/ort[i].z/dpr*(.72 + rand*2.8*(1. - .85*K));
+      vec2 q = m - n*(rand*.44 + hang*hang*.16)*(1. - .72*K); c = hol(bild[i].xy + q*bild[i].z, gr);
+      if (rand > .04 && K < .5) { vec2 f = n*rand*.011*bild[i].z; c.r = hol(bild[i].xy + q*bild[i].z + f, gr).r; c.b = hol(bild[i].xy + q*bild[i].z - f, gr).b; } // ein Hauch Farbe nur ganz außen, kein Regenbogen
+      c = mix(st, c, lage[i].w*mix(mix(.3, .94, K), 1., smoothstep(.0, .5, tief))); // zum Rand hin wird das Bild zu klarem Wasser
     }
     farbe += c*e[i];
   }
   // Farbe zurückgenommen (Stefan, 31.12.2026: „dezenter von der Färbung, aber noch mehr 3D"): Bilder etwas entsättigt und heller, der Rand ist kühles Grau statt Blau.
-  farbe = mix(vec3(dot(farbe, vec3(.30, .59, .11))), farbe, .86); farbe = mix(farbe, vec3(.955, .97, .99), .06);
+  farbe = mix(vec3(dot(farbe, vec3(.30, .59, .11))), farbe, mix(.86, 1., K)); farbe = mix(farbe, vec3(.955, .97, .99), .06*(1. - K));
   // Körper: Licht von oben links über die ganze Wölbung, unten rechts läuft der Tropfen in den Schatten, dazwischen dunkelt der Rand ringsum ab.
   float licht = dot(n, normalize(vec2(-.55, -.83))), kugel = dot(V, normalize(vec3(-.50, -.72, .62)));
-  farbe *= .84 + .27*smoothstep(-.25, .95, kugel);
-  farbe *= 1. - vec3(.25, .20, .13)*pow(voll, 3.8);
-  farbe = mix(farbe, vec3(.56, .65, .79), rand*(.16 + .22*smoothstep(-.2, -1., licht)));
+  farbe *= mix(.84 + .27*smoothstep(-.25, .95, kugel), .95 + .08*smoothstep(-.25, .95, kugel), K);
+  farbe *= 1. - vec3(.25, .20, .13)*pow(voll, 3.8)*(1. - .55*K);
+  farbe = mix(farbe, vec3(.56, .65, .79), rand*(.16 + .22*smoothstep(-.2, -1., licht))*(1. - .7*K));
   // gebündeltes Licht gegenüber der Sonne, innen am Rand entlang
-  float bogen = exp(-pow((tief - .30)/.17, 2.))*pow(max(-licht, 0.), 2.2); farbe += vec3(.44, .47, .50)*bogen;
+  float bogen = exp(-pow((tief - .30)/.17, 2.))*pow(max(-licht, 0.), 2.2); farbe += vec3(.44, .47, .50)*bogen*(1. - .45*K);
   farbe += vec3(.20, .22, .25)*exp(-pow((tief - .10)/.05, 2.))*pow(max(-licht, 0.), 5.);
   // Spiegelungen: ein weiches Fenster oben links, das sich mit der Wölbung biegt, darin ein scharfer Lichtpunkt, daneben ein kleiner zweiter; ringsum der helle Himmel in der steilen Kante.
   vec2 f0 = V.xy - vec2(-.36, -.50); f0 = vec2(.82*f0.x - .57*f0.y, .57*f0.x + .82*f0.y); f0.y += .55*f0.x*f0.x;
   float fenster = (1. - smoothstep(.35, 1., length(f0/vec2(.50, .25))))*(.42 + .34*smoothstep(.15, -.2, f0.y));
   vec3 H = normalize(normalize(vec3(-.55, -.80, .34)) + vec3(0., 0., 1.)), H2 = normalize(normalize(vec3(-.84, -.42, .3)) + vec3(0., 0., 1.));
   float s1 = max(dot(W, H), 0.), glanz = .16*pow(s1, 22.) + .95*smoothstep(.9945, .9985, s1) + .5*smoothstep(.9975, .9992, max(dot(W, H2), 0.));
-  farbe = mix(farbe, vec3(1.), clamp(glanz + fenster*(1. - glanz), 0., 1.));
+  farbe = mix(farbe, vec3(1.), clamp(glanz*(1. - .35*K) + fenster*(1. - glanz)*(1. - .6*K), 0., 1.));
+  farbe = mix(farbe, vec3(1.), K*.8*exp(-pow((-a/gl - 1.5)/1.05, 2.))); // klare Linse: eine feine helle Linie innen am Rand
   farbe = mix(farbe, vec3(.93, .96, 1.), .5*exp(-pow((tief - .055)/.045, 2.))*smoothstep(.0, .9, licht));
   float kante = 1. - smoothstep(0., 2.2, -a/gl); farbe = mix(farbe, vec3(.46, .54, .67), kante*.26);
   aus = vec4(min(farbe, 1.)*deck, deck) + grund*(1. - deck);
 }`;
 
-const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "wand"] as const;
+const UNI = ["res", "dpr", "t", "k", "ort", "form", "lage", "bild", "wand", "stil"] as const;
 /** Ein Tropfen: Mitte und Radius in CSS-Pixeln, `form` Breite/Höhe/Drehung/Spitze, `anteil` 1 Bilder bis 0 Seide, `wx`/`wy` Ort auf der Bilderwand, `felder` wie viele Bilder auf einen Radius kommen. */
 export type Tropfen = { x: number; y: number; r: number; phase: number; form: readonly [number, number, number, number]; unruhe: number; sx: number; sy: number; anteil: number; wx: number; wy: number; felder: number; handschuh?: boolean };
 
@@ -158,7 +160,7 @@ export class Tropfenbild {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
   /** Gerechnet wird nur im Rechteck um die Tropfen. */
-  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number) {
+  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, stil: readonly [number, number] = [0, 0]) {
     const { gl, u, cv, feld: [ort, form, lage, bild] } = this, dpr = cv.width / breite;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ort.fill(0);
@@ -175,7 +177,7 @@ export class Tropfenbild {
     gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, cv.height - y1, x1 - x0, y1 - y0);
     gl.useProgram(this.pr);
     gl.uniform2f(u.res, breite, cv.height / dpr); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, t); gl.uniform1f(u.k, k);
-    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform1i(u.wand, 0);
+    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform1i(u.wand, 0); gl.uniform4f(u.stil, stil[0], stil[1], 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   weg() { this.gl.deleteProgram(this.pr); }
