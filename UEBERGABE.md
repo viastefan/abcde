@@ -170,7 +170,7 @@ Wer hier etwas erledigt, streicht es und trägt Neues nach.
 - **Sicherheits-Nello** (`/media/nello/sicher.*`, KI-Seite „Sicher mit Stundello"): zusammengesetzt mit `scripts/neu/nello-sicher.py`, Netz mit `scripts/nello-netz.py`.
 - **Frankfurt-Karte** auf /sicherheit: `scripts/neu/karte-frankfurt.py`, Daten von OpenStreetMap, der Hinweis auf der Karte muss bleiben.
 - **Preise:** Plus ist überall blau, Ultra überall Blau mit einem Schimmer Rosa (`KORN.ultra`). Kein weißes Plus mehr im Rechner.
-- **iPhone-Mockups:** oben 72 Bildpunkte mehr Luft (`.iph18` in site-head.css). Auf der Startseite steht in „Dein Büro" am Handy ein echtes iPhone mit der App (löst `EinblickHandy.tsx` ab).
+- **iPhone-Mockups:** oben 72 Bildpunkte mehr Luft (`.iph18` in site-head.css). Auf der Startseite steht in „Dein Büro" am Handy ein echtes iPhone mit der App (löst `EinblickHandy.tsx` ab). Reiter und iPhone sind am Handy eine niedrige Karte (Stefan, 02.01.2027: „nicht so hoch und besser"), der ganze Block passt auf einen Bildschirm.
 - **KI-Seite am Handy:** Nello steht hinter dem weißen Blatt des nächsten Abschnitts, rund 70 % sind zu sehen (Stefan, 01.01.2027; nur bis 820px, am Rechner ganz).
 - **Startseite am Handy:** im Nello-Film steht die Frage groß auf dem Grund (`nelloHoch` in `spots/a.ts`); Schluss mit kurzem Satz und Tasten in voller Breite.
 - **Kleine Szenen** (`Motive.tsx`) starten beim ersten Ankommen mitten in ihrer Runde (`Regie.tsx`, `data-voll`), damit keine Karte leer wirkt.
