@@ -30,7 +30,21 @@ export type DayRow = {
   goodwill?: { minutes: number; byName: string };
   plannedEnd?: string; early?: number; tasksDone?: number; tasksAll?: number;
   rate?: number; wage?: number; locked: boolean;
+  /** Fürs Blatt des Tages (02.01.2027): Plan gegen Wirklichkeit, Stand der Freigabe, was an der Zeit geändert wurde. */
+  plannedStart?: string; plannedMinutes?: number;
+  /** So viele Minuten weniger gearbeitet als geplant (ab 10 Minuten), Pausen schon abgezogen. */
+  short?: number;
+  approval?: { status: "freigegeben" | "zurueck"; at: string; byName?: string; comment?: string };
+  fixes?: number; lateEntry?: boolean; offline?: boolean;
 };
+
+/** Geplante Dauer eines Einsatzes in Minuten, über Mitternacht hinweg. */
+export function plannedSpan(startTime?: string, endTime?: string): number | undefined {
+  if (!startTime || !endTime || !/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime)) return undefined;
+  const at = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const d = at(endTime) - at(startTime);
+  return d < 0 ? d + 1440 : d;
+}
 
 async function rateOf(company: Company, user: StoredUser): Promise<number | undefined> {
   const r = rateOn(user.payroll);
@@ -61,6 +75,7 @@ export async function rangeRows(company: Company, from: string, to: string, only
       const entry = plan.filter((e) => e.date === day && same(e.label || e.title, s.label)).sort((a, b) => Math.abs(at(a.startTime) - began) - Math.abs(at(b.startTime) - began))[0];
       const mine = tasks.filter((t) => t.date === day && same(t.forEmail, p.email) && same(t.siteName, s.label));
       const ready = mine.filter((t) => taskProgress(t).complete).length;
+      const planned = plannedSpan(entry?.startTime, entry?.endTime);
       let early: number | undefined;
       if (s.status === "done" && s.endAt && entry?.endTime && ready === mine.length) {
         const [h, m] = entry.endTime.split(":").map(Number);
@@ -75,6 +90,10 @@ export async function rangeRows(company: Company, from: string, to: string, only
         startAt: s.startAt, endAt: s.endAt, minutes, breakMinutes: Math.round(breakMsTotal(s) / 60000), ...(s.breaks?.length ? { breaks: s.breaks.map((b): [string, string | undefined] => [b.startAt, b.endAt]) } : {}),
         ...(s.goodwill ? { goodwill: { minutes: s.goodwill.minutes, byName: s.goodwill.byName } } : {}),
         ...(entry?.endTime ? { plannedEnd: entry.endTime } : {}), ...(early ? { early } : {}),
+        ...(entry?.startTime ? { plannedStart: entry.startTime } : {}), ...(planned !== undefined ? { plannedMinutes: planned } : {}),
+        ...(s.status === "done" && planned !== undefined && planned - minutes >= 10 ? { short: planned - minutes } : {}),
+        ...(s.approval ? { approval: { status: s.approval.status, at: s.approval.at, ...(s.approval.byName ? { byName: s.approval.byName } : {}), ...(s.approval.comment ? { comment: s.approval.comment } : {}) } } : {}),
+        ...(s.timeFixes?.length ? { fixes: s.timeFixes.length } : {}), ...(s.lateEntry ? { lateEntry: true } : {}), ...(s.offline ? { offline: true } : {}),
         ...(mine.length ? { tasksDone: ready, tasksAll: mine.length } : {}),
         ...(rate ? { rate, wage: round2((paidMinutes(s) / 60) * rate) } : {}),
         locked: s.approval?.status === "freigegeben",

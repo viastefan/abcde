@@ -54,7 +54,9 @@ struct OrbSim {
         }
     }
 
-    /// Was der Schattierer braucht. Klein bleibt der Stoff fast rund, sonst erkennt man ihn nicht.
+    /// Was der Schattierer braucht. Seit 02.01.2027 faltet sich der Stoff in jeder Größe frei, genau wie der kleine Nello unten rechts auf der
+    /// Website (`NelloSeide`, `ruhe` 0; Stefan: „KI-Orb ist alt, überall den neuen von der Website"). Vorher blieb er unter 60 Punkt fast rund
+    /// und sah aus wie die alte Kugel. Nur ganz winzig (unter 34 Punkt) bleibt ein Rest Ruhe, damit er nie zum Strich wird.
     func look(size: CGFloat, dark: Bool) -> Silk {
         let hears = w[1], thinks = w[2], seeks = w[3], builds = w[4], speaks = w[5]
         let loud = max(0, level), small = size < 60
@@ -67,7 +69,8 @@ struct OrbSim {
         if small { strength += 0.7 }
         let x: Float = 0.5 * sin(clock * 1.3) * roam, y: Float = 0.42 * sin(clock * 0.9 + 1.2) * roam
         let press: Float = min(1, 0.42 * hears + 1.05 * seeks)
-        return Silk(dent: SIMD4(x, y, press, 0), t: flow, calm: small ? 1 - 0.5 * busy : 0, strength: strength, fold: build,
+        let rest: Float = size < 34 ? 0.3 * (1 - 0.5 * busy) : 0
+        return Silk(dent: SIMD4(x, y, press, 0), t: flow, calm: rest, strength: strength, fold: build,
                     morph: soft, radius: min(1, radius / 1.3), night: dark ? 1 : 0)
     }
 }

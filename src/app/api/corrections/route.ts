@@ -1,8 +1,9 @@
 import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyOfUser, leadsCompany } from "@/lib/company";
 import { listCorrections } from "@/lib/corrections";
+import { selfOnly } from "@/lib/self-view";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { missingFromPlan } from "@/lib/correction-check";
@@ -29,17 +30,18 @@ async function context() {
   return { session, me, company };
 }
 
-/** Eigene Nachträge (Admins sehen zusätzlich alle der Firma). */
-export async function GET() {
+/**
+ * Eigene Nachträge (die Leitung sieht zusätzlich alle der Firma). Leitung heißt: führt genau diese Firma, nicht bloß Rolle „lead"
+ * (02.01.2027). Mit `?mine=1` (Mitarbeitersicht) kommt auch bei der Leitung nur das Eigene.
+ */
+export async function GET(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ company: null, corrections: [] });
   const all = await listCorrections(company.id);
-  const corrections =
-    me.role === "lead"
-      ? all
-      : all.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase());
+  const lead = leadsCompany(me, company) && !selfOnly(req);
+  const corrections = lead ? all : all.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase());
   const mine = all.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase());
   const [shifts, schedule] = await Promise.all([ownShifts(me.email), ownSchedule(me.email)]);
   const suggestions = missingFromPlan({ shifts, schedule, corrections: mine }).map((e) => ({

@@ -808,6 +808,8 @@ struct PayrollAdminView: View {
             VStack(alignment: .leading, spacing: 18) {
                 monthBar
                 if !failed { sumCard }
+                // Wer ist ausgezahlt, wer wartet, wer hat nachgefragt, und „alle als gezahlt vermerken" (PayState.swift, 02.01.2027).
+                if !failed { PayoutBoard(month: month ?? res?.month, stamp: lines.map { $0.status ?? "" }.joined(separator: ",")) { await load() } }
 
                 if let message { Text(message).font(.pt(15, .semibold)).foregroundStyle(Palette.live) }
 

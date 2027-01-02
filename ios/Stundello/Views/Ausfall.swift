@@ -149,7 +149,9 @@ final class AusfallStore: ObservableObject {
         do {
             let r: AusfallResponse = try await api.get("api/ausfall")
             known = true
-            set(r.items?.items ?? [])
+            // Mitarbeitersicht (02.01.2027): wer sonst gefehlt oder abgesagt hat, steht hier nicht, nur das Eigene.
+            let all = r.items?.items ?? [], mail = (state.me?.email ?? "").lowercased()
+            set(state.lens == .admin ? all : all.filter { $0.email.lowercased() == mail })
         } catch {
             guard case APIError.http(404) = error else {
                 if case APIError.server(_, _, 404) = error {} else { return }

@@ -148,6 +148,12 @@ struct AvenAskSheet: View {
         let second = isLead
             ? Idea(icon: "megaphone", title: T("Dem Team schreiben"), text: T("Schreib dem Team: morgen bitte 15 Minuten früher"), fill: true)
             : Idea(icon: "sun.max", title: T("Urlaub beantragen"), text: T("Ich brauche Urlaub vom 3.2. bis 7.2."), fill: true)
+        // Das Hauptprodukt steht vorn (Stefan, 02.01.2027): eine ganze Woche planen und Einsätze mit Grund absagen. Nur für die Leitung und
+        // nur, wenn es ein Objekt gibt; immer zwei dazu, damit die Reihe voll bleibt.
+        if isLead, canCreate, let site {
+            return [Idea(icon: "calendar", title: T("Woche planen"), text: T("Plane nächste Woche die Schichten für %@", site), fill: true),
+                    Idea(icon: "calendar.badge.minus", title: T("Einsatz absagen"), text: T("Sag den Einsatz morgen bei %@ ab", site), fill: true), order, second]
+        }
         return [order, second]
     }
 
@@ -230,7 +236,8 @@ struct AvenAskSheet: View {
             ImportFlow(files: m.files).environmentObject(state)
                 .presentationDetents(Metrics.tall).schiftaSheet()
         }
-        .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
+        // „Im Chat weiter" aus dem Gespräch (Agent C, 02.01.2027): der gesagte Satz geht hier gleich als Nachricht weiter.
+        .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView(toChat: { send($0) }).environmentObject(state).preferredColorScheme(state.theme.scheme) }
         .confirmationDialog(T("Neues Gespräch beginnen?"), isPresented: $askNew, titleVisibility: .visible) {
             Button(T("Verlauf löschen"), role: .destructive) { reset() }
             Button(T("Abbrechen"), role: .cancel) {}
@@ -512,7 +519,14 @@ struct AvenAskSheet: View {
                         if !words.isEmpty { NelloAnswerText(words, live: m.id == fresh).textMenu(words) }
                     }
                 }
-                if let c = m.show { NelloCard(show: c).padding(.top, 2) }
+                if let c = m.show {
+                    // Wochenplan und Absage sind Karten mit eigenen Tasten: ihr neuer Stand bleibt an der Nachricht.
+                    if c.kind == "weekplan", let p = c.plan {
+                        NelloWeekPlanCard(plan: p, change: { next in setShow(m.id) { $0.plan = next } }, tell: { focused = true }).padding(.top, 2)
+                    } else if c.kind == "cancel", let k = c.cancel {
+                        NelloCancelCard(cancel: k) { next in setShow(m.id) { $0.cancel = next } }.padding(.top, 2)
+                    } else { NelloCard(show: c).padding(.top, 2) }
+                }
                 if let need = m.plan, sellsHere, m.id == messages.last(where: { $0.plan != nil })?.id, !Self.covers(plan, need) {
                     PlanChatCards(need: need) { got in goOn(after: m, got) }.padding(.top, 6)
                 }
@@ -520,7 +534,7 @@ struct AvenAskSheet: View {
                     NelloShiftCard(wish: w) { dismiss() }.padding(.top, 4)
                 }
                 if let steps = m.saw, !steps.isEmpty { NelloLooked(steps: steps) }
-                if !mine, m.done == nil, m.retry == nil, m.plan == nil, m.shift == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
+                if !mine, m.done == nil, m.retry == nil, m.plan == nil, m.shift == nil, m.show?.plan == nil, m.show?.cancel == nil, m.id == messages.last?.id, !thinking, pending == nil, let q = messages.dropLast().last, q.role == "user" {
                     NelloAnswerBar(question: q.text, answer: m.text, again: q.photos == 0 ? { send(q.text) } : nil)
                 }
                 if let q = m.retry {
@@ -547,6 +561,37 @@ struct AvenAskSheet: View {
         if retry == nil { Haptics.tick(0.6) } else { Haptics.notify(.warning) }
         talking = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { talking = false }
+    }
+
+    /// Neuer Stand einer Karte an ihrer Nachricht (Wochenplan geändert oder freigegeben, Absage erledigt).
+    private func setShow(_ id: UUID, _ change: (inout NelloShow) -> Void) {
+        guard let i = messages.firstIndex(where: { $0.id == id }), var s = messages[i].show else { return }
+        change(&s)
+        withAnimation(.schifta) { messages[i].show = s }
+    }
+
+    /// Der Wochenplan, der im Gespräch noch auf die Freigabe wartet: ein neuer Satz kann ihn nachbessern.
+    private var openPlan: (id: UUID, plan: NelloPlan)? {
+        guard let m = messages.last(where: { $0.show?.plan != nil }), let p = m.show?.plan, p.isDraft else { return nil }
+        return (m.id, p)
+    }
+
+    /// „Freigeben" getippt oder gesagt: zählt wie die Taste auf der Karte.
+    private func release(_ open: (id: UUID, plan: NelloPlan)) {
+        thinking = true
+        Task {
+            do {
+                let r = try await NelloPlanRun.release(open.plan, state)
+                thinking = false
+                setShow(open.id) { $0.plan = r.plan }
+                say(r.skipped.isEmpty ? (r.created == 1 ? T("1 Einsatz eingetragen. Das Team weiß Bescheid.") : T("%d Einsätze eingetragen. Das Team weiß Bescheid.", r.created)) : T("Nicht eingetragen:") + "\n" + r.skipped.joined(separator: "\n"))
+                Haptics.notify(r.skipped.isEmpty ? .success : .warning)
+            } catch {
+                thinking = false
+                say(state.handle(error))
+                Haptics.notify(.error)
+            }
+        }
     }
 
     private func reset() {
@@ -690,10 +735,19 @@ struct AvenAskSheet: View {
             say(w.words(state), shift: w)
             return
         }
+        // Ein offener Wochenplan: „Freigeben" oder „passt so" trägt ihn ein.
+        if isLead, images.isEmpty, let open = openPlan, NelloPlanRun.means(text) {
+            input = ""
+            withAnimation(.schifta) { messages.append(Msg(role: "user", text: text)) }
+            release(open)
+            return
+        }
         if let b = KiBrand.of(via), images.isEmpty { sendTo(b, text); return }
         if text.isEmpty { text = T("Was steht darin?") }
         let history = messages.filter { $0.retry == nil && !$0.text.isEmpty }.suffix(12).map { ["role": $0.role, "text": $0.text] }
         var body: [String: Any] = ["text": text, "history": history]
+        // Die Leitung bekommt Wochenplan und Absage als Karte; in der Mitarbeitersicht plant niemand für andere, auch nicht mit Leitungsrechten.
+        if isLead { body["plans"] = 1; if let open = openPlan { body["planId"] = open.plan.id } } else { body["lens"] = "worker" }
         // Höchstens drei je Frage; mehr Bilder sind für die Übernahme gedacht.
         let pictures = images.filter(\.readsAsDocument).prefix(3).map { ["mediaType": $0.mediaType, "data": $0.base64] }
         let tables = images.filter { !$0.readsAsDocument }.prefix(3).map { ["name": $0.name, "data": $0.base64] }
@@ -722,6 +776,11 @@ struct AvenAskSheet: View {
                 if r.mode == "regeln", r.show == nil, r.pendingId == nil, let local = await localAnswer(text) { answer = local }
                 if Task.isCancelled { return }
                 thinking = false
+                // Derselbe Wochenplan, nachgebessert: die neue Karte löst die alte ab, oben bleibt nur ihr Satz stehen.
+                if let id = r.show?.plan?.id, let old = messages.firstIndex(where: { $0.show?.plan?.id == id }) {
+                    let was = messages[old]
+                    withAnimation(.schifta) { messages[old] = Msg(role: was.role, text: was.intro ?? was.text) }
+                }
                 // Die Schritte schreibt der Server auf Deutsch.
                 say(answer, show: r.show, intro: r.intro, saw: r.mode == "ki" && L10n.shared.localeIdentifier.hasPrefix("de") ? r.actions : nil, plan: r.upgrade ?? (r.pendingId == nil ? Self.wall(answer, have: plan) : nil))
                 if let id = r.pendingId {

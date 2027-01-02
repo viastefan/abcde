@@ -12,6 +12,8 @@ struct QuickAccessStrip: View {
     /// In der Liste weglassen, was dort ohnehin als eigene Zeile steht.
     var skip: Set<String> = []
     @EnvironmentObject private var state: AppState
+    /// Punkte stehen nur da, wenn die Leitung sie eingeschaltet hat (RewardsView.swift).
+    @ObservedObject private var rewards = RewardsGate.shared
 
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
     @State private var target: String?
@@ -31,6 +33,7 @@ struct QuickAccessStrip: View {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
                      ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle"))]
         }
+        if !rewards.shows(state) { list.removeAll { $0.0 == "punkte" } }
         // Ohne Objekt gibt es noch nichts abzugehen, zu kontrollieren oder zu belohnen.
         return state.sites.isEmpty ? list.filter { !["rundgang", "schild", "nachtrag", "punkte", "kontrolle", "loehne"].contains($0.0) } : list
     }

@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { recordAudit } from "@/lib/audit";
-import { materialPath } from "@/lib/materials";
+import { itemList as list, materialPath } from "@/lib/materials";
+import { leadsCompany } from "@/lib/company";
+import { leadsOf } from "@/lib/shift-request";
 import { notifyUser } from "@/lib/notify";
 import { putJson } from "@/lib/store";
 import { MATERIAL_CATEGORIES, type Company, type MaterialCategory, type MaterialItem, type MaterialOrder, type StoredUser } from "@/lib/types";
@@ -13,14 +15,16 @@ function cleanItems(value: unknown): MaterialItem[] | undefined {
     if (!raw || typeof raw !== "object") continue;
     const label = cleanText((raw as { label?: unknown }).label, 120);
     if (!label) continue;
-    items.push({ label, qty: cleanText((raw as { qty?: unknown }).qty, 40) || "" });
+    // Die Notiz („die blauen, 60 l") bleibt an ihrem Posten und wird nie ein eigener.
+    const note = cleanText((raw as { note?: unknown }).note, 120);
+    items.push({ label, qty: cleanText((raw as { qty?: unknown }).qty, 40) || "", ...(note ? { note } : {}) });
   }
   return items.length ? items : undefined;
 }
 
 /** Material bestellen: aus der App, über Nello und über die eigene KI (Konnektor) derselbe Weg. */
 export async function submitMaterial(me: StoredUser, company: Company, body: Record<string, unknown>): Promise<Outcome> {
-  const lead = me.role === "lead";
+  const lead = leadsCompany(me, company);
   const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(String(body.category))
     ? (body.category as MaterialCategory)
     : "material";
@@ -46,7 +50,6 @@ export async function submitMaterial(me: StoredUser, company: Company, body: Rec
   }
   if (!parts.length) return { status: 400, data: { error: "Mindestens eine Position (Artikel) wird gebraucht." } };
 
-  const list = (items: MaterialItem[]) => items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ");
   const orders: MaterialOrder[] = parts.map(({ siteName, items }) => ({
     id: randomUUID(),
     companyId: company.id,
@@ -70,15 +73,19 @@ export async function submitMaterial(me: StoredUser, company: Company, body: Rec
       summary: `Materialbestellung für ${o.siteName || "alle Objekte"} eingereicht${urgent ? " (dringend)" : ""}: ${list(o.items)}`,
     });
   }
-  if (company.ownerEmail !== me.email.toLowerCase()) {
-    const where = orders.length === 1 ? orders[0].siteName || "alle Objekte" : `${orders.length} Objekte`;
+  // Die ganze Leitung bekommt die Meldung (Inhaberin und Admins), nie die Person selbst.
+  const where = orders.length === 1 ? orders[0].siteName || "alle Objekte" : `${orders.length} Objekte`;
+  const mine = me.email.toLowerCase();
+  for (const email of (await leadsOf(company).catch(() => [company.ownerEmail.toLowerCase()])).filter((e) => e !== mine)) {
     await notifyUser({
-      userEmail: company.ownerEmail,
+      userEmail: email,
       companyId: company.id,
       kind: "material.request",
       title: `${urgent ? "Dringend: " : ""}Material für ${where} von ${me.name}`,
       body: `${orders.map((o) => `${orders.length > 1 ? `${o.siteName || "Alle Objekte"}: ` : ""}${list(o.items)}`).join(". ")}${note ? `. Notiz: ${note}` : ""}`,
-    });
+      from: mine,
+      ref: { type: "material", id: orders[0].id, email: mine },
+    }).catch(() => undefined);
   }
   return { status: 201, data: { order: orders[0], orders } };
 }

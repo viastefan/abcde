@@ -134,6 +134,8 @@ const R = {
   notes: () => import("@/app/api/notes/route") as Promise<Mod>,
   chat: () => import("@/app/api/chat/route") as Promise<Mod>,
   invitations: () => import("@/app/api/admin/invitations/route") as Promise<Mod>,
+  aiPlan: () => import("@/app/api/ai/plan/route") as Promise<Mod>,
+  cancel: () => import("@/app/api/schedule/cancel/route") as Promise<Mod>,
 };
 
 const t = (description: string, more: Json = {}) => ({ type: "string", description, ...more });
@@ -422,6 +424,73 @@ export const MORE_TOOLS: ToolDef[] = [
     const no = onlyLead(c); if (no) return no;
     const r = await app(c, R.invitations, "GET");
     return r.ok ? good({ einladungen: slim(r.d.invitations ?? r.d.invites ?? []) }, "Einladungen gelesen") : fail(why(r.d));
+  }),
+
+  /* Wochenplan per Satz und Absagen mit Grund (02.01.2027, lib/ai/week-plan und lib/plan-cancel): gerechnet wird mit festen Regeln. */
+  tool("week_plan", "Eine ganze Woche planen, zum Beispiel „Plane diese Woche die Schichten für Injoy“. Lernt aus dem bisherigen Plan (Wochentage, Uhrzeiten, wer dort meist arbeitet), beachtet Abwesenheiten, Verfügbarkeit, Ruhezeit, Höchststunden, Vertragsstunden und Feiertage. Es wird NICHTS eingetragen: zurück kommt ein Vorschlag mit draftId, Zeilen und offenen Lücken. Zeig ihn der Person; eingetragen wird mit stundello_week_plan_confirm. Nur Leitung.", {
+    satz: t("Der Wunsch in den Worten der Person (optional, wird mitgelesen)"), woche: t("diese, naechste oder ein Tag der Woche YYYY-MM-DD"),
+    objekte: { type: "array", items: { type: "string" }, description: "Namen der Objekte. Leer: alle." },
+    ohne: { type: "array", items: { type: "string" }, description: "Personen, die nicht eingeplant werden (Name oder E-Mail)" },
+    nur: { type: "array", description: "Grenzen je Person, z. B. Lena nur vormittags", items: { type: "object", properties: { person: { type: "string" }, von: { type: "string", description: "HH:MM" }, bis: { type: "string", description: "HH:MM" }, tage: { type: "array", items: { type: "number" }, description: "0 = Montag … 6 = Sonntag" } } } },
+    lieber: { type: "array", description: "Wünsche, z. B. Dienstag lieber Anna", items: { type: "object", properties: { person: { type: "string" }, tag: { type: "number", description: "0 = Montag … 6 = Sonntag, leer: alle Tage" } } } },
+    wieLetzteWoche: { type: "boolean", description: "Den Plan der Vorwoche übernehmen" },
+  }, [], async (c, a) => {
+    const no = onlyLead(c); if (no) return no;
+    const { planTeam, proposeWeek } = await import("../ai/week-answer");
+    const { readWeekOrder, weekWords } = await import("../ai/week-plan");
+    const team = await planTeam(c.company), today = berlin().date;
+    const read = readWeekOrder(str(a.satz, 400), { today, ...team });
+    if (read.ask) return fail(read.ask);
+    const order = read.order;
+    const day = str(a.woche), mon = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+    if (DATE.test(day)) order.monday = mon(day);
+    else if (/n(ä|ae)chste|next/i.test(day)) { const x = new Date(`${mon(today)}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 7); order.monday = x.toISOString().slice(0, 10); }
+    else if (/diese|this/i.test(day)) order.monday = mon(today);
+    const names = (v: unknown) => (Array.isArray(v) ? v.map((x) => str(x, 120)).filter(Boolean) : []);
+    for (const n of names(a.objekte)) { const s = site(c, n); if (!s) return fail(`Das Objekt „${n}“ gibt es nicht.`, { objekte: team.sites.map((x) => x.name) }); if (!order.siteIds.includes(s.id)) order.siteIds.push(s.id); }
+    for (const n of names(a.ohne)) { const p = matchPerson(team.people, n); if ("error" in p) return fail(p.error); if (!order.without.includes(p.email)) order.without.push(p.email); }
+    for (const l of list(a.nur)) { const p = matchPerson(team.people, l.person); if ("error" in p) return fail(p.error); order.limits = [...order.limits.filter((x) => x.email !== p.email), { email: p.email, ...(str(l.von) ? { from: str(l.von) } : {}), ...(str(l.bis) ? { to: str(l.bis) } : {}), ...(Array.isArray(l.tage) ? { days: (l.tage as unknown[]).map(Number).filter((d) => d >= 0 && d <= 6) } : {}) }]; }
+    for (const w of list(a.lieber)) { const p = matchPerson(team.people, w.person); if ("error" in p) return fail(p.error); order.wishes.push({ email: p.email, ...(typeof w.tag === "number" && w.tag >= 0 && w.tag <= 6 ? { weekday: w.tag } : {}) }); }
+    if (a.wieLetzteWoche === true) order.likeLastWeek = true;
+    const draft = await proposeWeek({ user: c.user, company: c.company, isAdmin: true }, order);
+    const words = weekWords(draft);
+    return good({
+      draftId: draft.id, von: draft.from, bis: draft.to, text: words.reply, hinweise: draft.notes || [], stand: "vorschlag, noch nichts eingetragen",
+      zeilen: draft.slots.map((x) => ({ objekt: x.siteName, tag: x.date, von: x.startTime, bis: x.endTime, person: x.name || null, warum: x.why || null, ...(x.email ? {} : { luecke: x.gap }) })),
+    }, `Wochenplan vorgeschlagen: ${draft.summary}`);
+  }),
+  tool("week_plan_change", "Einen Wochenplan-Vorschlag nachbessern, bevor er eingetragen wird: „Dienstag lieber Anna“, „ohne Volker“, „Mittwoch raus“, „Lena nur vormittags“. Nur Leitung.", { draftId: t("Kennung aus stundello_week_plan"), satz: t("Was anders sein soll") }, ["draftId", "satz"], async (c, a) => {
+    const no = onlyLead(c); if (no) return no;
+    const r = await app(c, R.aiPlan, "POST", { action: "amend", id: str(a.draftId, 64), text: str(a.satz, 400) });
+    return r.ok ? good({ draftId: str(a.draftId, 64), text: r.d.reply, stand: "vorschlag, noch nichts eingetragen" }, `Wochenplan geändert: ${str(r.d.intro, 200)}`) : fail(why(r.d));
+  }),
+  tool("week_plan_confirm", "Einen Wochenplan-Vorschlag eintragen: legt alle besetzten Einsätze an, jede eingeplante Person bekommt Bescheid. Lücken bleiben offen. Erst aufrufen, wenn die Person den Vorschlag gesehen und zugestimmt hat. Nur Leitung.", { draftId: t("Kennung aus stundello_week_plan"), title: t("Kurz, was eingetragen wird (nur für die Anzeige)") }, ["draftId"], async (c, a) => {
+    const no = onlyLead(c); if (no) return no;
+    const r = await app(c, R.aiPlan, "POST", { action: "confirm", id: str(a.draftId, 64) });
+    if (!r.ok) return fail(why(r.d));
+    const skipped = Array.isArray(r.d.skipped) ? (r.d.skipped as unknown[]).map((x) => str(x, 200)) : [];
+    return good({ eingetragen: r.d.created, uebersprungen: skipped, hinweis: "Das Team hat Bescheid bekommen." }, `Wochenplan eingetragen: ${r.d.created} ${r.d.created === 1 ? "Einsatz" : "Einsätze"}${skipped.length ? `, ${skipped.length} übersprungen` : ""}`);
+  }),
+  tool("schedule_cancel_many", "Einen oder mehrere Einsätze mit Grund absagen, zum Beispiel alle Einsätze morgen bei einem Objekt wegen Unwetter oder Schnee. Jede betroffene Person bekommt sofort Bescheid, mit dem Grund. Entweder entries (aus stundello_schedule_list) oder Tag, Objekt und Person. Nie wegen Krankheit. Nur Leitung.", {
+    entries: { type: "array", description: "Die Einsätze", items: { type: "object", properties: { entryId: { type: "string" }, email: { type: "string" } } } },
+    date: t("Tag YYYY-MM-DD (statt entries)"), siteName: t("Objekt (statt entries)"), ...PERSON,
+    reason: one(["unwetter", "kunde", "geschlossen", "planung"], "Grund: Unwetter oder Schnee, Kunde hat abgesagt, Objekt geschlossen, Plan geändert"), note: t("Ein Satz dazu, nie Krankheit (optional)"), title: t("Kurz, was abgesagt wird (nur für die Anzeige)"),
+  }, [], async (c, a) => {
+    const no = onlyLead(c); if (no) return no;
+    let items = list(a.entries).map((x) => ({ entryId: str(x.entryId, 80), email: low(x.email) })).filter((x) => x.entryId && x.email);
+    if (!items.length) {
+      if (!DATE.test(str(a.date)) && !str(a.siteName) && !str(a.forEmail)) return fail("Welche Einsätze? Nenn Tag, Objekt oder Person.");
+      const { findCancel } = await import("../plan-cancel");
+      const who = str(a.forEmail) ? matchPerson(await staff(c), a.forEmail) : null;
+      if (who && "error" in who) return fail(who.error);
+      const s = str(a.siteName) ? site(c, a.siteName) : undefined;
+      if (str(a.siteName) && !s) return fail("Dieses Objekt gibt es nicht.");
+      const now = berlin();
+      items = (await findCancel(c.company, await staff(c), { ...(DATE.test(str(a.date)) ? { date: str(a.date) } : {}), ...(s ? { siteId: s.id } : {}), ...(who ? { email: who.email } : {}) }, now)).map((x) => ({ entryId: x.entryId, email: x.email }));
+      if (!items.length) return fail("Dazu ist nichts geplant.");
+    }
+    const r = await app(c, R.cancel, "POST", { items, reason: str(a.reason, 20) || undefined, note: reason(c, a.note) });
+    return r.ok ? good({ abgesagt: r.d.cancelled, benachrichtigt: r.d.told, einsaetze: slim(r.d.items) }, `${r.d.cancelled} ${r.d.cancelled === 1 ? "Einsatz" : "Einsätze"} abgesagt${str(a.reason) ? ` (${str(a.reason, 20)})` : ""}`) : fail(why(r.d));
   }),
 ];
 

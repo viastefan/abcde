@@ -66,6 +66,7 @@ export type AuditEntry = {
     | "company.join-link"
     | "company.member-role"
     | "site.client"
+    | "site.leads"
     | "inspection.create"
     | "plan.create"
     | "plan.update"

@@ -28,6 +28,8 @@ extension AppState {
 
     func open(_ n: AppNotification) {
         Haptics.tap()
+        // Die Marke der Nachricht (neu, dringend, Einladung …) geht in derselben Farbe mit ans Ziel (Stefan, 02.01.2027; NoticeToast.swift).
+        NoteTrail.shared.follow(n)
         let k = n.kind ?? ""
         switch n.ref?.type {
         case "welcome": nextSetupStep(); return
@@ -84,6 +86,28 @@ extension AppState {
         else if k.hasPrefix("wish") || k == "team.reply" { noteTarget = .ideas }
         else if k.hasPrefix("market") { selectedTab = 0 }
         else { route(.inbox) }
+    }
+
+    /// Wohin der Tipp führt, als Wort für die Taste im Blatt der Nachricht (`NoteSheet`). `nil`: es gibt kein Ziel außerhalb der Nachrichten.
+    /// Dieselbe Reihenfolge wie in `open(_:)`: erst der Verweis, dann die Art.
+    func goalName(_ n: AppNotification) -> String? {
+        let k = n.kind ?? ""
+        switch n.ref?.type {
+        case "shift": return T("Zum Einsatz")
+        case "time": return T("Zu den Zeiten")
+        case "task": return T("Zur Aufgabe")
+        case "material": return T("Zum Material")
+        case "chat": return T("Zum Gespräch")
+        case "welcome", "agreement", "employment", "autopilot", "rooms", "service", "announcement", "complaint", "rating", "walk": return T("Ansehen")
+        default: break
+        }
+        if k.hasPrefix("chat") { return T("Zum Gespräch") }
+        if k == "assignment" || k.hasPrefix("plan") || k.hasPrefix("cover") || k.hasPrefix("swap") || k.hasPrefix("shift") { return T("Zum Plan") }
+        if k.hasPrefix("time") || k.hasPrefix("correction") || k.hasPrefix("wage") { return T("Zu den Zeiten") }
+        if k.hasPrefix("task") { return T("Zur Aufgabe") }
+        if k.hasPrefix("material") { return T("Zum Material") }
+        let known = ["absence", "agreement", "staff.data", "insurance.due", "contract.deadline", "inspection", "form.submitted", "incident", "report", "device.due", "room.done", "service.due", "handover.note", "ki.", "game", "wish", "team.reply", "market", "invite", "location"]
+        return known.contains(where: { k.hasPrefix($0) }) ? T("Ansehen") : nil
     }
 
     /// Gespräch zu einer Adresse: aus der gemerkten Chat-Liste (mit Namen und Bild der Gruppe), sonst aus dem Team.

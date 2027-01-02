@@ -263,6 +263,12 @@ step(
   companyRes.status === 201 && companyData.company?.name === "E2E Reinigung GmbH" && /^[A-Z2-9]{6}$/.test(companyData.company?.inviteCode || ""),
   `Code: ${companyData.company?.inviteCode || "—"}`,
 );
+// Punkte und Belohnungen sind in einer neuen Firma aus, bis die Leitung sie einschaltet (02.01.2027). Der Ablauf unten
+// (Abschnitt 72) rechnet mit Punkten, also schaltet die Leitung sie hier ein.
+const gameStart = await (await call(adm, "GET", "/api/game/admin")).json().catch(() => ({}));
+step("Spiel: in einer neuen Firma aus, bis die Leitung es einschaltet", gameStart.settings?.enabled === false);
+const gameOn = await call(adm, "POST", "/api/game/admin", { action: "settings", settings: { enabled: true } });
+step("Spiel: Leitung schaltet Belohnungen ein", gameOn.status === 200 && (await gameOn.json().catch(() => ({}))).settings?.enabled === true);
 // Eine Schicht braucht seit Dezember ein Objekt: Grund-Objekt für den ganzen Ablauf (liegt am Test-Standort, 300 m Radius).
 await call(adm, "POST", "/api/company", { action: "site.add", name: "E2E Grundobjekt", lat: 48.137, lng: 11.575, radiusM: 300 });
 // Rechnungen, Material, Einteilung u. a. gibt es erst ab Plus/Ultra: Test-Firma im Dateispeicher hochstufen.

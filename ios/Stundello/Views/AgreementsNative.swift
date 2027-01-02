@@ -838,6 +838,16 @@ struct AgreementsHost: ViewModifier {
     }
 
     private func load() async {
-        if let r: AgreementsResponse = try? await state.api.get("api/agreements") { withAnimation(.schifta) { res = r } }
+        guard var r: AgreementsResponse = try? await state.api.get("api/agreements") else { return }
+        // Mitarbeitersicht („Putzkonto", 02.01.2027): nur Verträge, die mich selbst betreffen. Die Arbeitsverträge der anderen mit
+        // ihrem Lohn gehören nicht hierher, auch wenn das Konto Leitungsrechte hat.
+        if state.lens != .admin {
+            let mail = (state.me?.email ?? "").lowercased()
+            r.agreements = LossyList(items: (r.agreements?.items ?? []).filter { $0.mine == "person" || $0.person.email.lowercased() == mail })
+            r.people = LossyList(items: [])
+            r.lead = false
+        }
+        let fresh = r
+        withAnimation(.schifta) { res = fresh }
     }
 }

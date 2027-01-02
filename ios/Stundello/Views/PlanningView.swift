@@ -233,6 +233,8 @@ struct PlanningView: View {
                 if !m.loaded { SkeletonCards(count: 3, height: 150) } else {
                     ForEach(m.live) { out($0) }
                     modes
+                    // Die ganze Woche in einem Satz (Stefan, 02.01.2027): Nello schlägt vor, hier gibt man nur frei oder ändert. Geht ab Plus.
+                    if let site = state.sites.first?.name { NelloHint(say: [T("Plane nächste Woche %@", site), T("Sag den Einsatz morgen bei %@ ab", site)]) }
                     if m.ultra {
                         weekCard
                         if !m.open.isEmpty { proposals }

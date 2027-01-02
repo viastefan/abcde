@@ -53,8 +53,39 @@ export async function weather(opts: { place?: string; lat?: number; lng?: number
     tage: [...days.entries()].slice(0, 7).map(([tag, list]) => {
       const t = list.map((s) => s.data.instant.details.air_temperature).filter((v): v is number => typeof v === "number");
       const regen = list.reduce((n, s) => n + (s.data.next_1_hours?.details?.precipitation_amount ?? (local(s.time).hour % 6 === 0 && !s.data.next_1_hours ? s.data.next_6_hours?.details?.precipitation_amount ?? 0 : 0)), 0);
-      return { tag, von: Math.round(Math.min(...t)), bis: Math.round(Math.max(...t)), vormittag: part(list, 7, 12), nachmittag: part(list, 12, 18), abend: part(list, 18, 23), regenMm: Math.round(regen * 10) / 10 };
+      // Für die Warnlage beim Planen und Absagen: stärkster Wind des Tages und was davon als Schnee fällt.
+      const wind = Math.max(0, ...list.map((s) => s.data.instant.details.wind_speed ?? 0)) * 3.6;
+      const amount = (s: Step) => s.data.next_1_hours?.details?.precipitation_amount ?? (local(s.time).hour % 6 === 0 && !s.data.next_1_hours ? s.data.next_6_hours?.details?.precipitation_amount ?? 0 : 0);
+      const schnee = list.filter((s) => /snow|sleet/.test((s.data.next_1_hours || s.data.next_6_hours)?.summary.symbol_code || "")).reduce((n, s) => n + amount(s), 0);
+      return { tag, von: Math.round(Math.min(...t)), bis: Math.round(Math.max(...t)), vormittag: part(list, 7, 12), nachmittag: part(list, 12, 18), abend: part(list, 18, 23), regenMm: Math.round(regen * 10) / 10, windKmh: Math.round(wind), schneeMm: Math.round(schnee * 10) / 10 };
     }),
     quelle: "MET Norway",
   };
+}
+
+/* ── Warnlage für die Planung (Stefan, 02.01.2027: „falls wegen Unwetter, Schnee etc. verhindert") ─────────────── */
+
+export type WetterTag = { tag: string; von?: number; bis?: number; vormittag?: string; nachmittag?: string; abend?: string; regenMm?: number; windKmh?: number; schneeMm?: number };
+export type Warnung = { tag: string; art: "sturm" | "schnee" | "glaette" | "gewitter"; text: string };
+
+/**
+ * Feste Schwellen, kein Sprachmodell: Sturm ab 50 km/h im Mittel (Böen liegen dann deutlich darüber), starker Schnee ab 5 mm Niederschlag als
+ * Schnee am Tag (rund 5 cm Neuschnee), Glätte bei Regen oder Schneeregen und Frost, dazu Gewitter. Nello sagt es nur als Hinweis: ob ein
+ * Einsatz ausfällt, entscheidet immer die Leitung.
+ */
+export function warnung(t: WetterTag): Warnung | null {
+  const sky = [t.vormittag, t.nachmittag, t.abend].filter(Boolean).join(" ");
+  if ((t.windKmh ?? 0) >= 50) return { tag: t.tag, art: "sturm", text: "Sturm gemeldet" };
+  if ((t.schneeMm ?? 0) >= 5) return { tag: t.tag, art: "schnee", text: "starker Schnee gemeldet" };
+  if ((t.von ?? 5) <= 0 && ((t.regenMm ?? 0) - (t.schneeMm ?? 0) >= 1 || /Schneeregen/.test(sky))) return { tag: t.tag, art: "glaette", text: "Glätte möglich" };
+  if (/Gewitter/.test(sky)) return { tag: t.tag, art: "gewitter", text: "Gewitter gemeldet" };
+  return null;
+}
+
+/** Warnungen an einem Ort für bestimmte Tage. Wartet höchstens `waitMs`: das Wetter darf die Planung nie aufhalten. */
+export async function warnungen(ort: { lat: number; lng: number; name?: string }, days: string[], waitMs = 2500): Promise<Warnung[]> {
+  if (!ort.lat || !ort.lng || !days.length) return [];
+  const w = await Promise.race([weather({ place: ort.name, lat: ort.lat, lng: ort.lng }).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), waitMs))]);
+  if (!w || "error" in w) return [];
+  return (w.tage as WetterTag[]).filter((t) => days.includes(t.tag)).map(warnung).filter((x): x is Warnung => Boolean(x));
 }

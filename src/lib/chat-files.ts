@@ -99,7 +99,8 @@ export async function ownFiles(companyId: string, owner: string, toEmail: string
 }
 
 /** Kurztext für Liste und Mitteilung, wenn die Nachricht keinen Text hat. */
-export function previewOf(m: { body?: string; files?: ChatFile[]; place?: unknown; removedAt?: string }): string {
+export function previewOf(m: { body?: string; files?: ChatFile[]; place?: unknown; removedAt?: string; retractedAt?: string }): string {
+  if (m.retractedAt) return "Nachricht zurückgezogen";
   if (m.removedAt) return "Nachricht entfernt";
   if (m.body) return m.body;
   if (m.place) return "📍 Standort";

@@ -39,6 +39,8 @@ struct ConnectorsNativeView: View {
     @ObservedObject private var ki = KiStore.shared
     @State private var waiting: Task<Void, Never>?
     @State private var how: KiBrand?
+    /// „sofort" oder „freigabe": der Stand steht in der Liste neben „Was deine KI einträgt".
+    @State private var entryMode: String?
     /// Planen, Aufgaben und Nachrichten über die KI gibt es ab Plus (lib/ai/plan.ts). Das steht hier, bevor jemand es dort vergeblich versucht.
     private var readsOnly: Bool { state.lens == .admin && (state.company?.company?.tarif ?? "free") == "free" }
 
@@ -67,6 +69,9 @@ struct ConnectorsNativeView: View {
         .pageBackground()
         .headBack()
         .task(id: state.livePulse) { await load() }
+        #if DEBUG
+        .task { if Szenen.aktiv == 179 { try? await Task.sleep(nanoseconds: 800_000_000); open = .entries } }
+        #endif
         .refreshable { await load() }
         .animation(.schifta, value: ki.linked)
         .onDisappear { waiting?.cancel() }
@@ -78,6 +83,7 @@ struct ConnectorsNativeView: View {
             .environmentObject(state).schiftaSheet()
         }
         .sheet(item: $open) { f in
+            // Alle fünf Blätter gleich gebaut (Stefan, 02.01.2027, Punkt 40): ein Titel, wenig Text, Höhe nach Inhalt.
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(title(f)).sheetTitle()
@@ -90,11 +96,16 @@ struct ConnectorsNativeView: View {
                         case .done: activityBody
                         }
                     }
-                    if let error { Text(error).font(Typo.small).foregroundStyle(Palette.danger) }
+                    if let error {
+                        Text(error).font(.pt(15, .semibold)).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                            .background(Palette.danger.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 26).padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Metrics.pagePadding).padding(.top, 24).padding(.bottom, 22)
             }
-            .sheetGround().presentationDetents([.medium, .large]).schiftaSheet()
+            .scrollBounceBehavior(.basedOnSize)
+            .sheetGround().fittedSheet()
+            .onDisappear { freshToken = nil; showPrompt = false; error = nil }
             .confirmationDialog(T("Zugang widerrufen?"), isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }), titleVisibility: .visible) {
                 if let t = revoking { Button(T("Widerrufen"), role: .destructive) { Task { await revoke(t.id) } } }
                 Button(T("Abbrechen"), role: .cancel) {}
@@ -155,22 +166,30 @@ struct ConnectorsNativeView: View {
     private enum Fold: String, Identifiable { case prompt, entries, access, key, done; var id: String { rawValue } }
     @State private var open: Fold?
 
-    /// Fünf Kacheln statt fünf aufklappender Zeilen (Stefan, 26.12.2026, 12:39): nichts springt mehr, nichts wird abgeschnitten, jedes Thema
-    /// hat sein eigenes Fenster.
+    /// Eine ruhige Liste statt fünf bunter Kacheln (Stefan, 02.01.2027, Punkt 40: „modern, übersichtlich, einheitlich"): je Zeile ein
+    /// Linien-Zeichen, der Name und rechts der Stand. Jedes Thema hat weiter sein eigenes Blatt.
     private var more: some View {
-        VStack(spacing: 10) {
-            UnevenPair(wide: 0.5, height: 128) {
-                SunkTile(title: T("Master-Prompt"), icon: "zauber", tone: Spark.violet, sub: T("Einmal einfügen")) { open = .prompt }
-                SunkTile(title: T("Einträge"), icon: "freigabe", tone: Spark.teal, sub: T("Wann sie gelten")) { open = .entries }
-            }
-            UnevenPair(wide: 0.5, height: 128) {
-                SunkTile(title: T("Zugänge"), icon: "schluessel", tone: Spark.amber, sub: tokenLine) { open = .access }
-                SunkTile(title: T("Eigener Schlüssel"), icon: "einstellungen", tone: Spark.blue, sub: aiModeText) { open = .key }
-            }
-            UnevenPair(wide: 1, height: 112) {
-                SunkTile(title: T("Zuletzt gemacht"), icon: "uhr", tone: Spark.pink, sub: ki.entries.first.map { $0.did + ", " + $0.brief } ?? T("Noch keine Meldungen.")) { open = .done }
-            }
+        VStack(spacing: 0) {
+            line("checkmark.circle", T("Was deine KI einträgt"), entryMode == "freigabe" ? T("Erst freigeben") : entryMode == nil ? "" : T("Sofort")) { open = .entries }
+            line("key", T("Zugänge"), tokenLine) { open = .access }
+            line("text.quote", T("Master-Prompt"), T("Einmal einfügen")) { open = .prompt }
+            line("lock", T("Eigener Schlüssel"), aiModeText) { open = .key }
+            line("clock", T("Zuletzt gemacht"), ki.entries.first.map(\.did) ?? T("Noch nichts")) { open = .done }
         }
+        .padding(.vertical, 4).cardGround(26).environment(\.onCard, true)
+    }
+
+    private func line(_ symbol: String, _ title: String, _ value: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); go() } label: {
+            HStack(spacing: 14) {
+                Image(systemName: symbol).font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
+                Text(title).font(Typo.row).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 8)
+                Text(value).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).contentTransition(.opacity)
+            }
+            .padding(.horizontal, 16).frame(minHeight: 58).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func title(_ f: Fold) -> String {
@@ -178,8 +197,8 @@ struct ConnectorsNativeView: View {
         case .prompt: return T("Master-Prompt")
         case .entries: return T("Was deine KI einträgt")
         case .access: return T("Zugänge")
-        case .key: return T("Eigener KI-Schlüssel")
-        case .done: return T("Was die KI zuletzt getan hat")
+        case .key: return T("Eigener Schlüssel")
+        case .done: return T("Zuletzt gemacht")
         }
     }
 
@@ -206,98 +225,101 @@ struct ConnectorsNativeView: View {
 
     @Environment(\.openURL) private var openURL
 
+    /// Ein Satz unter dem Titel, überall gleich.
+    private func lead(_ text: String) -> some View {
+        Text(text).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+    }
+    /// Kleine ruhige Taste in den Blättern.
+    private func small(_ title: String, danger: Bool = false, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            Text(title).font(.pt(15, .semibold)).foregroundStyle(danger ? Palette.danger : Palette.smallKeyGlyph).lineLimit(1).fixedSize()
+                .padding(.horizontal, 15).frame(minHeight: 38).background(Palette.smallKey, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
     private var tokensBody: some View {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T("Für Programme ohne Anmeldung: ein eigener Zugang je Programm, jederzeit widerrufbar.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                if let freshToken {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("Neuer Token – wird nur jetzt angezeigt:")).font(Typo.small).foregroundStyle(Palette.soft)
-                        // Geheim: im Menü steht nur „Kopieren", kein „Senden an" (Menüs wie im System, Stefan, 31.12.2026, 01:06).
-                        Text(freshToken).font(.system(size: 14, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Palette.ink)
-                            .contextMenu { Button { UIPasteboard.general.string = freshToken; Haptics.notify(.success) } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") } }
-                        pill(T("Token kopieren"), key: "token", text: freshToken)
-                    }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        VStack(alignment: .leading, spacing: 14) {
+            lead(T("Für Programme ohne Anmeldung. Jederzeit widerrufbar."))
+            if freshToken != nil {
+                // Der Zugang wird nie angezeigt, nur kopiert (Stefan, 02.01.2027: „niemals einen Schlüssel anzeigen").
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark").font(.mark(17, .bold)).foregroundStyle(TagTone.green.ink).frame(width: 27)
+                    Text(copied == "token" ? T("Kopiert") : T("Neuer Zugang ist fertig")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.opacity)
+                    Spacer(minLength: 6)
+                    small(T("Kopieren")) { if let t = freshToken { Haptics.notify(.success); copy(t, key: "token") } }
                 }
-                ForEach(data?.tokens ?? []) { token in
-                    HStack(spacing: 12) {
-                        Image(systemName: "link").foregroundStyle(token.active == false ? Palette.faint : Palette.live)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(token.label).font(Typo.strong).foregroundStyle(token.active == false ? Palette.faint : Palette.ink)
-                            Text(token.active == false ? T("Widerrufen") : (token.lastUsedAt != nil ? T("Zuletzt %@", Fmt.stamp(iso: token.lastUsedAt)) : T("Noch nicht benutzt")))
-                                .font(Typo.small).foregroundStyle(Palette.soft)
-                        }
-                        Spacer(minLength: 0)
-                        if token.active != false {
-                            Button(role: .destructive) { revoking = token } label: {
-                                Text(T("Widerrufen")).font(.pt(15, .semibold))
+                .padding(.horizontal, 14).frame(minHeight: 60).background(TagTone.green.wash, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                lead(T("Nur jetzt kopierbar. Danach bleibt er verborgen."))
+            }
+            let list = data?.tokens ?? []
+            if !list.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(list) { token in
+                        HStack(spacing: 12) {
+                            KiLogo(key: KiBrand.guess("\(token.client ?? "") \(token.label)"), size: 22, on: token.active != false).frame(width: 27)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(token.label).font(Typo.strong).foregroundStyle(token.active == false ? Palette.faint : Palette.ink).lineLimit(1)
+                                Text(token.active == false ? T("Widerrufen") : (token.lastUsedAt != nil ? T("Zuletzt %@", Fmt.stamp(iso: token.lastUsedAt)) : T("Noch nicht benutzt")))
+                                    .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                             }
+                            Spacer(minLength: 6)
+                            if token.active != false { small(T("Widerrufen"), danger: true) { revoking = token } }
                         }
+                        .frame(minHeight: 60)
                     }
-                }
-                HStack(spacing: 10) {
-                    TextField(T("Name, z. B. Claude"), text: $newLabel).fieldStyle()
-                    Button { Task { await createToken() } } label: {
-                        Text(T("Erzeugen")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
-                            .padding(.horizontal, 16).padding(.vertical, 12)
-                            .background(Palette.smallKey, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle()).disabled(busy)
                 }
             }
+            HStack(spacing: 10) {
+                TextField(T("Name, z. B. Claude"), text: $newLabel).fieldStyle()
+                small(T("Erzeugen")) { Task { await createToken() } }.disabled(busy)
+            }
+        }
     }
 
     private var promptBody: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("Einmal in ein neues Gespräch deiner KI einfügen – sie kennt dann Stundello und darf damit arbeiten."))
-                    .font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
-                    if let prompt = data?.masterPrompt { pill(T("Prompt kopieren"), key: "prompt", text: prompt) }
-                    Button { withAnimation(.schifta) { showPrompt.toggle() } } label: {
-                        Text(showPrompt ? T("Ausblenden") : T("Ansehen")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                            .padding(.horizontal, 18).frame(minHeight: 46)
-                            .background(Palette.fill, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                }
-                if showPrompt, let prompt = data?.masterPrompt {
-                    Text(prompt).font(.system(size: 13, weight: .regular, design: .monospaced))
-                        .foregroundStyle(Palette.soft)
-                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .textMenu(prompt)
-                }
+        VStack(alignment: .leading, spacing: 14) {
+            lead(T("Einmal in ein neues Gespräch deiner KI einfügen."))
+            HStack(spacing: 10) {
+                if let prompt = data?.masterPrompt { small(copied == "prompt" ? T("Kopiert") : T("Prompt kopieren")) { Haptics.notify(.success); copy(prompt, key: "prompt") } }
+                small(showPrompt ? T("Ausblenden") : T("Ansehen")) { withAnimation(.schifta) { showPrompt.toggle() } }
             }
+            if showPrompt, let prompt = data?.masterPrompt {
+                Text(prompt).font(.system(size: 14, weight: .regular, design: .monospaced))
+                    .foregroundStyle(Palette.soft)
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .textMenu(prompt)
+            }
+        }
     }
 
     private var byokBody: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("Mit einem Schlüssel aus der Claude Console denkt Nello mit eurem eigenen Zugang.")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                if data?.byok?.set == true {
-                    HStack {
-                        Label(data?.byok?.hint ?? "••••", systemImage: "key.fill").font(Typo.body).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Button(role: .destructive) { dropKey = true } label: { Text(T("Löschen")).font(Typo.strong) }
-                    }
-                } else {
+        VStack(alignment: .leading, spacing: 14) {
+            lead(T("Nello denkt dann mit eurem eigenen Zugang bei Anthropic."))
+            if data?.byok?.set == true {
+                // Kein Zeichen des Schlüssels, auch nicht maskiert: nur, dass er da ist.
+                HStack(spacing: 12) {
+                    Image(systemName: "lock.fill").font(.mark(17, .semibold)).foregroundStyle(Palette.ink).frame(width: 27)
+                    Text(T("Schlüssel ist hinterlegt")).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 6)
+                    small(T("Löschen"), danger: true) { dropKey = true }
+                }
+                .frame(minHeight: 60)
+            } else {
+                HStack(spacing: 10) {
                     SecureField(T("Anthropic-API-Schlüssel"), text: $byokKey)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                    Button { Task { await saveKey() } } label: {
-                        Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.smallKeyGlyph)
-                            .padding(.horizontal, 18).padding(.vertical, 11)
-                            .background(Palette.smallKey, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle()).disabled(busy || byokKey.count < 20)
+                    small(T("Speichern")) { Task { await saveKey() } }.disabled(busy || byokKey.count < 20)
                 }
-                Text(T("Wird verschlüsselt gespeichert und nur maskiert angezeigt.")).font(Typo.small).foregroundStyle(Palette.faint)
             }
+            lead(T("Verschlüsselt gespeichert, nie angezeigt."))
+        }
     }
 
     private var activityBody: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if ki.entries.isEmpty { Text(T("Noch keine Meldungen.")).font(Typo.body).foregroundStyle(Palette.soft) }
+            if ki.entries.isEmpty { lead(T("Noch keine Meldungen.")) }
             ForEach(ki.entries.prefix(30)) { e in Button { Haptics.tap(); proof = e } label: { KiRow(entry: e, day: true) }.buttonStyle(PressStyle()) }
         }
         .sheet(item: $proof) { KiProofSheet(entry: $0).environmentObject(state).schiftaSheet() }
@@ -305,8 +327,10 @@ struct ConnectorsNativeView: View {
 
     // MARK: Laden und Aktionen
 
+    private struct Mode: Decodable { var own: String?; var company: String? }
     private func load() async {
         if let res: Data = try? await state.api.get("api/connectors") { data = res }
+        if let m: Mode = try? await state.api.get("api/connectors/wishes") { entryMode = m.company == "freigabe" ? "freigabe" : m.own ?? "sofort" }
         await ki.load(state)
     }
 
@@ -392,24 +416,47 @@ struct KiWishes: View {
         .buttonStyle(PressStyle()).disabled(busy != nil)
     }
 
+    /// Neu (Stefan, 02.01.2027, Punkt 40: „komplett überarbeiten"): zwei große Zeilen zum Antippen, je ein Zeichen und ein kurzer Satz,
+    /// die gewählte leise getönt mit Haken. Für die Leitung darunter der eine Schalter für den ganzen Betrieb.
     private var setting: some View {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) {
-                    PickChip(T("Sofort"), on: own != "freigabe") { mode("sofort", nil) }
-                    PickChip(T("Erst freigeben"), on: own == "freigabe") { mode("freigabe", nil) }
-                }
-                .disabled(busy != nil || (company == "freigabe" && !lead))
-                Text(company == "freigabe" ? T("Die Leitung hat für alle „Erst freigeben“ eingestellt.")
-                     : own == "freigabe" ? T("Jeder Eintrag wartet hier auf dich. Vorher ändert sich nichts.") : T("Einträge gelten sofort. Du siehst jeden im Protokoll."))
-                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
-                if lead {
-                    Toggle(isOn: Binding(get: { company == "freigabe" }, set: { mode($0 ? "freigabe" : "sofort", "company") })) {
-                        Text(T("Für alle im Betrieb erst freigeben")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                    }
-                    .tint(Palette.switchOn).disabled(busy != nil)
-                }
+        let locked = company == "freigabe" && !lead
+        return VStack(alignment: .leading, spacing: 10) {
+            choice("bolt", T("Sofort"), T("Gilt gleich, steht im Protokoll"), on: own != "freigabe" && !locked) { mode("sofort", nil) }
+            choice("hand.raised", T("Erst freigeben"), T("Wartet auf dein Ja"), on: own == "freigabe" || locked) { mode("freigabe", nil) }
+            if locked {
+                Text(T("Die Leitung verlangt die Freigabe für alle.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if lead {
+                Toggle(isOn: Binding(get: { company == "freigabe" }, set: { mode($0 ? "freigabe" : "sofort", "company") })) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "person.2").font(.mark(18, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
+                        Text(T("Für alle im Betrieb")).font(Typo.row).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                .tint(Palette.switchOn).disabled(busy != nil).padding(.horizontal, 14).frame(minHeight: 56)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .disabled(busy != nil)
+    }
+
+    private func choice(_ symbol: String, _ title: String, _ sub: String, on: Bool, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.select(); go() } label: {
+            HStack(spacing: 14) {
+                Image(systemName: symbol).font(.mark(19, .regular)).foregroundStyle(Palette.ink).frame(width: 27, height: 27)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Typo.rowStrong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+                Spacer(minLength: 6)
+                if on { Image(systemName: "checkmark").font(.mark(16, .bold)).foregroundStyle(Palette.calm).transition(.scale.combined(with: .opacity)) }
+            }
+            .padding(.horizontal, 14).frame(minHeight: 66)
+            .background(on ? AnyShapeStyle(Palette.picked) : AnyShapeStyle(Palette.fill), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle()).disabled(company == "freigabe" && !lead)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func take(_ r: Answer) {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Nello: die Kugel aus flüssigem Glas (`NelloOrb.swift`), überall in der App. Der Name stammt aus der Zeit der Punktkugel (bis
-/// 26.12.2026). Beim Denken drehen sich zwei Lichtarme, beim Sprechen laufen Wellen nach außen, ein Tipp lässt sie einmal pulsen.
+/// Nello: die blaue Seide von der Website (`NelloOrb.swift`), überall in der App und in jeder Größe frei gefaltet (02.01.2027). Der Name
+/// stammt aus der Zeit der Punktkugel (bis 26.12.2026). Denken faltet schneller, Zuhören schlägt Wellen, ein Tipp lässt sie einmal pulsen.
 struct AvenIris: View {
     enum Mood { case idle, thinking, speaking, listening, searching, creating
         var orb: OrbMode {

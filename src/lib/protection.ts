@@ -15,6 +15,7 @@ import { listJson, updateJson } from "./store";
 import { netMs, type Company, type Shift, type StoredUser } from "./types";
 import { berlinDay, rateOn, SINCE_ALWAYS } from "./wage-terms";
 import { employmentActive, getEmployment, getWage, lastMonths, type Employment, type WageRecord } from "./wages";
+import { listAsks } from "./wage-pay";
 import { entriesAt, shiftsAt } from "./workdata";
 
 export type CheckedShift = {
@@ -73,14 +74,18 @@ export async function termsView(company: Company, person: StoredUser): Promise<W
 
 const line = (e: ProtocolEntry) => ({ no: e.seq, at: e.at, text: readableSummary(e.summary), by: e.actorName || "Stundello", sum: shortChecksum(e.checksum) });
 
-export async function protectionFor(company: Company, me: StoredUser, lead: boolean) {
+/**
+ * `selfView`: die Leitung sieht sich die Seite als Kraft an (lib/self-view.ts). Dann zählen im Protokoll nur Einträge ÜBER sie,
+ * nicht die, die sie als Leitung über andere geschrieben hat (dort stehen Namen und Löhne des Teams; gefunden am 02.01.2027).
+ */
+export async function protectionFor(company: Company, me: StoredUser, lead: boolean, selfView = false) {
   const mine = me.email.toLowerCase();
   const [log, chain, changes] = await Promise.all([listProtocol(company.id, 600), verifyProtocol(company.id), listAmendments(company.id, lead ? undefined : mine)]);
   const base = { role: lead ? "lead" as const : "member" as const, name: me.name, companyName: company.name, chain: { ok: chain.valid, count: chain.count, since: chain.since }, changes: changes as Amendment[] };
   if (!lead) {
     const shifts = await checkedShifts(company, me, 30);
     const ids = new Set(shifts.map((s) => s.id));
-    const about = log.filter((e) => e.kind !== "log" && (e.actorEmail === mine || e.refId === mine || (e.refId || "").endsWith(`:${mine}`) || ids.has(e.refId || "")));
+    const about = log.filter((e) => e.kind !== "log" && ((!selfView && e.actorEmail === mine) || e.refId === mine || (e.refId || "").endsWith(`:${mine}`) || ids.has(e.refId || "")));
     const employment = await getEmployment(company.id, mine);
     return { ...base, fixes: await fixesOf(company, me), receipts: await receiptsOf(company, mine), terms: await termsView(company, me), offer: employment?.status === "angeboten" ? employment : null, shifts, log: about.slice(0, 12).map(line) };
   }
@@ -91,7 +96,9 @@ export async function protectionFor(company: Company, me: StoredUser, lead: bool
   const fixes = (await Promise.all(members.map((m) => fixesOf(company, m)))).flat().filter((f) => f.answer && !f.answer.ok);
   const receipts = (await receiptsOf(company)).filter((r) => r.receipt && !r.receipt.ok);
   const about = log.filter((e) => /^(wage|employment|time|shift\.(check|explain|edit|delete))/.test(e.kind));
-  return { ...base, fixes, receipts, people, checked: all.length, shifts: all.filter((s) => s.check.verdict === "ansehen").slice(0, 40), log: about.slice(0, 12).map(line) };
+  // Wer nach seinem Lohn gefragt hat und noch keine Auszahlung vermerkt bekam (lib/wage-pay.ts). Ohne Beträge.
+  const asks = (await Promise.all(lastMonths(6).map((m) => listAsks(company.id, m).catch(() => [])))).flat().filter((a) => !a.closedAt).sort((a, b) => b.at.localeCompare(a.at));
+  return { ...base, fixes, receipts, asks, people, checked: all.length, shifts: all.filter((s) => s.check.verdict === "ansehen").slice(0, 40), log: about.slice(0, 12).map(line) };
 }
 
 /** Was die Leitung nach der Freigabe an einer Zeit geändert hat, mit Vorher und Nachher. */

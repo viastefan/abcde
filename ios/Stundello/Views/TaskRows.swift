@@ -10,6 +10,9 @@ struct TaskCheck: View {
     var waiting = false
     /// Wie viel geschafft ist (0…1): der Kreis füllt sich als Ring, statt Balken und „0 von 2" darunter (Stefan, 26.12.2026, 23:17).
     var part: Double = 0
+    /// Die Dringlichkeit steckt im Kreis selbst: je kräftiger das Blau, desto früher ist die Aufgabe dran (Stefan, 02.01.2027, 00:51:
+    /// „Priorität mehr verstecken … den blauen Kreis so kennzeichnen, so checkt man A B nicht").
+    var ring: Color? = nil
     let action: () -> Void
     @State private var burst = false
     /// Funken nur beim Abhaken, nie auf schon erledigten Zeilen.
@@ -21,7 +24,7 @@ struct TaskCheck: View {
             ZStack {
                 // Immer Kreise (Stefan, 15.12.2026).
                 Circle()
-                    .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.42), lineWidth: 2)
+                    .strokeBorder(done ? Color.clear : ring ?? Palette.faint.opacity(0.42), lineWidth: ring == nil ? 2 : 2.5)
                 if !done, part > 0 {
                     Circle().inset(by: 1.25).trim(from: 0, to: part).stroke(Palette.calm, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)).animation(.schifta, value: part)
                 }
@@ -203,6 +206,8 @@ struct TaskRowView: View {
     private var stage: SchiftaTask.Stage { task.stage }
     private var done: Bool { stage == .waiting || stage == .accepted || sending }
     private var isLead: Bool { state.lens == .admin }
+    /// Liegen geblieben: das Datum steht in ruhigem Bernstein, mehr Farbe braucht es nicht.
+    private var late: Bool { showDate && !done && (task.date ?? "") < Fmt.dayKey(Date()) && !(task.date ?? "").isEmpty }
 
     private var meta: String {
         var parts: [String] = []
@@ -269,6 +274,7 @@ struct TaskRowView: View {
             HStack(spacing: 10) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 7, style: .continuous).fill(a.isDone ? Palette.calm : Palette.fill)
+                    if !a.isDone, let r = a.room ?? task.room { RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(RoomPriority.ring(r.index), lineWidth: 2) }
                     if a.isDone { Image(systemName: "checkmark").font(.mark(11, .heavy)).foregroundStyle(Palette.startGlyph) }
                 }
                 .frame(width: 22, height: 22)
@@ -276,7 +282,6 @@ struct TaskRowView: View {
                     .multilineTextAlignment(.leading)
                 if a.isHigh, !a.isDone { Image(systemName: "flag.fill").font(.mark(11, .semibold)).foregroundStyle(Palette.danger).accessibilityLabel(T("Wichtig")) }
                 Spacer(minLength: 0)
-                if let r = a.room, !a.isDone { PrioTag(index: r.index, size: 22) }
             }
             .padding(.leading, 38).frame(minHeight: 38).contentShape(Rectangle())
         }
@@ -287,7 +292,7 @@ struct TaskRowView: View {
     private var line: some View {
         // Kreis etwas kleiner und genau mittig neben dem Text (Stefan, 26.12.2026, 07:48).
         HStack(alignment: .top, spacing: 12) {
-            TaskCheck(done: done, waiting: stage != .accepted, part: task.totalCount > 1 ? Double(task.doneCount) / Double(task.totalCount) : 0) { tap() }
+            TaskCheck(done: done, waiting: stage != .accepted, part: task.totalCount > 1 ? Double(task.doneCount) / Double(task.totalCount) : 0, ring: task.room.map { RoomPriority.ring($0.index) }) { tap() }
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
@@ -301,7 +306,7 @@ struct TaskRowView: View {
                     if !meta.isEmpty {
                         Text(meta)
                             .font(.pt(14, .medium))
-                            .foregroundStyle(Palette.soft)
+                            .foregroundStyle(late ? Spark.amber : Palette.soft)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
@@ -315,8 +320,8 @@ struct TaskRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            // Der Raum bestimmt, was zuerst kommt: sein Buchstabe steht an der Aufgabe (Stefan, 26.12.2026, 22:23).
-            if let r = task.room, !done { PrioTag(index: r.index, size: 24).padding(.top, 1).accessibilityLabel(T("Priorität %@", RoomPriority.letter(r.index)) + ", " + r.name) }
+            // Der Raum bestimmt, was zuerst kommt. Kein Buchstabe mehr an der Zeile (02.01.2027): der Kreis trägt die Farbe, nur das Erste heißt „Zuerst".
+            if let r = task.room, !done, r.index == 0 { FirstTag().padding(.top, 2).accessibilityLabel(T("Zuerst dran") + ", " + r.name) }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
         .contextMenu {

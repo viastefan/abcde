@@ -32,18 +32,29 @@ struct FreshMark: View {
 }
 
 /// Eingang: Hinweise an mich. Lesen: `GET /api/notifications?box=inbox`,
-/// ändern: `PATCH /api/notifications` (`read`, `archive`, `readAll`).
+/// ändern: `PATCH /api/notifications` (`read`, `archive`, `delete`, `readAll`, `deleteAll` …).
 /// Wird in einen bestehenden Navigations-Stapel gesetzt.
+///
+/// Stand 02.01.2027 (Stefan): Ein Tipp öffnet die ganze Nachricht in einem eigenen Blatt (`NoteSheet`). Löschen geht mit einem Tipp
+/// (im Blatt und im Menü), durch Wischen nach links und für alle auf einmal. Gelöschtes liegt unter „Gelöscht" und lässt sich
+/// zurückholen. Nach dem Löschen bleibt man, wo man ist.
 struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
     /// Laden ging schief und es gibt nichts Gemerktes: dann nie „Alles gelesen" behaupten.
     @State private var failed = false
-    /// Archiv statt Eingang: Archiviertes ist hier wieder da und lässt sich zurückholen.
-    @State private var shelf = false
+    /// Welche Ablage: Eingang, Archiv oder Gelöscht. Archiviertes und Gelöschtes ist dort wieder da und lässt sich zurückholen.
+    private enum Box: String { case inbox, archive, trash }
+    @State private var box: Box = .inbox
+    private var shelf: Bool { box != .inbox }
     @State private var asking = false
+    /// „Alle löschen" fragt vorher.
+    @State private var askingDelete = false
     @State private var replying: AppNotification?
+    /// Die angetippte Nachricht im eigenen Blatt. `fresh`: sie war beim Öffnen noch ungelesen, ihre Marke bleibt im Blatt stehen.
+    private struct Reading: Identifiable { let pack: InboxPack; let fresh: Bool; var id: String { pack.id } }
+    @State private var reading: Reading?
     /// In einem eigenen Fenster geöffnet: dann steht oben links der Weg zurück (Stefan, 26.12.2026, 17:13).
     var closes = false
     @Environment(\.dismiss) private var dismiss
@@ -55,6 +66,7 @@ struct InboxView: View {
             if loaded && items.isEmpty {
                 Group {
                     if failed { LoadFailed { loaded = false; Task { await load() } }.midScreen() }
+                    else if box == .trash { EmptyState(title: T("Nichts gelöscht")) }
                     else if shelf { EmptyState(title: T("Archiv ist leer")) }
                     else { EmptyState(title: T("Alles gelesen"), text: T("Neue Hinweise zu Schichten, Aufgaben und Nachrichten stehen hier.")) }
                 }
@@ -90,7 +102,8 @@ struct InboxView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        if shelf { Button { change("unarchive", pack.all) } label: { Label(T("Zurück in den Eingang"), systemImage: "tray.and.arrow.down.fill") }.tint(Palette.calm) }
+                        if box == .trash { Button { change("restore", pack.all) } label: { Label(T("Zurückholen"), systemImage: "arrow.uturn.backward") }.tint(Palette.calm) }
+                        else if shelf { Button { change("unarchive", pack.all) } label: { Label(T("Zurück in den Eingang"), systemImage: "tray.and.arrow.down.fill") }.tint(Palette.calm) }
                         else if pack.first.replyTo != nil { Button { replying = pack.first } label: { Label(T("Antworten"), systemImage: "arrowshape.turn.up.left.fill") }.tint(Palette.calm) }
                         else {
                             Button {
@@ -100,14 +113,15 @@ struct InboxView: View {
                             .tint(Palette.calm)
                         }
                     }
+                    // Nach links wegwischen löscht (Stefan, 02.01.2027). Archivieren liegt als zweite Taste daneben.
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        if !shelf {
-                            Button {
-                                change("archive", pack.all)
-                            } label: {
-                                Label(T("Archivieren"), systemImage: "archivebox.fill")
-                            }
-                            .tint(Palette.soft)
+                        if box != .trash {
+                            Button { change("delete", pack.all) } label: { Label(T("Löschen"), systemImage: "trash.fill") }
+                                .tint(Palette.stop)
+                        }
+                        if box == .inbox {
+                            Button { change("archive", pack.all) } label: { Label(T("Archivieren"), systemImage: "archivebox.fill") }
+                                .tint(Palette.soft)
                         }
                     }
             }
@@ -115,7 +129,7 @@ struct InboxView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .pageBackground()
-        .pageTitle(shelf ? T("Archiv") : T("Nachrichten"))
+        .pageTitle(box == .trash ? T("Gelöscht") : shelf ? T("Archiv") : T("Nachrichten"))
         .toolbar {
             if closes {
                 HeadItem(.topBarLeading, shift: -10) {
@@ -130,8 +144,20 @@ struct InboxView: View {
             Button(T("Abbrechen"), role: .cancel) {}
             Button(T("Alles gelesen")) { withAnimation(.schifta) { readAll() } }
         } message: { Text(unreadCount == 1 ? T("1 Nachricht ist noch ungelesen.") : T("%d Nachrichten sind noch ungelesen.", unreadCount)) }
+        .confirmationDialog(T("Alle Nachrichten löschen?"), isPresented: $askingDelete, titleVisibility: .visible) {
+            Button(T("Alle löschen"), role: .destructive) { deleteAll() }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Sie liegen danach unter „Gelöscht“ und lassen sich zurückholen.")) }
         .refreshable { await load() }
         .task { await load() }
+        // Die ganze Nachricht in einem eigenen Blatt (Stefan, 02.01.2027). Von dort geht es weiter, zurück oder in den Papierkorb.
+        .sheet(item: $reading) { r in
+            NoteSheet(pack: r.pack, fresh: r.fresh, trashed: box == .trash,
+                      go: { after { go(r.pack.first) } },
+                      reply: { after { replying = r.pack.first } },
+                      delete: { reading = nil; change(box == .trash ? "restore" : "delete", r.pack.all) })
+                .environmentObject(state).fittedSheet()
+        }
         .sheet(item: $replying) { n in
             NoteReplySheet(note: n, to: n.replyTo ?? "") {
                 for i in items.indices where items[i].id == n.id { items[i].repliedAt = "jetzt"; if items[i].readAt == nil { items[i].readAt = "gelesen"; state.inboxUnread = max(0, state.inboxUnread - 1) } }
@@ -144,11 +170,15 @@ struct InboxView: View {
     private var boxMenu: some View {
         Menu {
             if shelf {
-                Button { flip(false) } label: { Label(T("Zurück zu den Nachrichten"), systemImage: "tray") }
+                Button { flip(.inbox) } label: { Label(T("Zurück zu den Nachrichten"), systemImage: "tray") }
+                if box == .trash, !items.isEmpty { Button { restoreAll() } label: { Label(T("Alles zurückholen"), systemImage: "arrow.uturn.backward") } }
+                if box == .archive, !items.isEmpty { Button(role: .destructive) { askingDelete = true } label: { Label(T("Alle löschen"), systemImage: "trash") } }
             } else {
                 if unreadCount > 0 { Button { asking = true } label: { Label(T("Alle gelesen"), systemImage: "envelope.open") } }
                 if items.contains(where: { !$0.isUnread }) { Button { archiveRead() } label: { Label(T("Gelesene archivieren"), systemImage: "archivebox") } }
-                Button { flip(true) } label: { Label(T("Archiv"), systemImage: "tray.full") }
+                if !items.isEmpty { Button(role: .destructive) { askingDelete = true } label: { Label(T("Alle löschen"), systemImage: "trash") } }
+                Button { flip(.archive) } label: { Label(T("Archiv"), systemImage: "tray.full") }
+                Button { flip(.trash) } label: { Label(T("Gelöscht"), systemImage: "trash") }
             }
         } label: { HeadIcon("ellipsis") }
         .menuOrder(.fixed).accessibilityLabel(T("Mehr"))
@@ -239,10 +269,11 @@ struct InboxView: View {
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous))
         .contextMenu { menu(pack) }
 
-        // Antippen heißt gelesen und führt dorthin, wo es weitergeht (NoteRouting.swift).
+        // Antippen heißt gelesen und öffnet die ganze Nachricht in ihrem Blatt; von dort geht es dorthin, wo es weitergeht (NoteRouting.swift).
         Button {
+            Haptics.tap()
+            reading = Reading(pack: pack, fresh: fresh > 0)
             if fresh > 0 { change("read", pack.all) }
-            go(item)
         } label: {
             card
         }
@@ -261,8 +292,11 @@ struct InboxView: View {
             UIPasteboard.general.string = [item.title ?? "", item.body ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
             Haptics.notify(.success)
         } label: { Label(T("Kopieren"), systemImage: "doc.on.doc") }
-        if shelf {
+        if box == .trash {
+            Button { change("restore", pack.all) } label: { Label(T("Zurückholen"), systemImage: "arrow.uturn.backward") }
+        } else if shelf {
             Button { change("unarchive", pack.all) } label: { Label(T("Zurück in den Eingang"), systemImage: "tray.and.arrow.down") }
+            Button(role: .destructive) { change("delete", pack.all) } label: { Label(T("Löschen"), systemImage: "trash") }
         } else {
             if pack.fresh > 0 { Button { change("read", pack.all) } label: { Label(T("Als gelesen markieren"), systemImage: "checkmark") } }
             else { Button { change("unread", [item]) } label: { Label(T("Als ungelesen markieren"), systemImage: "envelope.badge") } }
@@ -270,7 +304,14 @@ struct InboxView: View {
                 Label(item.level == nil ? T("Als wichtig markieren") : T("Markierung entfernen"), systemImage: item.level == nil ? "exclamationmark" : "minus")
             }
             Button { change("archive", pack.all) } label: { Label(T("Archivieren"), systemImage: "archivebox") }
+            Button(role: .destructive) { change("delete", pack.all) } label: { Label(T("Löschen"), systemImage: "trash") }
         }
+    }
+
+    /// Erst geht das Blatt der Nachricht zu, dann passiert das Nächste: zwei Fenster zugleich zeigt das System nicht.
+    private func after(_ next: @escaping () -> Void) {
+        reading = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { next() }
     }
 
     /// Heute und gestern steht der Tag schon darüber: dann genügt die Uhrzeit.
@@ -288,22 +329,22 @@ struct InboxView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { state.open(item) }
     }
 
-    /// Zwischen Eingang und Archiv wechseln.
-    private func flip(_ to: Bool) {
+    /// Zwischen Eingang, Archiv und Gelöscht wechseln.
+    private func flip(_ to: Box) {
         Haptics.tap()
-        withAnimation(.schifta) { shelf = to; items = []; loaded = false }
+        withAnimation(.schifta) { box = to; items = []; loaded = false }
         Task { await load() }
     }
 
     private func load() async {
-        let archive = shelf
-        if !archive, !loaded, let cached = state.api.cached(NotificationsResponse.self, key: "inbox") {
+        let asked = box
+        if asked == .inbox, !loaded, let cached = state.api.cached(NotificationsResponse.self, key: "inbox") {
             items = cached.notifications?.items ?? []
         }
         do {
-            let res: NotificationsResponse = try await state.api.get("api/notifications", query: ["box": archive ? "archive" : "inbox", "limit": "200"], cacheKey: archive ? nil : "inbox")
+            let res: NotificationsResponse = try await state.api.get("api/notifications", query: ["box": asked.rawValue, "limit": "200"], cacheKey: asked == .inbox ? "inbox" : nil)
             // Inzwischen auf die andere Ablage gewechselt: deren Antwort gilt.
-            guard archive == shelf else { return }
+            guard asked == box else { return }
             let fresh = res.notifications?.items ?? []
             if fresh != items { items = fresh }
             state.inboxUnread = res.unread ?? 0
@@ -330,7 +371,8 @@ struct InboxView: View {
     private func change(_ action: String, _ list: [AppNotification]) {
         let ids = Set(list.map(\.id))
         // Sofort zeigen, dann den Server fragen; bei Fehler frisch laden.
-        if action == "archive" || action == "unarchive" {
+        if ["archive", "unarchive", "delete", "restore"].contains(action) {
+            if action == "delete" { Haptics.tap() }
             withAnimation(.schifta) { items.removeAll { ids.contains($0.id) } }
         } else if action == "important" || action == "normal" {
             withAnimation(.schifta) { for i in items.indices where ids.contains(items[i].id) { items[i].level = action == "important" ? "wichtig" : nil } }
@@ -358,6 +400,37 @@ struct InboxView: View {
             do {
                 let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "readAll"])
                 state.inboxUnread = res.unread ?? 0
+            } catch {
+                state.notice = state.handle(error)
+                await load()
+            }
+        }
+    }
+
+    /// Alles aus dieser Ablage in den Papierkorb. Man bleibt auf der Seite, sie ist danach leer.
+    private func deleteAll() {
+        Haptics.notify(.success)
+        let from = box
+        withAnimation(.schifta) { items = [] }
+        Task {
+            do {
+                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "deleteAll", "box": from.rawValue])
+                state.inboxUnread = res.unread ?? 0
+            } catch {
+                state.notice = state.handle(error)
+                await load()
+            }
+        }
+    }
+
+    /// Alles Gelöschte zurück an seinen Ort.
+    private func restoreAll() {
+        Haptics.tap()
+        withAnimation(.schifta) { items = [] }
+        Task {
+            do {
+                let res: NotificationsResponse = try await state.api.request("PATCH", "api/notifications", body: ["action": "restoreAll"])
+                state.inboxUnread = res.unread ?? state.inboxUnread
             } catch {
                 state.notice = state.handle(error)
                 await load()

@@ -15,6 +15,7 @@ import { announceJoin } from "./join-news";
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
 import { companyById, markRemoved, mergeCompany, prepareJoin, wasRemoved } from "./company";
+import { setSiteLead } from "./site-leads";
 import { viewAs } from "./employers";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
@@ -222,6 +223,14 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
       const sites = (now.sites || []).map((s) => (s === site ? { ...s, clientEmail: fresh.email.toLowerCase() } : s));
       await mergeCompany(now, { ...now, sites });
     }
+  }
+
+  // Admin-Einladung aus einem Objekt heraus: die neue Leitung steht gleich an diesem Objekt (lib/site-leads).
+  // Nur eine Zuordnung; der Admin-Zugang selbst kommt aus der Einladung der Inhaberin.
+  if (memberRole === "admin" && personal && invite.site) {
+    const now = (await companyById(company.id)) || company;
+    const lead = setSiteLead(now, { site: invite.site }, mail, true, { email: mail, memberRole: "admin" });
+    if (lead.ok && lead.changed) await mergeCompany(now, { ...now, sites: lead.sites });
   }
 
   if (!invite.usedBy.some((u) => u.email === fresh.email.toLowerCase())) {

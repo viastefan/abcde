@@ -12,6 +12,9 @@ struct NelloShow: Codable, Equatable {
     var items: [Item]?, more: Int?
     var site: String?, day: String?, date: String?, time: String?
     var month: String?, days: [String: Double]?
+    /// Wochenplan zum Freigeben oder Ändern (`kind: "weekplan"`) und Einsätze zum Absagen mit Grund (`kind: "cancel"`), siehe NelloWeekPlan.swift.
+    var plan: NelloPlan? = nil
+    var cancel: NelloCancel? = nil
 }
 
 struct NelloCard: View {

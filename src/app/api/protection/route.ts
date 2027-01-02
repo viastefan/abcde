@@ -5,6 +5,7 @@ import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { answerFix, explainShift, protectionFor } from "@/lib/protection";
 import { recordProtocol, sealOf, type ProtocolKind } from "@/lib/protocol";
+import { selfOnly } from "@/lib/self-view";
 import { currentUser } from "@/lib/session";
 import type { Company } from "@/lib/types";
 import { confirmPaid } from "@/lib/wages";
@@ -20,13 +21,15 @@ const dayDe = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-D
  * einen Hinweis zur eigenen Schicht erklären, einer Korrektur zustimmen oder
  * widersprechen, den Eingang des Lohns bestätigen oder melden, dass er fehlt.
  */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
   if (!me) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Du bist noch in keiner Firma." }, { status: 400 });
-  return NextResponse.json(await protectionFor(company, me, !!(await adminCompanyOf(me))));
+  // Mitarbeitersicht (`?mine=1`): auch die Leitung bekommt nur ihre eigene Seite, keine Verträge und Zeiten des Teams.
+  const leads = !!(await adminCompanyOf(me)), self = selfOnly(req);
+  return NextResponse.json(await protectionFor(company, me, leads && !self, leads && self));
 }
 
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });

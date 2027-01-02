@@ -6,6 +6,9 @@ struct MainTabView: View {
     @EnvironmentObject private var state: AppState
 
     @State private var visited: Set<Int> = [0]
+    /// Eingabe-Seiten machen die Kapsel unten höher (`NelloDesk`): das Ende jeder Seite bekommt dann mehr Luft.
+    @ObservedObject private var desk = NelloDesk.shared
+    @ObservedObject private var power = NelloPower.shared
 
     private var menuWidth: CGFloat { min(310, UIScreen.main.bounds.width * 0.8) }
 
@@ -127,7 +130,7 @@ struct MainTabView: View {
         .toolbar(.hidden, for: .tabBar)
         // Der Platz darunter geht als Wert an jede Seite (`barRoom`, eingelöst in `pageBackground`). Als `safeAreaInset` an der
         // TabView kam er bei den Seiten nie an: das Letzte blieb hinter Suche und Leiste (Stefan, 26.12.2026, 10:10).
-        .environment(\.barRoom, barShown ? (searchShown ? 100 : 66) : 0)
+        .environment(\.barRoom, barShown ? (searchShown ? pillTop + 16 : 66) : 0)
         .overlay(alignment: .bottom) {
             // Im Chat und beim Schreiben einer Mitteilung ist die Leiste weg (Stefan, 26.12.2026: „komme nicht auf den
             // Button, weil er hinter der Fußzeile liegt"): Dort steht unten das Eingabefeld bzw. die Chat-Regeln mit
@@ -137,6 +140,7 @@ struct MainTabView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if searchShown { MiniSearch() } }
         .overlay { if !state.isFree, !state.needsWay { AvenPullHost() } }
+        .modifier(VoiceStartHost())
         .modifier(ClientSheets())
         .overlay { ProfilePanel() }
         .modifier(FaceAskHost())
@@ -147,6 +151,12 @@ struct MainTabView: View {
     private var barShown: Bool { !AppConfig.useSidebar && !state.hideSearch }
     /// Schwebt die Suchtaste über der Leiste? Dann braucht das Ende jeder Seite mehr Luft.
     private var searchShown: Bool { !state.isFree && !state.needsWay && !state.hideSearch }
+    /// Oberkante der Kapsel über dem unteren Rand. Darüber bleiben 16 Punkt frei, damit nie etwas an ihr klebt (Stefan, 02.01.2027:
+    /// „manchmal zu wenig Abstand nach unten zum Container").
+    private var pillTop: CGFloat {
+        let input = desk.slot.map { $0.local || (power.known && power.on) } ?? false
+        return MiniSearch.lift + (input ? MiniSearch.high : MiniSearch.low)
+    }
 
     private var tabItems: [FlatTabBar.Item] {
         switch state.lens {

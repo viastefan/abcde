@@ -43,11 +43,6 @@ struct TimesheetView: View {
 
     private var totalMs: Double { monthShifts.reduce(0) { $0 + $1.netMs() } }
 
-    private var visibleWages: [WageLine] {
-        // Der gezeigte Monat steht schon oben mit Betrag und Stand, unten also nicht noch einmal.
-        wages.filter { $0.amount != nil && $0.status != "ohne-vertrag" && !(earned != nil && $0.month == monthKey) }
-    }
-
     private var monthKey: String { String(Fmt.dayKey(month).prefix(7)) }
 
     private struct Earned { var gross: Double; var rate: Double?; var paidMinutes: Int; var status: String? }
@@ -80,12 +75,17 @@ struct TimesheetView: View {
                     ShiftProtocols()
                 } else if state.lens == .admin, !mine {
                     DayWagesCard()
+                    // Der Stundensatz je Person, so wie er im Vertrag steht, mit dem Weg dorthin.
+                    RatesCard()
                     // Die Zeiten des Teams ließen sich nur über die eigenen Zeiten laden, hier gehört es hin.
                     QuietButton(title: T("Stundenzettel laden"), systemImage: "arrow.down.doc") { showExport = true }
                 } else {
                     monthHead
+                    // Stunden mal Stundenlohn je Woche, als Punkte (Stefan, 02.01.2027: „Stundenlohn mit rein, als Grafik").
+                    if !wageWeeks.isEmpty { wageCard }
                     if monthShifts.isEmpty { empty } else { ForEach(weeks) { week($0) } }
-                    if !visibleWages.isEmpty { pay }
+                    // Wann der Lohn kommt: jeder Monat mit Stand und Farbe. Ersetzt die schlichte Liste „Lohn" darunter.
+                    PayMonthsCard(skipAmountOf: earned != nil ? monthKey : nil).padding(.top, 14)
                 }
                 // Der Stundenzettel selbst steckt schon in der Taste oben.
                 if part == .logs { EmptyView() }
@@ -98,6 +98,8 @@ struct TimesheetView: View {
         }
         .pageBackground()
         .pageTitle(T("Stundenzettel"))
+        // Die Pille unten ist hier Nellos Eingabefeld (Agent C, NelloDesk, 02.01.2027): der Satz füllt „Zeit nachtragen" vor.
+        .nelloInput(T("Sag Nello, wann du gearbeitet hast"), topic: "nachtrag") { _ in NelloDesk.shared.correcting = true }
         .quickLookPreview($pdfURL)
         .sheet(item: $sharing) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
         .sheet(isPresented: $showExport) {
@@ -224,36 +226,76 @@ struct TimesheetView: View {
         .padding(18).cardGround(26)
     }
 
-    private var pay: some View {
-        VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            SectionTitle(text: T("Lohn"))
-            VStack(spacing: 0) {
-                ForEach(visibleWages) { line in
-                    HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(monthTitle(line.month)).font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text(wageStatus(line.status)).font(Typo.small).foregroundStyle(Palette.soft)
-                        }
-                        Spacer(minLength: 8)
-                        Text(T("%@ brutto", Fmt.euro(line.amount ?? 0))).font(Typo.strong).foregroundStyle(Palette.ink)
-                    }
-                    .lineLimit(1).padding(.horizontal, 18).padding(.vertical, 10)
-                }
-            }
-            .padding(.vertical, 4).cardGround(26)
+    // MARK: Lohn als Grafik
+
+    private struct WageWeek: Identifiable { let id: Int; var wage: Double; var open: Double; var minutes: Int }
+    /// Die bezahlten Schichten des Monats nach Kalenderwoche: Betrag, und wie viel davon noch auf die Freigabe wartet.
+    private var wageWeeks: [WageWeek] {
+        guard pricedMonth == month else { return [] }
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = Calendar.current.timeZone
+        var out: [Int: WageWeek] = [:]
+        for r in priced where r.status == "done" && (r.wage ?? 0) > 0 {
+            guard let d = ISODate.parse(r.startAt) else { continue }
+            let n = cal.component(.weekOfYear, from: d)
+            var w = out[n] ?? WageWeek(id: n, wage: 0, open: 0, minutes: 0)
+            w.wage += r.wage ?? 0
+            if r.locked != true { w.open += r.wage ?? 0 }
+            w.minutes += r.minutes + (r.goodwill?.minutes ?? 0)
+            out[n] = w
         }
-        .padding(.top, 14)
+        // Über den Jahreswechsel steht die Woche 52 oder 53 vor der Woche 1.
+        let first = Calendar.current.component(.month, from: month) == 1
+        return out.values.sorted { a, b in
+            let x = first && a.id > 50 ? a.id - 60 : a.id, y = first && b.id > 50 ? b.id - 60 : b.id
+            return x < y
+        }
+    }
+
+    /// Jede Woche eine Spalte aus Punkten: so hoch wie ihr Lohn, hell, was noch nicht freigegeben ist. Darunter der Stundenlohn mit dem
+    /// Weg zum Vertrag, in dem er steht.
+    private var wageCard: some View {
+        let weeks = wageWeeks, open = weeks.reduce(0) { $0 + $1.open }
+        let rates = Set(priced.filter { $0.status == "done" }.compactMap(\.rate))
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("Lohn je Woche")).font(.pt(17, .semibold)).foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                Text(T("Stunden × Stundenlohn")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            DotColumns(columns: weeks.map { w in
+                DotColumns.Column(id: "\(w.id)", label: T("KW %d", w.id), value: w.wage, open: w.open, tone: Palette.calm, top: "\(Int(w.wage.rounded())) €")
+            }, most: 6, dot: 12)
+            if open > 0 {
+                HStack(spacing: 14) {
+                    HStack(spacing: 6) { Circle().fill(Palette.calm).frame(width: 10, height: 10); Text(T("freigegeben")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    HStack(spacing: 6) { Circle().fill(Palette.calm.opacity(0.32)).frame(width: 10, height: 10); Text(T("wartet auf Freigabe")).font(.pt(14, .medium)).foregroundStyle(Palette.soft) }
+                    Spacer(minLength: 0)
+                }
+                .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            NavigationLink { ProtectionView() } label: {
+                HStack(spacing: 8) {
+                    if rates.count == 1, let r = rates.first {
+                        Text(T("%@ je Stunde", Fmt.euro(r))).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                        Text(T("laut Vertrag")).font(.pt(15, .medium)).foregroundStyle(Palette.soft)
+                    } else {
+                        Text(T("Stundenlohn laut Vertrag")).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
+                    }
+                    Spacer(minLength: 0)
+                    Text(T("Vertrag")).font(.pt(15, .semibold)).foregroundStyle(Palette.smallKeyGlyph).padding(.horizontal, 14).frame(height: 36).background(Palette.smallKey, in: Capsule())
+                }
+                .lineLimit(1).minimumScaleFactor(0.8).contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading).cardGround(26).environment(\.onCard, true)
     }
 
     /// Die letzten zwölf Monate, der jetzige rechts.
     private var months: [Date] {
         let now = TimesheetView.startOfMonth(Date())
         return (0..<12).reversed().compactMap { Calendar.current.date(byAdding: .month, value: -$0, to: now) }
-    }
-
-    private func monthTitle(_ key: String) -> String {
-        guard let date = Fmt.date(fromDayKey: key + "-01") else { return key }
-        return Fmt.month(date)
     }
 
     private func wageStatus(_ status: String?) -> String {

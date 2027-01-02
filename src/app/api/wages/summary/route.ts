@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser } from "@/lib/company";
 import { listBonuses } from "@/lib/game";
 import { payrollMonth } from "@/lib/payroll";
+import { selfOnly } from "@/lib/self-view";
 import { currentUser } from "@/lib/session";
 import { lastMonths } from "@/lib/wages";
 
@@ -11,8 +12,9 @@ import { lastMonths } from "@/lib/wages";
  * Leitung: alle Personen der Firma mit Aufschlüsselung (Grundlohn,
  * Nacht-, Sonntags- und Feiertagszuschlag). Alle anderen: nur die eigene
  * Zeile. Gerechnet wird wie im Lohn-Export: nur freigegebene Schichten.
+ * Mit `?mine=1` (Mitarbeitersicht, lib/self-view.ts) bekommt auch die Leitung nur ihre eigene Zeile.
  */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Bitte melde dich neu an." }, { status: 401 });
   const me = await findUser(session.email);
@@ -20,12 +22,13 @@ export async function GET() {
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ rows: [], month: lastMonths(1)[0], role: "member" });
   const admin = await adminCompanyOf(me);
+  const all = Boolean(admin) && !selfOnly(req);
   const month = lastMonths(1)[0];
   const { rows, settings } = await payrollMonth(admin || company, me, month);
   const bonuses = (await listBonuses((admin || company).id)).filter((b) => b.month === month);
-  const pick = admin ? rows : rows.filter((r) => r.email.toLowerCase() === me.email.toLowerCase());
+  const pick = all ? rows : rows.filter((r) => r.email.toLowerCase() === me.email.toLowerCase());
   return NextResponse.json({
-    role: admin ? "lead" : "member",
+    role: all ? "lead" : "member",
     month,
     settings: { nightPct: settings.nightPct, sundayPct: settings.sundayPct, holidayPct: settings.holidayPct, nightFrom: settings.nightFrom, nightTo: settings.nightTo },
     rows: pick.map((r) => {

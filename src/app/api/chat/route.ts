@@ -5,11 +5,12 @@ import { NextResponse } from "next/server";
 import { chatPath, convoKey, listCompanyMessages, listConversation, markRoomRead, ROOM, roomKey, roomReads } from "@/lib/chat";
 import { chatContext, partner, roomList } from "@/lib/chat-people";
 import { isClientOf } from "@/lib/client-gate";
-import { ownFiles, previewOf } from "@/lib/chat-files";
+import { dropFile, ownFiles, previewOf } from "@/lib/chat-files";
+import { EDIT_MS, markOf, RETRACT_MS } from "@/lib/chat-mark";
 import { createAnnouncement } from "@/lib/announcements";
-import { saveCompanyProfile } from "@/lib/company";
+import { leadsCompany, saveCompanyProfile } from "@/lib/company";
 import { chatSettings, talkStop } from "@/lib/chat-safety";
-import { notificationPath, notifyUser, settleNotices } from "@/lib/notify";
+import { listNotifications, notificationPath, notifyUser, settleNotices } from "@/lib/notify";
 import { getJson, putJson, updateJson } from "@/lib/store";
 import type { AppNotification, ChatEffect, ChatMessage } from "@/lib/types";
 
@@ -111,7 +112,9 @@ export async function POST(req: Request) {
   const place = body.place && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : undefined;
   if (!text && !files.length && !place) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
   const effect = EFFECTS.find((e) => e === body.effect);
-  const extra = { ...(files.length ? { files } : {}), ...(place ? { place } : {}), ...(effect ? { effect } : {}) };
+  // Geht es um einen geänderten Einsatz, trägt die Nachricht die kleine Marke „Termin geändert" (feste Regeln, lib/chat-mark.ts).
+  const mark = markOf(text);
+  const extra = { ...(files.length ? { files } : {}), ...(place ? { place } : {}), ...(effect ? { effect } : {}), ...(mark ? { mark } : {}) };
   const short = previewOf({ body: text, ...extra });
   // Team-Rundnachricht (Bündel 12, nur Admins): geht als Hinweis an alle
   // Mitglieder — sichtbar in Hinweise + Chat-Badges der Empfänger.
@@ -225,7 +228,8 @@ export async function PATCH(req: Request) {
   const body = await req.json().catch(() => ({}));
   // Gruppen bekommen einen eigenen Namen, z. B. je Projekt (Stefan, 26.12.2026, 11:00). Leer heißt: wieder der Name des Objekts.
   if (body.action === "name") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Gruppen benennt nur die Leitung." }, { status: 403 });
+    // Nur wer die Firma führt (Inhaberin oder Admin), nie allein nach der Rolle im Konto (AGENTS.md, Konten und Rechte).
+    if (!leadsCompany(me, company)) return NextResponse.json({ error: "Gruppen benennt nur die Leitung." }, { status: 403 });
     const room = (await roomList({ people: ctx.people, me, company })).find((r) => r.email === String(body.with || ""));
     if (!room) return NextResponse.json({ error: "Diese Gruppe gibt es nicht oder du bist nicht dabei." }, { status: 404 });
     const name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -234,6 +238,8 @@ export async function PATCH(req: Request) {
     await saveCompanyProfile(company, { roomNames: names });
     return NextResponse.json({ ok: true, name: name || room.site || company.name });
   }
+  // Eigene Nachricht ändern oder zurückziehen (Stefan, 02.01.2027).
+  if (body.action === "edit" || body.action === "retract") return ownMessage(ctx, company, me, body);
   if (String(body.action || "") !== "read") {
     return NextResponse.json({ error: "Das hat nicht geklappt. Bitte aktualisiere die App und versuche es noch einmal." }, { status: 400 });
   }
@@ -258,4 +264,82 @@ export async function PATCH(req: Request) {
     }
   }
   return NextResponse.json({ ok: true, marked });
+}
+
+type Ctx = Exclude<Awaited<ReturnType<typeof chatContext>>, { error: unknown }>;
+
+/**
+ * Eigene Nachricht ändern (`edit`, nur Text, 15 Minuten lang) oder zurückziehen (`retract`, 24 Stunden lang).
+ * Nur die Person selbst, nur im eigenen Gespräch, nie eine von der Leitung entfernte. Geändert steht klein „bearbeitet" dabei,
+ * zurückgezogen bleibt die Blase als „Nachricht zurückgezogen" stehen: niemand soll sich fragen, ob da etwas war.
+ */
+async function ownMessage(ctx: Ctx, company: NonNullable<Ctx["company"]>, me: Ctx["me"], body: Record<string, unknown>) {
+  const withWhom = String(body.with || "");
+  const id = String(body.id || "");
+  if (!/^[\w-]{1,64}$/.test(id)) return NextResponse.json({ error: "Nachricht fehlt." }, { status: 400 });
+  const mine = me.email.toLowerCase();
+  const room = withWhom.startsWith(ROOM);
+  let key: string;
+  if (room) {
+    const hit = (await roomList({ people: ctx.people, me, company })).find((r) => r.email === withWhom);
+    if (!hit) return NextResponse.json({ error: "Diese Gruppe gibt es nicht oder du bist nicht dabei." }, { status: 404 });
+    key = roomKey(withWhom);
+  } else {
+    const person = partner(ctx, withWhom);
+    if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
+    key = convoKey(mine, person.email);
+  }
+  const path = chatPath(company.id, key, id);
+  const before = await getJson<ChatMessage>(path).catch(() => null);
+  if (!before) return NextResponse.json({ error: "Diese Nachricht gibt es nicht mehr." }, { status: 404 });
+  if (before.fromEmail !== mine) return NextResponse.json({ error: "Das ist nicht deine Nachricht." }, { status: 403 });
+  if (before.removedAt || before.retractedAt) return NextResponse.json({ error: "Diese Nachricht gibt es nicht mehr." }, { status: 409 });
+  const age = Date.now() - Date.parse(before.createdAt);
+  const now = new Date().toISOString();
+  const others = room ? (await roomList({ people: ctx.people, me, company })).find((r) => r.email === withWhom)?.members?.map((m) => m.email).filter((e) => e !== mine) || [] : [before.toEmail];
+  const oldShort = previewOf(before).slice(0, 139);
+  /** Der alte Wortlaut steht sonst noch in den Mitteilungen der anderen (und auf „Heute"). */
+  const rewrite = async (text: string) => {
+    await Promise.all(others.map(async (email) => {
+      for (const n of await listNotifications(email)) {
+        const same = n.ref?.type === "chat" ? n.ref.id === id : n.kind === "chat.message" && Math.abs(Date.parse(n.createdAt) - Date.parse(before.createdAt)) < 60_000 && n.body.startsWith(oldShort);
+        if (same) await updateJson<AppNotification>(notificationPath(email, n.id), (cur) => (cur ? { ...cur, body: text.length > 140 ? `${text.slice(0, 140)}…` : text } : undefined));
+      }
+    })).catch(() => undefined);
+  };
+
+  if (body.action === "edit") {
+    const text = typeof body.body === "string" ? body.body.trim().slice(0, 2000) : "";
+    if (!text) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
+    if (!before.body) return NextResponse.json({ error: "Nur Text lässt sich ändern." }, { status: 400 });
+    if (age > EDIT_MS) return NextResponse.json({ error: "Ändern geht nur in den ersten 15 Minuten.", reason: "too-late" }, { status: 409 });
+    if (text === before.body) return NextResponse.json({ message: before });
+    const mark = markOf(text);
+    const message = await updateJson<ChatMessage>(path, (cur) => {
+      if (!cur || cur.removedAt || cur.retractedAt) return undefined;
+      const { mark: _m, ...rest } = cur;
+      void _m;
+      return { ...rest, body: text, editedAt: now, ...(mark ? { mark } : {}) };
+    });
+    await rewrite(text);
+    return NextResponse.json({ message });
+  }
+
+  if (age > RETRACT_MS) return NextResponse.json({ error: "Zurückziehen geht nur am ersten Tag.", reason: "too-late" }, { status: 409 });
+  let files: string[] = [];
+  const message = await updateJson<ChatMessage>(path, (cur) => {
+    if (!cur || cur.removedAt || cur.retractedAt) return undefined;
+    files = (cur.files || []).map((f) => f.id);
+    const { files: _f, place: _p, effect: _e, mark: _m, replyTo: _r, editedAt: _d, ...rest } = cur;
+    void _f; void _p; void _e; void _m; void _r; void _d;
+    // `removedAt` dazu: Web und Android zeigen damit schon heute eine ruhige Blase statt einer leeren, das iPhone liest `retractedAt`.
+    return { ...rest, body: "", retractedAt: now, removedAt: now };
+  });
+  for (const f of files) await dropFile(company.id, f).catch(() => undefined);
+  // Auch in den Antworten darauf stand der Wortlaut noch als Zitat.
+  for (const m of await listConversation(company.id, key)) {
+    if (m.replyTo?.id === id) await updateJson<ChatMessage>(chatPath(company.id, key, m.id), (cur) => (cur?.replyTo ? { ...cur, replyTo: { ...cur.replyTo, text: "Nachricht zurückgezogen" } } : undefined)).catch(() => undefined);
+  }
+  await rewrite("Nachricht zurückgezogen");
+  return NextResponse.json({ message });
 }

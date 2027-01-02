@@ -33,7 +33,17 @@ enum RoomPriority {
     static func glyph(_ i: Int) -> Color { i == 0 ? .white : Palette.ink }
     static func hex(_ i: Int) -> UInt32 { colors[min(i, 5)] }
     static func color(_ i: Int) -> Color { Palette.calm.opacity(force[min(max(i, 0), 5)]) }
+    /// Der Kreis einer Aufgabe in der Kraft ihrer Dringlichkeit: das Erste volles Blau, danach heller, ab dem Vierten ruhiges Grau.
+    static func ring(_ i: Int) -> Color { i <= 0 ? Palette.calm : i == 1 ? Palette.calm.opacity(0.6) : i == 2 ? Palette.calm.opacity(0.36) : Palette.faint.opacity(0.42) }
     static func letter(_ i: Int) -> String { ["A", "B", "C", "D", "E", "F"][min(i, 5)] }
+}
+
+/// „Zuerst": die eine Marke an dem, womit angefangen wird. Ersetzt die Buchstaben an Aufgaben und auf „Heute" (Stefan, 02.01.2027).
+struct FirstTag: View {
+    var body: some View {
+        Text(T("Zuerst")).font(.pt(14, .semibold)).foregroundStyle(Palette.calm).lineLimit(1).fixedSize()
+            .padding(.horizontal, 9).frame(height: 24).background(Palette.calm.opacity(0.12), in: Capsule())
+    }
 }
 
 struct PrioTag: View {
@@ -901,7 +911,9 @@ struct RoomChips: View {
         Button { Haptics.tap(); open = true } label: {
             HStack(spacing: 12) {
                 if let first = list.first {
-                    PrioTag(index: first.index, size: 34)
+                    // Kein Buchstabe: ein ruhiges Raum-Zeichen, die Zeile darunter sagt „Zuerst".
+                    Image(systemName: "door.left.hand.open").font(.mark(15, .semibold)).foregroundStyle(Palette.calm)
+                        .frame(width: 34, height: 34).background(Palette.calm.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                     // Zwei klare Zeilen statt einer langen (Stefan, 01.01.2027, 14:16: „übersichtlicher, auch Behandlungsräume, Prioritäten").
                     VStack(alignment: .leading, spacing: 1) {
                         Text(first.name).font(.pt(17, .semibold)).tracking(-0.2).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
@@ -962,13 +974,12 @@ struct FirstRooms: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(T("Zuerst dran") + ": " + rooms.map(\.name).joined(separator: ", ")).accessibilityAddTraits(.isButton)
     }
     private func line(_ n: Int) -> some View {
-        HStack(spacing: 14) {
-            ForEach(rooms.prefix(n)) { r in
-                HStack(spacing: 7) {
-                    PrioTag(index: r.index, size: 24)
-                    Text(r.name).font(.pt(15, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
-                }
-                .fixedSize(horizontal: n > 1, vertical: false)
+        // „Zuerst Behandlungsraum 1, dann WC": Worte statt Buchstaben.
+        HStack(spacing: 8) {
+            FirstTag()
+            ForEach(Array(rooms.prefix(n).enumerated()), id: \.element.id) { i, r in
+                Text(i == 0 ? r.name : T("dann %@", r.name)).font(.pt(15, .medium)).foregroundStyle(i == 0 ? Palette.ink : Palette.soft).lineLimit(1)
+                    .fixedSize(horizontal: n > 1, vertical: false)
             }
         }
     }

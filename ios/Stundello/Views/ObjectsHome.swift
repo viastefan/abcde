@@ -37,6 +37,9 @@ struct ObjectRow: Decodable, Identifiable, Hashable {
     var crew: [ObjPerson]?
     var liveNow: [ObjPerson]?
     var deadline: ObjDeadline?
+    /// Zwei Sätze der Leitungs-Übersicht („Hier arbeitet Anna Mo bis Fr ab 06:00.") und wann zuletzt etwas geschah.
+    var summary: [String]? = nil
+    var lastActivity: String? = nil
 
     var weekHours: Double { ((weekMs ?? 0) / 3_600_000 * 10).rounded() / 10 }
 }
@@ -275,6 +278,149 @@ struct ObjectCardView: View {
         return w
     }
 
+}
+
+// MARK: - Karte in der Liste „Objekte"
+
+/// Ein Objekt in der Liste (Stefan, 02.01.2027: „sieht schlecht aus, wenn nur der Titel drin steht. Mehr rein, mit Logik, auch im
+/// Putzkonto"). Oben der Name in einer Zeile über die ganze Breite, nie abgeschnitten; daneben, wer gerade da ist. Darunter Bild,
+/// Adresse und was zählt: der nächste Einsatz (Tag, Zeit, in der Leitungssicht wer), offene Aufgaben, Reinigungsart mit Rhythmus,
+/// letzter Besuch. Die Karte ist so hoch wie ihr Inhalt, nicht mehr fest 156.
+/// In der Mitarbeitersicht steht nur Eigenes da: mein nächster Einsatz, meine Aufgaben, mein letzter Besuch, nie der Plan anderer.
+struct SiteListCard: View {
+    @EnvironmentObject private var state: AppState
+    let name: String
+    let address: String?
+    var imageUrl: String? = nil
+    /// Was die Leitung vom Server über das Objekt weiß (`GET /api/objects`); in der Mitarbeitersicht leer.
+    var row: ObjectRow? = nil
+    /// Reinigungsart und Rhythmus, z. B. „Unterhaltsreinigung, täglich" (`GET /api/onsite`, einmal geladen und gemerkt).
+    @State private var service: String?
+
+    private var lead: Bool { state.lens == .admin }
+    private var key: String { name.trimmingCharacters(in: .whitespaces).lowercased() }
+    private var mail: String { (state.me?.email ?? "").lowercased() }
+    private var spot: CLLocationCoordinate2D? { state.sites.first { $0.name.lowercased() == key }?.spot }
+
+    /// Der nächste Einsatz hier. Fremde Einsätze zählen nur in der Leitungssicht.
+    private var next: ScheduleEntry? {
+        let today = Fmt.dayKey(Date()), now = Fmt.time(Date())
+        let list = state.schedule.filter { e in
+            guard e.place(state.sites).lowercased() == key, let d = e.date, d >= today else { return false }
+            if !lead, let who = e.userEmail, who.lowercased() != mail { return false }
+            if d == today, let end = e.endTime, !end.isEmpty, end < now { return false }
+            return true
+        }
+        return list.min { a, b in (a.date ?? "", a.startTime ?? "") < (b.date ?? "", b.startTime ?? "") }
+    }
+    private var nextLine: String? {
+        guard let e = next, let key = e.date, let d = Fmt.date(fromDayKey: key) else { return nil }
+        let cal = Calendar.current
+        let day = cal.isDateInToday(d) ? T("Heute") : cal.isDateInTomorrow(d) ? T("Morgen") : Fmt.dayShort(d)
+        var parts = [day]
+        if !e.timeRange.isEmpty { parts.append(e.timeRange) }
+        // Wer: nur in der Leitungssicht und nur, wenn es nicht der eigene Einsatz ist.
+        if lead, let who = e.userEmail, who.lowercased() != mail {
+            let full = state.company?.members?.items.first { $0.email.lowercased() == who.lowercased() }?.displayName ?? ""
+            if let first = full.components(separatedBy: " ").first, !first.isEmpty { parts.append(first) }
+        }
+        return parts.joined(separator: ", ")
+    }
+    /// Offene Aufgaben: bei der Leitung die des Objekts, sonst nur die eigenen.
+    private var open: Int {
+        if lead, let n = row?.openTasks { return n }
+        return state.tasks.filter { t in
+            let who = (t.forEmail ?? "").lowercased()
+            return (t.siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased() == key && t.needsWork && (who.isEmpty || who == mail)
+        }.count
+    }
+    /// Letzter Besuch: die eigene letzte beendete Schicht hier, bei der Leitung das Letzte, was am Objekt geschah.
+    private var last: String? {
+        let own = state.shifts.filter { $0.isDone && ($0.label ?? "").trimmingCharacters(in: .whitespaces).lowercased() == key }.compactMap(\.startDate).max()
+        let seen = lead ? (ISODate.parse(row?.lastActivity) ?? Fmt.date(fromDayKey: row?.lastActivity.map { String($0.prefix(10)) })) : nil
+        guard let d = [own, seen].compactMap({ $0 }).max() else { return nil }
+        let cal = Calendar.current
+        return cal.isDateInToday(d) ? T("Zuletzt heute") : cal.isDateInYesterday(d) ? T("Zuletzt gestern") : T("Zuletzt am %@", Fmt.dayMonth(d))
+    }
+    private var here: [HereNow.Who] {
+        let known = HereNow.people(name, state, known: row?.liveNow ?? [])
+        if !known.isEmpty || lead { return known }
+        // In der Mitarbeitersicht weiß die App nur von der eigenen laufenden Schicht.
+        if let a = state.activeShift, (a.label ?? "").trimmingCharacters(in: .whitespaces).lowercased() == key {
+            return [HereNow.Who(name: state.me?.name ?? "", email: state.me?.email ?? "", photo: nil, since: a.startAt, paused: a.isPaused)]
+        }
+        return []
+    }
+
+    var body: some View {
+        let crew = lead ? row?.crew ?? [] : []
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
+                // Eine Zeile, nie abgeschnitten: wird es eng, wird die Schrift etwas kleiner.
+                Text(name).font(Typo.section).tracking(-0.3).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let p = here.first {
+                    HStack(spacing: 6) {
+                        LiveDot(size: 8)
+                        Text(here.count > 1 ? T("%d sind da", here.count) : p.email.lowercased() == mail ? T("Du bist da") : T("%@ ist da", p.name.components(separatedBy: " ").first ?? p.name))
+                            .font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                    .fixedSize()
+                }
+            }
+            HStack(alignment: .top, spacing: 14) {
+                PlaceImage(name: name, imageUrl: imageUrl, coordinate: spot, size: CGSize(width: 300, height: 300), address: address)
+                    .frame(width: 92, height: 92).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                VStack(alignment: .leading, spacing: 6) {
+                    // Straße und Ort untereinander, nichts abgeschnitten.
+                    if let a = address, !a.isEmpty {
+                        Text(a.replacingOccurrences(of: ", ", with: "\n", range: a.range(of: ", "))).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(2).lineSpacing(1).multilineTextAlignment(.leading)
+                    } else if lead {
+                        Text(T("Adresse fehlt")).font(.pt(15, .medium)).foregroundStyle(Palette.faint)
+                    }
+                    if let n = nextLine { fact("calendar", n, strong: true) }
+                    else if lead, let line = row?.summary?.first, !line.isEmpty { fact("calendar", line) }
+                    else { fact("calendar", lead ? T("Noch niemand eingeteilt") : T("Kein Einsatz geplant"), faint: true) }
+                    if open > 0 { fact("checklist", open == 1 ? T("1 Aufgabe offen") : T("%d Aufgaben offen", open)) }
+                    if let s = service { fact("repeat", s) }
+                    if let l = last { fact("clock.arrow.circlepath", l) }
+                    if !crew.isEmpty {
+                        HStack(spacing: -7) { ForEach(crew.prefix(4)) { p in Avatar(name: p.name, size: 26, email: p.email, url: p.avatarUrl, opens: false, live: false) } }.padding(.top, 2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardGround(28).contentShape(Rectangle())
+        .task(id: key) { await loadService() }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Eine Zeile mit kleinem Zeichen davor, immer einzeilig.
+    private func fact(_ symbol: String, _ text: String, strong: Bool = false, faint: Bool = false) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.mark(13, .semibold)).foregroundStyle(faint ? Palette.faint : Palette.soft).frame(width: 18)
+            Text(text).font(.pt(15, strong ? .semibold : .medium)).foregroundStyle(faint ? Palette.faint : strong ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+
+    private static let services: [String: String] = ["unterhalt": "Unterhaltsreinigung", "grund": "Grundreinigung", "fenster": "Fensterreinigung", "treppenhaus": "Treppenhaus", "sanitaer": "Sanitärreinigung",
+                                                     "praxis": "Praxis und Hygiene", "kueche": "Küche und Gastro", "teppich": "Teppich und Polster", "bau": "Bauendreinigung", "fassade": "Fassade und Photovoltaik",
+                                                     "aussen": "Außen und Winterdienst", "sonder": "Sonderreinigung"]
+
+    /// Reinigungsart mit Rhythmus. Erst der Merkzettel; nur wenn es ihn für dieses Objekt noch nicht gibt, fragt die Karte einmal nach.
+    private func loadService() async {
+        let cacheKey = "vorort-" + name.lowercased()
+        var data = state.api.cached(OnSiteResponse.self, key: cacheKey)
+        if data == nil, let fresh: OnSiteResponse = try? await state.api.get("api/onsite", query: ["site": name], cacheKey: cacheKey) { data = fresh }
+        guard let first = data?.onsite.services?.items.first else { return }
+        let kind = Self.services[first.id].map { T($0) } ?? ""
+        let rhythm = (first.rhythm ?? "").trimmingCharacters(in: .whitespaces)
+        let line = [kind, rhythm.isEmpty ? "" : (kind.isEmpty ? rhythm : rhythm.lowercased())].filter { !$0.isEmpty }.joined(separator: ", ")
+        if !line.isEmpty { service = line }
+    }
 }
 
 // MARK: - Objekt-Akte
@@ -526,17 +672,14 @@ struct ShiftMapPreview: View {
             if line != nil || onRoute != nil || onPlace != nil {
                 HStack(spacing: 10) {
                     if let line {
-                        // Adresse und Entfernung untereinander, nichts liegt mehr auf der Karte (26.12.2026, 23:22).
-                        VStack(alignment: .leading, spacing: 1) {
-                            // Passt die Adresse nicht in eine Zeile, stehen Straße und Ort untereinander, statt mit „…" zu enden (28.12.2026).
-                            ViewThatFits(in: .horizontal) {
-                                Text(line).lineLimit(1)
-                                VStack(alignment: .leading, spacing: 1) { ForEach(Array(line.components(separatedBy: ", ").enumerated()), id: \.offset) { Text($0.element).lineLimit(1).minimumScaleFactor(0.8) } }
-                            }
-                            .font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                            if let dist = distance { Text(dist.text).font(.pt(14, .medium)).foregroundStyle(Palette.soft).transition(.opacity) }
+                        // Immer höchstens zwei ruhige Zeilen (Stefan, 02.01.2027, 00:53: „anders machen, passt nicht rein"): oben die Straße,
+                        // darunter leise Ort und Entfernung. Drei Zeilen neben der Route waren zu viel für den Fuß.
+                        let parts = line.components(separatedBy: ", ")
+                        let under = [parts.count > 1 ? parts.dropFirst().joined(separator: ", ") : "", distance?.text ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(parts.first ?? line).font(.pt(15, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            if !under.isEmpty { Text(under).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.opacity) }
                         }
-                        .lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     if let onRoute { routeKey(onRoute) }

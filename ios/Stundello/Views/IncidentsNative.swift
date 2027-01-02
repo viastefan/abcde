@@ -97,6 +97,8 @@ struct IncidentsNativeView: View {
         .sheet(item: $reporting, onDismiss: { Task { await load() } }) { r in IncidentReportSheet(start: r.id).fittedSheet() }
         .sheet(item: $shown, onDismiss: { Task { await load() } }) { i in IncidentDetailSheet(item: i, lead: lead).fittedSheet() }
         .task { await load() }
+        // Die Pille unten nimmt den Satz entgegen (NelloDesk, 02.01.2027). Unfälle bleiben auf dem Gerät: nur Diktat, kein Modell.
+        .nelloInput(T("Sprich oder schreib, was passiert ist"), topic: "unfall", field: "description") { _ in reporting = Report(id: "unfall") }
     }
 
     private func load() async {

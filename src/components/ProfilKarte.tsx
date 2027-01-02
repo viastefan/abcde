@@ -53,11 +53,14 @@ export default function ProfilKarte({ card, name, avatarUrl, look, children }: {
         </h2>
         <p>{card ? `${t(`pf.role.${card.role}`)} · ${card.company}` : "\u00a0"}</p>
         {card?.about && <p className="pk2-about">{card.about}</p>}
-        <dl>
-          <div><dt>{card ? `${hours} h` : "–"}</dt><dd>{t("pk.month")}</dd></div>
-          {card?.stars ? <div><dt><span aria-hidden>★ </span>{card.stars.toLocaleString(locale)}</dt><dd>{t("pk.rating")}</dd></div> : <div><dt>{card ? card.shifts : "–"}</dt><dd>{t("pk.shifts")}</dd></div>}
-          <div><dt>{since}</dt><dd>{t("pk.since")}</dd></div>
-        </dl>
+        {/* Arbeitszahlen anderer gibt der Server nur der Leitung (stats: false = nur Nullen): dann stehen sie nicht da. */}
+        {(card as { stats?: boolean } | null)?.stats !== false && (
+          <dl>
+            <div><dt>{card ? `${hours} h` : "–"}</dt><dd>{t("pk.month")}</dd></div>
+            {card?.stars ? <div><dt><span aria-hidden>★ </span>{card.stars.toLocaleString(locale)}</dt><dd>{t("pk.rating")}</dd></div> : <div><dt>{card ? card.shifts : "–"}</dt><dd>{t("pk.shifts")}</dd></div>}
+            <div><dt>{since}</dt><dd>{t("pk.since")}</dd></div>
+          </dl>
+        )}
         {children && <div className="pk2-do">{children}</div>}
       </div>
     </article>

@@ -17,6 +17,8 @@ import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
 import { MCP_INSTRUCTIONS, MCP_PROMPTS, mcpPrompt } from "@/lib/mcp/anleitung";
 import { clientFromToken, clientRpc } from "@/lib/mcp/kunde";
 import { addWish, kiModes } from "@/lib/ki-freigabe";
+import { KI_GROUP_TITLES } from "@/lib/ki-rechte";
+import { kiStop } from "@/lib/ki-rechte-store";
 import { recordProtocol, shortChecksum } from "@/lib/protocol";
 
 type RpcRequest = {
@@ -139,6 +141,14 @@ export async function POST(req: Request) {
         params?.arguments && typeof params.arguments === "object"
           ? (params.arguments as Record<string, unknown>)
           : {};
+      // Was diese KI darf, stellt die Person in der App ein (lib/ki-rechte, 02.01.2027). Ausgeschaltetes wird hier abgelehnt.
+      const stop = MCP_TOOLS.some((t) => t.name === name) ? await kiStop(ctx.company.id, token.userEmail, client.key, name, READ_ONLY_TOOLS.has(name)) : null;
+      if (stop) {
+        return rpcResult(id, {
+          content: [{ type: "text", text: JSON.stringify({ status: "nicht_erlaubt", bereich: KI_GROUP_TITLES[stop], hinweis: "Die Person hat diesen Bereich für dich in Stundello ausgeschaltet (Mehr, Nello und Sprachmodell). Nichts wurde gelesen oder geändert. Sag ihr das in einem Satz." }) }],
+          isError: true,
+        });
+      }
       // „Erst freigeben" eingestellt: der Wunsch wartet in der App, ausgeführt wird hier nichts (lib/ki-freigabe).
       if (name !== "schifta_report" && !READ_ONLY_TOOLS.has(name) && MCP_TOOLS.some((t) => t.name === name) && (await kiModes(ctx.company.id, token.userEmail)).effective === "freigabe") {
         const pinned = await pinAction(ctx, name, args);

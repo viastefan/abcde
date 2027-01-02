@@ -25,6 +25,8 @@ struct ProfileCardData: Decodable, Equatable {
     var sites: Int?
     /// Gewählte Farbwelt der Karte (CardLook).
     var cardLook: String?
+    /// Der Server hat Arbeitszahlen mitgegeben (eigene Karte oder Blick der Leitung). false: es sind nur Nullen, also nicht zeigen.
+    var stats: Bool?
 }
 
 /// Profilkarte (Stefan, 17.12.2026): so sieht jedes Profil aus, Mitarbeit wie Leitung: Bild, Name, Rolle, Firma und drei
@@ -48,6 +50,11 @@ struct ProfileCard<Actions: View>: View {
     @State private var counted = false
     @State private var failed = false
     private var mine: Bool { email == nil || email?.lowercased() == state.me?.email.lowercased() }
+
+    /// Stunden, Schichten, „im Einsatz" und „dabei seit" einer anderen Person sieht nur, wer die Firma führt und gerade die Ansicht der
+    /// Leitung gewählt hat (Stefan, 02.01.2027: was andere im Team arbeiten, geht eine Kraft nichts an). Die eigene Karte bleibt ganz.
+    /// Der Server hält dieselbe Regel (`api/profile/card`, `stats`).
+    private var numbers: Bool { mine || (state.lens == .admin && card?.stats != false) }
 
     private var shown: String { card?.name ?? name }
     private var leads: Bool { card.map { $0.role != "worker" } ?? false }
@@ -90,7 +97,7 @@ struct ProfileCard<Actions: View>: View {
             }
             .padding(.top, 14)
             Text(roleLine).font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85).padding(.top, 2)
-            if card?.working == true {
+            if card?.working == true, numbers {
                 HStack(spacing: 8) {
                     LiveDot(size: 8)
                     Text(T("Im Einsatz")).font(.pt(14, .semibold)).foregroundStyle(Palette.ink)
@@ -100,19 +107,22 @@ struct ProfileCard<Actions: View>: View {
             if let about = card?.about, !about.isEmpty {
                 Text(about).font(.pt(16, .medium)).foregroundStyle(Palette.ink).lineLimit(3).padding(.top, 12).padding(.horizontal, 8)
             }
-            HStack(spacing: 8) {
-                if card?.client == true {
-                    stat(card?.sites.map { "\($0)" } ?? "–", T("Objekte"))
-                } else if !mine, state.lens == .client {
-                    // Auftraggeber sehen keine Arbeitszahlen; Nullen wären falsch.
-                } else {
-                    stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
-                    if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
-                    else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+            if numbers {
+                HStack(spacing: 8) {
+                    if card?.client == true {
+                        stat(card?.sites.map { "\($0)" } ?? "–", T("Objekte"))
+                    } else {
+                        stat(card.map { "\($0.monthMinutes / 60) h" } ?? "–", T("Dieser Monat"))
+                        if let stars = card?.stars { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }
+                        else { stat(card.map { "\($0.shifts)" } ?? "–", T("Schichten")) }
+                    }
+                    stat(since, T("Dabei seit"))
                 }
-                stat(since, T("Dabei seit"))
+                .padding(.top, 20)
+            } else if let stars = card?.stars {
+                // Die Bewertung hat die Person selbst auf ihre Karte gestellt: die darf jeder sehen.
+                HStack(spacing: 8) { stat("★ " + stars.formatted(.number.precision(.fractionLength(1))), T("Bewertung")) }.padding(.top, 20)
             }
-            .padding(.top, 20)
             // Punkte und Erfolge der eigenen Karte: die Zahl zählt hoch, die Erfolge leuchten nacheinander auf (Stefan, 30.12.2026, 20:06).
             if mine, let g = game, g.enabled != false { prizes(g).padding(.top, 8).transition(.opacity) }
             // Ohne Antwort des Servers stehen oben nur Striche: sagen, woran es liegt, und noch einmal versuchen lassen.
@@ -239,6 +249,12 @@ struct PersonProfileView: View {
     @State private var ending = false
     @State private var ended = false
 
+    /// Objekte, die ich sehe und an denen diese Person als Leitung eingetragen ist.
+    private var leadSites: [String] {
+        let mail = member.email.lowercased()
+        return state.sites.filter { ($0.leads ?? []).contains { $0.lowercased() == mail } }.map(\.name)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
@@ -253,9 +269,25 @@ struct PersonProfileView: View {
                         Button { openURL(url) } label: { ProfileCardKey(symbol: "phone") }
                             .buttonStyle(PressStyle()).accessibilityLabel(T("Anrufen"))
                     }
+                    // Die Adresse kennt im Team ohnehin jeder (Chat, Teamliste): so ist die Leitung mit einem Tipp erreichbar.
+                    if let url = URL(string: "mailto:" + member.email) {
+                        Button { openURL(url) } label: { ProfileCardKey(symbol: "envelope") }
+                            .buttonStyle(PressStyle()).accessibilityLabel(T("E-Mail"))
+                    }
                 }
                 .padding(18)
                 .cardGround(28).environment(\.onCard, true)
+                // An welchen meiner Objekte diese Person Ansprechperson ist (Leitung am Objekt, SiteLeads.swift).
+                if !leadSites.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("Leitung am Objekt")).sectionHead()
+                        ForEach(leadSites, id: \.self) { n in
+                            Text(n).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                    }
+                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    .cardGround(24).environment(\.onCard, true)
+                }
                 // Die Leitung sieht und ergänzt hier, was an der Karte der Person liegt (M1).
                 if state.lens == .admin, member.memberRole != "client", member.email.lowercased() != state.me?.email.lowercased() {
                     ProofsRow(person: member.email, name: member.displayName)

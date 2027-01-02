@@ -67,6 +67,10 @@ struct CalendarNativeView: View {
     @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
     @State private var decide: AusfallItem?
+    /// Leitung tippt einen Einsatz im Team an: genau diese Schicht, zum Ändern oder Absagen (Stefan, 02.01.2027, Punkt 26).
+    @State private var edit: ScheduleEntry?
+    /// Eben eingeplant oder geändert: die Zeile trägt kurz „Eingeplant" (Punkt 57).
+    @State private var fresh: String?
     /// Wochenband: der Tag ganz links. Es läuft stufenlos weiter, statt Woche für Woche zu blättern (Stefan, 26.12.2026, 11:07).
     @State private var lead: String?
     /// Feiertage der Region (Tag → Name), je Jahr geladen.
@@ -195,7 +199,8 @@ struct CalendarNativeView: View {
                 }
                 .id(mode).transition(.opacity)
                 // Unter dem Plan: ein Satz genügt, Nello plant ein (Stefan, 30.12.2026, 22:05 und 31.12., 00:59: „unter dem Inhalt").
-                if isLead, let say = planSentence { NelloHint(say: say) }
+                // Seit 02.01.2027 zuerst die ganze Woche: Nello schlägt vor, die Leitung gibt frei oder ändert.
+                if isLead, let say = planSentence { NelloHint(say: state.sites.first.map { [T("Plane nächste Woche %@", $0.name), say] } ?? [say]) }
             }
             .animation(.soft, value: mode)
             .padding(.horizontal, Metrics.pagePadding)
@@ -221,13 +226,20 @@ struct CalendarNativeView: View {
         .onChange(of: state.planTick) { _, _ in Task { await load() } }
         .refreshable { await load(); await state.refreshSchedule() }
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
-            CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
+            // Ist im Kalender eine Person gewählt, ist sie im Blatt schon gesetzt.
+            CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members, presetWho: members.first { $0.id == filter }?.email ?? "", planned: { landed($0) }) { await load(); await state.refreshSchedule() }
                 .fittedSheet()
         }
         .sheet(isPresented: $awayNew) {
             NewAbsenceSheet(day: selected) { await load() }.fittedSheet()
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+        .sheet(item: $edit) { e in
+            PlanEntryEditSheet(entry: e, members: members, done: { what in
+                if case .changed(let now) = what { landed(now, replacing: e) } else { gone(e) }
+            }, more: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { detail = .entry(e) } })
+            .environmentObject(state).fittedSheet()
+        }
         .sheet(item: $decide, onDismiss: { Task { await load() } }) { AusfallSheet(item: $0).environmentObject(state).schiftaSheet() }
     }
 
@@ -397,7 +409,11 @@ struct CalendarNativeView: View {
         .accessibilityLabel(spoken(d, k, list, one, people, done: done, away: away))
         .accessibilityAddTraits(isSel ? [.isButton, .isSelected] : .isButton)
         .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.schifta) { selected = d } }
+        .onTapGesture {
+            withAnimation(.schifta) { selected = d }
+            // Leitung, leerer Tag ab heute: gleich „Einsatz planen" für diesen Tag (Stefan, 02.01.2027: „Tipp auf leeres Datum plant direkt").
+            if isLead, !past, list.isEmpty, !away, !feast { Haptics.tap(); showNew = true }
+        }
         .onLongPressGesture(minimumDuration: 0.4) {
             selected = d
             quickPlanning = true
@@ -748,7 +764,7 @@ struct CalendarNativeView: View {
                 HStack(spacing: 8) {
                     ForEach(people) { one in
                         if let m = one.member {
-                            Button { Haptics.tap(); detail = .entry(one.entry) } label: {
+                            Button { open(one.entry) } label: {
                                 HStack(spacing: 7) {
                                     Avatar(name: m.displayName, size: 24, email: m.email)
                                     Text(Who.shown(m.displayName, m.email)).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
@@ -768,7 +784,7 @@ struct CalendarNativeView: View {
     private func row(_ item: CalItem) -> some View {
         let team = mates(of: item)
         let mark = missing.item(item.entry, item.member?.email)
-        return Button { if let mark, isLead, mark.email != (state.me?.email ?? "").lowercased() { Haptics.tap(); decide = mark } else { detail = .entry(item.entry) } } label: {
+        return Button { if let mark, isLead, mark.email != (state.me?.email ?? "").lowercased() { Haptics.tap(); decide = mark } else { open(item.entry) } } label: {
             // Dieselbe Karte wie in der Liste (Stefan, 26.12.2026, 08:39); hier kommen Person, Firma und offene Anfrage dazu.
             PlanFace(entry: item.entry, mark: mark) {
                 if item.member != nil || !team.isEmpty || item.entry.employerName != nil || item.entry.request?.status == "offen" {
@@ -790,6 +806,55 @@ struct CalendarNativeView: View {
             }
         }
         .buttonStyle(PressStyle())
+        .overlay(alignment: .bottomTrailing) { if isFresh(item.entry, item.member?.email) { FreshPlanMark().padding(10) } }
+    }
+
+    // MARK: Ändern und sofort zeigen
+
+    /// Die Leitung öffnet den Einsatz einer anderen Person zum Ändern, solange er nicht vorbei ist. Eigene Einsätze und alles Vergangene
+    /// zeigen wie bisher das volle Blatt.
+    private func open(_ e: ScheduleEntry) {
+        Haptics.tap()
+        let mine = (e.userEmail ?? "").lowercased() == (state.me?.email ?? "").lowercased()
+        if isLead, !mine, e.userEmail != nil, (e.date ?? "") >= key(Date()) { edit = e } else { detail = .entry(e) }
+    }
+
+    private func isFresh(_ e: ScheduleEntry, _ email: String?) -> Bool {
+        guard let fresh else { return false }
+        return fresh == (email ?? e.userEmail ?? "").lowercased() + "|" + (e.date ?? "") + "|" + (e.startTime ?? "")
+    }
+
+    /// Eben eingeplant oder geändert: der Einsatz steht sofort am Tag, mit Gesicht im Monat und kurzem Schild an der Zeile. Der Server
+    /// lädt danach still nach und ersetzt die vorläufige Zeile durch die echte.
+    private func landed(_ p: PlannedEntry, replacing old: ScheduleEntry? = nil) {
+        var next = members
+        if let old, let from = next.firstIndex(where: { ($0.entries ?? []).contains { $0.id == old.id } }) { next[from].entries?.removeAll { $0.id == old.id } }
+        if let to = next.firstIndex(where: { $0.email.lowercased() == p.email.lowercased() }) {
+            var e = old ?? ScheduleEntry(id: "neu-" + UUID().uuidString, title: p.title, label: p.label.isEmpty ? nil : p.label)
+            e.date = p.date; e.startTime = p.startTime; e.endTime = p.endTime; e.userEmail = next[to].email
+            next[to].entries = (next[to].entries ?? []) + [e]
+        }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+            members = next
+            if let d = Fmt.date(fromDayKey: p.date) { selected = d }
+            fresh = p.mark
+        }
+        Haptics.notify(.success)
+        let mark = p.mark
+        Task {
+            try? await Task.sleep(for: .seconds(2.8))
+            if fresh == mark { withAnimation(.easeOut(duration: 0.35)) { fresh = nil } }
+        }
+        // Heute und die anderen Seiten laden von selbst nach.
+        state.planTick += 1
+        Task { await state.refreshSchedule() }
+    }
+
+    /// Abgesagt: die Zeile verschwindet sofort.
+    private func gone(_ e: ScheduleEntry) {
+        var next = members
+        for i in next.indices { next[i].entries?.removeAll { $0.id == e.id } }
+        withAnimation(.schifta) { members = next }
     }
 
     // MARK: Laden
@@ -875,6 +940,8 @@ struct CalendarNewEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     let date: Date
     let members: [CalMember]
+    /// Sofort nach dem Speichern: was eingeplant ist, damit die Seite dahinter es ohne Neuladen zeigt.
+    var planned: ((PlannedEntry) -> Void)? = nil
     let onDone: () async -> Void
 
     @State private var day: Date
@@ -891,8 +958,8 @@ struct CalendarNewEntrySheet: View {
     @State private var hints: [String]
     private struct Assigned: Decodable { var warnings: [String]? }
 
-    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", hints: [String] = [], onDone: @escaping () async -> Void) {
-        self.date = date; self.members = members; self.onDone = onDone
+    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", hints: [String] = [], planned: ((PlannedEntry) -> Void)? = nil, onDone: @escaping () async -> Void) {
+        self.date = date; self.members = members; self.onDone = onDone; self.planned = planned
         _hints = State(initialValue: hints)
         _day = State(initialValue: date)
         _site = State(initialValue: presetSite)
@@ -1132,6 +1199,7 @@ struct CalendarNewEntrySheet: View {
                     if !site.isEmpty { body["label"] = site }
                     _ = try await state.api.raw("POST", "api/schedule", body: body)
                 }
+                planned?(PlannedEntry(email: isLead ? who : (state.me?.email ?? ""), date: Fmt.dayKey(day), startTime: f.string(from: start), endTime: f.string(from: end), label: site, title: title))
                 await onDone()
                 if found.isEmpty { dismiss() } else { Haptics.tap(); hints = found }
             } catch { self.error = state.handle(error) }

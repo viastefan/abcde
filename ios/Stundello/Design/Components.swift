@@ -799,33 +799,11 @@ extension View {
 
 // MARK: - Meldung
 
-/// Kurze Meldung oben, verschwindet von selbst.
+/// Kurze Meldung, verschwindet von selbst. Gezeichnet wird sie in `NoticeToast.swift`: gefärbtes Glas, klein, unten knapp über der
+/// Such-Pille (Stefan, 02.01.2027; vorher blauer Kasten am oberen Rand).
 struct NoticeModifier: ViewModifier {
     @Binding var message: String?
-
-    func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
-            if let message, !message.isEmpty {
-                Text(message)
-                    .font(.pt(15, .semibold))
-                    .foregroundStyle(Palette.paper)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .background(Palette.calm, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .onTapGesture { self.message = nil }
-                    .task(id: message) {
-                        try? await Task.sleep(nanoseconds: 5_000_000_000)
-                        if !Task.isCancelled { self.message = nil }
-                    }
-                    .accessibilityAddTraits(.isStaticText)
-            }
-        }
-        .animation(.schifta, value: message)
-    }
+    func body(content: Content) -> some View { content.modifier(NoticeToast(message: $message)) }
 }
 
 extension View {
@@ -1025,9 +1003,20 @@ struct PageTitleModifier: ViewModifier {
     /// Kleiner Titel, der beim Scrollen rechts neben dem Pfeil erscheint.
     var fold: AnyView? = nil
     @State private var pushed = false
+    /// Sobald gescrollt ist, liegt hinter Pfeil und Titel ein weicher Grund in der Farbe der Seite: der Inhalt läuft nicht mehr durch
+    /// die fette Schrift (Stefan, 02.01.2027: „manchmal schwebt bei Unterseiten die fette Schrift mit Pfeil oben im Header").
+    @State private var scrolled = false
     @Environment(\.dismiss) private var dismiss
     @ViewBuilder func body(content: Content) -> some View {
         let page = content
+            .onScrollGeometryChange(for: Bool.self) { g in g.contentOffset.y + g.contentInsets.top > 8 } action: { _, now in withAnimation(.easeOut(duration: 0.2)) { scrolled = now } }
+            .overlay(alignment: .top) {
+                GeometryReader { g in
+                    LinearGradient(stops: [.init(color: Palette.paper, location: 0), .init(color: Palette.paper, location: 0.74), .init(color: Palette.paper.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: g.safeAreaInsets.top + 24).ignoresSafeArea(edges: .top)
+                }
+                .opacity(scrolled && (pushed || !title.isEmpty || fold != nil) ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
+            }
             .navigationBarTitleDisplayMode(.inline)
             // Der Pfeil des Systems geht erst weg, wenn feststeht, dass der eigene da ist.
             .navigationBarBackButtonHidden(pushed)
@@ -1254,28 +1243,9 @@ struct GlassTopEdge: View {
 /// unscharf durch und verschwindet nach oben weich, statt an einer harten Fläche abzuschneiden (Stefan, 26.12.2026, 08:11).
 /// Ganz oben ist er unsichtbar, dann bleibt der Grund der Seite sauber.
 struct HeadTabsGlass: View {
-    @ObservedObject private var head = HeadState.shared
-    var body: some View {
-        ZStack {
-            // Leichter seit 10:15 (Stefan: „den Inhalt dahinter noch erkennen, immer"): die Unschärfe trennt, die Farbe kaum.
-            Rectangle().fill(.thinMaterial)
-            Palette.paper.opacity(0.36)
-        }
-        .mask {
-            LinearGradient(stops: [.init(color: .black, location: 0),
-                                   .init(color: .black, location: 0.62),
-                                   .init(color: .black.opacity(0.8), location: 0.76),
-                                   .init(color: .black.opacity(0.3), location: 0.89),
-                                   .init(color: .black.opacity(0), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-        }
-        .padding(.bottom, -34)
-        .ignoresSafeArea(edges: [.top, .horizontal])
-        .opacity(head.scrolled ? 1 : 0)
-        .animation(.easeOut(duration: 0.25), value: head.scrolled)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
+    /// Hinter den Reitern oben liegt nichts mehr (Stefan, 02.01.2027: „hinter allen Tabs oben keinen Schatten"): der Umschalter ist
+    /// selbst Glas und trägt sich über dem Inhalt.
+    var body: some View { Color.clear.allowsHitTesting(false).accessibilityHidden(true) }
 }
 
 /// Farblose Unschärfe, unten weich auslaufend. Die Maske sitzt an der Glas-Ansicht selbst,

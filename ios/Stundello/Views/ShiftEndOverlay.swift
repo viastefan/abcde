@@ -37,11 +37,19 @@ struct ShiftEndOverlay: View {
         }
         .onAppear { withAnimation(calm ? .easeOut(duration: 0.18) : .spring(response: 0.36, dampingFraction: 0.82)) { open = true } }
         .task(id: ceremony.done) { if ceremony.done { await land() } }
+        .task { await walk() }
     }
 
     private var card: some View {
         VStack(spacing: 0) {
-            SealMark(size: 78, checkAt: landed ? 1 : nil).padding(.top, 8)
+            // Solange gesichert wird, steht oben das Objekt, darunter, was gerade geschieht (Stefan, 02.01.2027: „Ladebildschirm nach
+            // Schicht beenden erheblich verbessern"). Danach zeichnet sich an derselben Stelle der Haken.
+            ZStack {
+                if landed { SealMark(size: 78, checkAt: 1).transition(.opacity.combined(with: .scale(scale: 0.86))) }
+                else if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 64).transition(.opacity.combined(with: .scale(scale: 0.86))) }
+                else { ProgressView().controlSize(.large).tint(Palette.soft) }
+            }
+            .frame(height: 66).padding(.top, 8)
             Text(landed ? T("Schicht beendet") : T("Schicht wird beendet")).font(.pt(21, .bold)).tracking(-0.4).foregroundStyle(Palette.ink).padding(.top, 12)
                 .contentTransition(.opacity).accessibilityAddTraits(.isHeader)
             Text((ceremony.place ?? "").isEmpty ? T("Ohne Objekt") : ceremony.place ?? "").font(.pt(16, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
@@ -49,6 +57,15 @@ struct ShiftEndOverlay: View {
             if let w = ceremony.wage {
                 Text(T("%@ brutto verdient", Fmt.euro(w))).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).monospacedDigit().padding(.top, 6)
                     .transition(.opacity.combined(with: .offset(y: 8)))
+            }
+            if !landed {
+                HStack(spacing: 9) {
+                    ProgressView().controlSize(.small).tint(Palette.soft)
+                    Text(steps[min(step, steps.count - 1)]).font(.pt(15, .medium)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                        .id(step).transition(.opacity.combined(with: .offset(y: 6)))
+                }
+                .frame(height: 24).padding(.top, 14).padding(.bottom, 4).transition(.opacity)
+                .accessibilityElement(children: .ignore).accessibilityLabel(T("Schicht wird beendet"))
             }
             if landed {
                 VStack(spacing: 3) {
@@ -68,6 +85,17 @@ struct ShiftEndOverlay: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.spring(response: 0.42, dampingFraction: 0.86), value: ceremony.wage)
+    }
+
+    /// Was der Server beim Ende der Reihe nach tut. Die Zeile wechselt ruhig, bis er fertig ist.
+    private var steps: [String] { [T("Zeit wird gesichert"), T("Ort wird geprüft"), T("Protokoll wird geschrieben")] }
+    @State private var step = 0
+    private func walk() async {
+        while !landed, !Task.isCancelled, step < steps.count - 1 {
+            try? await Task.sleep(for: .milliseconds(850))
+            if landed || Task.isCancelled { return }
+            withAnimation(.easeInOut(duration: 0.25)) { step += 1 }
+        }
     }
 
     private func land() async {

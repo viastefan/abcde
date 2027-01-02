@@ -14,6 +14,10 @@ struct ChatListView: View {
     @State private var askBlock: ChatPerson?
     /// Ansagen der Leitung: erste Zeile der Liste, kein eigener Reiter.
     @State private var ann: AnnData?
+    /// „Nachricht" im Plus-Menü, wenn man schon im Chat steht: vorher passierte dabei nichts (Stefan, 02.01.2027). Jetzt fragt ein
+    /// kleines Blatt, an wen, und öffnet genau dieses Gespräch.
+    @ObservedObject private var door = ChatDoor.shared
+    @State private var writeTo: ChatPerson?
 
     private var visible: [ChatConversation] { conversations.filter { !safety.isBlocked($0.person.email) } }
     private var ordered: [ChatConversation] {
@@ -102,6 +106,15 @@ struct ChatListView: View {
             .refreshable { await load() }
             .task { await load() }
             .blockDialog($askBlock)
+            .navigationDestination(item: $writeTo) { ChatThreadView(person: $0) }
+            .sheet(isPresented: $door.composing) {
+                ChatPickSheet(people: ordered.map(\.person)) { p in
+                    door.composing = false
+                    // Erst geht das Blatt zu, dann öffnet sich das Gespräch: beides zugleich verschluckt das System.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { writeTo = p }
+                }
+                .fittedSheet()
+            }
     }
 
     private func load() async {
@@ -231,6 +244,10 @@ struct ChatThreadView: View {
     @State private var readUpTo: String?
     /// Nachricht, auf die gerade geantwortet wird.
     @State private var reply: ChatMessage?
+    /// Eigene Nachricht, die gerade geändert wird: ihr Text steht im Feld, Senden speichert.
+    @State private var editing: ChatMessage?
+    /// Eigene Nachricht zurückziehen: vorher fragen.
+    @State private var retracting: ChatMessage?
     /// Kurz hervorgehoben, nachdem ein Zitat dorthin gesprungen ist.
     @State private var flash: String?
     @StateObject private var voice = VoiceRecorder()
@@ -278,6 +295,11 @@ struct ChatThreadView: View {
             .onChange(of: going) { _, now in
                 if now != nil { withAnimation(.schifta) { proxy.scrollTo("unterwegs", anchor: .bottom) } }
             }
+            // Von einer Nachricht im Eingang hierher: genau diese Zeile leuchtet kurz auf, damit man sie wiedererkennt (NoteTrail).
+            .onChange(of: loaded) { _, now in
+                guard now, let id = NoteTrail.shared.takeRef() else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { jump(id, proxy) }
+            }
         }
         .pageBackground()
         .overlay { if let party { ConfettiRain(start: party).ignoresSafeArea().task(id: party) { try? await Task.sleep(for: .seconds(4)); self.party = nil } } }
@@ -306,6 +328,10 @@ struct ChatThreadView: View {
             if !person.isRoom, !blocked, !closeable { HeadItem(.topBarTrailing) { dots } }
         }
         .blockDialog($askBlock)
+        .confirmationDialog(T("Nachricht zurückziehen?"), isPresented: Binding(get: { retracting != nil }, set: { if !$0 { retracting = nil } }), titleVisibility: .visible) {
+            if let m = retracting { Button(T("Zurückziehen"), role: .destructive) { retract(m) } }
+            Button(T("Abbrechen"), role: .cancel) {}
+        } message: { Text(T("Sie verschwindet für alle. An ihrer Stelle steht „Nachricht zurückgezogen“.")) }
         .sheet(item: $picked) { TextPickSheet(text: $0.text) }
         .sheet(isPresented: $reading) { RoomReaders(people: person.members ?? []) }
         .sheet(item: $share) { ShareSheet(items: $0.urls).presentationDetents([.medium, .large]) }
@@ -382,8 +408,58 @@ struct ChatThreadView: View {
             }
             Button { shareFiles(list) } label: { Label(T("Senden an"), systemImage: "arrowshape.turn.up.right") }
         }
-        if !mine {
+        // Eigene Nachricht: ändern (nur Text, 15 Minuten lang) und zurückziehen (am ersten Tag). Der Server prüft dasselbe.
+        if mine, message.removedAt == nil, message.retractedAt == nil, !blocked {
+            if canEdit(message) { Button { startEdit(message) } label: { Label(T("Bearbeiten"), systemImage: "pencil") } }
+            if canRetract(message) { Button(role: .destructive) { retracting = message } label: { Label(T("Zurückziehen"), systemImage: "arrow.uturn.backward") } }
+        }
+        if !mine, message.removedAt == nil {
             Button(role: .destructive) { reporting = message } label: { Label(T("Nachricht melden"), systemImage: "exclamationmark.bubble") }
+        }
+    }
+
+    /// Wie alt die Nachricht ist, in Sekunden. Ohne lesbare Zeit gilt sie als alt.
+    private func age(_ m: ChatMessage) -> TimeInterval { ISODate.parse(m.createdAt).map { Date().timeIntervalSince($0) } ?? .infinity }
+    private func canEdit(_ m: ChatMessage) -> Bool { !(m.body ?? "").isEmpty && age(m) < 15 * 60 }
+    private func canRetract(_ m: ChatMessage) -> Bool { age(m) < 24 * 3600 }
+
+    private func startEdit(_ m: ChatMessage) {
+        Haptics.tap()
+        withAnimation(.schifta) { reply = nil; editing = m }
+        draft = m.body ?? ""
+        composerFocused = true
+    }
+    private func stopEdit() {
+        withAnimation(.schifta) { editing = nil }
+        draft = ""
+    }
+
+    /// Geänderten Text speichern. Die Nachricht bleibt an ihrer Stelle, an der Zeit steht danach „bearbeitet".
+    private func saveEdit(_ m: ChatMessage) {
+        let text = trimmedDraft
+        guard !text.isEmpty, tooLong == 0, !sending else { return }
+        if text == m.body { stopEdit(); return }
+        sending = true
+        Task {
+            do {
+                let res: ChatSendResponse = try await state.api.request("PATCH", "api/chat", body: ["action": "edit", "with": person.email, "id": m.id, "body": text])
+                if let new = res.message, let i = messages.firstIndex(where: { $0.id == new.id }) { withAnimation(.schifta) { messages[i] = new } }
+                Haptics.tap()
+                stopEdit()
+            } catch { state.notice = state.handle(error) }
+            sending = false
+        }
+    }
+
+    private func retract(_ m: ChatMessage) {
+        if editing?.id == m.id { stopEdit() }
+        if reply?.id == m.id { reply = nil }
+        Task {
+            do {
+                let res: ChatSendResponse = try await state.api.request("PATCH", "api/chat", body: ["action": "retract", "with": person.email, "id": m.id])
+                if let new = res.message, let i = messages.firstIndex(where: { $0.id == new.id }) { withAnimation(.schifta) { messages[i] = new } }
+                Haptics.notify(.success)
+            } catch { state.notice = state.handle(error); await load() }
         }
     }
 
@@ -425,7 +501,7 @@ struct ChatThreadView: View {
 
     /// Direktgespräch: unter der letzten eigenen Nachricht steht, ob sie gelesen ist.
     private func stampLine(_ message: ChatMessage, mine: Bool) -> String {
-        let at = Fmt.stamp(iso: message.createdAt)
+        let at = Fmt.stamp(iso: message.createdAt) + (message.editedAt != nil && message.retractedAt == nil ? " · " + T("bearbeitet") : "")
         guard mine, !person.isRoom, message.readAt != nil, message.id == messages.last(where: { $0.fromEmail?.lowercased() == myEmail })?.id else { return at }
         return at + " · " + T("Gelesen")
     }
@@ -445,7 +521,12 @@ struct ChatThreadView: View {
             }
             if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine).contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous)).contextMenu { menu(message, mine: mine) } }
             if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")).contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 26, style: .continuous)).contextMenu { menu(message, mine: mine) } }
-            if message.removedAt != nil { Text(T("Nachricht entfernt")).font(Typo.body).foregroundStyle(Palette.faint).padding(.horizontal, 16).padding(.vertical, 11).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous)) }
+            // Selbst zurückgezogen oder von der Leitung entfernt: die Blase bleibt leise stehen, damit niemand rätselt, ob da etwas war.
+            if message.retractedAt != nil || message.removedAt != nil {
+                Text(message.retractedAt != nil ? T("Nachricht zurückgezogen") : T("Nachricht entfernt")).font(Typo.body).foregroundStyle(Palette.faint).padding(.horizontal, 16).padding(.vertical, 11).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            }
+            // Es geht um einen geänderten Einsatz: kleine Marke über der Nachricht, ein Tipp führt in den Plan.
+            if message.mark == "termin", message.retractedAt == nil, message.removedAt == nil { ChatPlanMark(inSheet: closeable) }
             if let text = message.body, !text.isEmpty { Text(text)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -541,7 +622,9 @@ struct ChatThreadView: View {
                 Text(T("%d Zeichen zu viel", tooLong)).font(Typo.small).foregroundStyle(Palette.danger)
                     .padding(.horizontal, 16).padding(.vertical, 9).background(Palette.danger.opacity(0.1), in: Capsule())
             }
-            if let reply {
+            if let editing {
+                ChatReplyBar(name: T("Ich"), text: editing.body ?? "", title: T("Nachricht bearbeiten")) { stopEdit() }
+            } else if let reply {
                 ChatReplyBar(name: replyName(reply), text: quoteText(reply)) { withAnimation(.schifta) { self.reply = nil } }
             }
             if !files.isEmpty { ChatDraftTray(files: $files) }
@@ -553,7 +636,7 @@ struct ChatThreadView: View {
                         _ = voice.stop(keep: false)
                     } label: {
                         Image(systemName: "trash").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+                            .frame(width: 40, height: 40).contentShape(Circle())
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(T("Aufnahme verwerfen"))
@@ -567,7 +650,9 @@ struct ChatThreadView: View {
                     .frame(height: 40)
                     .accessibilityElement(children: .combine)
                 } else {
+                    // Beim Bearbeiten geht nur Text: das Plus ruht solange.
                     ChatPlusMenu(files: $files) { c in post(text: "", files: [], place: ["lat": c.latitude, "lng": c.longitude]) }
+                        .opacity(editing == nil ? 1 : 0.3).allowsHitTesting(editing == nil)
                     TextField(T("Nachricht"), text: $draft, axis: .vertical)
                         .lineLimit(1...5)
                         .focused($composerFocused)
@@ -582,16 +667,17 @@ struct ChatThreadView: View {
                 } else {
                     // Nichts im Feld: statt Senden steht das Mikrofon da.
                     Button { record() } label: {
-                        Image(systemName: "mic").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+                        Image(systemName: "mic").font(.mark(19, .regular)).foregroundStyle(Palette.ink)
+                            .frame(width: 40, height: 40).contentShape(Circle())
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(T("Sprachnachricht aufnehmen"))
                     .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
             }
-            .padding(6)
-            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .padding(5)
+            // Nur Liquid Glass, keine graue Fläche mehr (Stefan, 02.01.2027). Vor iOS 26 feines Material, wie überall (`GlassSurface`).
+            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
         }
         .padding(.horizontal, Metrics.pagePadding)
         .padding(.vertical, 10)
@@ -604,6 +690,7 @@ struct ChatThreadView: View {
                 .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
         }
         .animation(.schifta, value: hasDraft)
+        .animation(.schifta, value: editing?.id)
         .animation(.schifta, value: sick)
         .animation(.schifta, value: voice.on)
         .animation(.schifta, value: sending)
@@ -686,6 +773,7 @@ struct ChatThreadView: View {
     }
 
     private func send(_ effect: ChatEffect? = nil) {
+        if let editing { saveEdit(editing); return }
         guard canSend else { return }
         Haptics.sent()
         post(text: trimmedDraft, files: files, place: nil, effect: effect)
@@ -895,5 +983,61 @@ struct VoiceRecDot: View {
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) { dim = true }
             }
             .accessibilityHidden(true)
+    }
+}
+
+/// Kleine Marke an einer Nachricht, in der es um einen geänderten Einsatz geht (Stefan, 02.01.2027: „Terminänderung klein markiert
+/// mit Hinweis"). Der Server setzt sie mit festen Regeln (`lib/chat-mark.ts`). Ein Tipp führt in den Plan; im Blatt steht sie nur da.
+struct ChatPlanMark: View {
+    @EnvironmentObject private var state: AppState
+    var inSheet = false
+    var body: some View {
+        Button { Haptics.tap(); state.openPlan() } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "calendar.badge.clock").font(.mark(12, .semibold))
+                Text(T("Termin geändert")).font(.pt(14, .semibold)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(TagTone.blue.ink)
+            .padding(.horizontal, 10).frame(height: 24)
+            .background(TagTone.blue.fill, in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .allowsHitTesting(!inSheet)
+        .accessibilityLabel(T("Termin geändert")).accessibilityHint(inSheet ? "" : T("Öffnet den Plan"))
+    }
+}
+
+/// „Neue Nachricht": an wen? Gruppen und Personen in einer Liste, ein Tipp öffnet das Gespräch. So hoch wie die Liste.
+struct ChatPickSheet: View {
+    let people: [ChatPerson]
+    let pick: (ChatPerson) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(T("Neue Nachricht")).sheetTitle()
+                if people.isEmpty {
+                    Text(T("Noch niemand zum Schreiben")).font(Typo.body).foregroundStyle(Palette.soft)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(people) { p in
+                            Button { Haptics.tap(); pick(p) } label: {
+                                HStack(spacing: 13) {
+                                    ChatFace(person: p, size: 44).frame(width: 44, height: 44).allowsHitTesting(false)
+                                    Text(Who.shown(p.displayName, p.isRoom ? nil : p.email)).font(.pt(17, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 14).frame(minHeight: 60).contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                    .padding(.vertical, 6).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.gripSpace).padding(.bottom, 24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetGround()
     }
 }

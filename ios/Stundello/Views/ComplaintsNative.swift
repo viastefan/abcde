@@ -133,6 +133,8 @@ struct ComplaintsNativeView: View {
                 .fittedSheet()
         }
         .task { await load() }
+        // Die Pille unten ist hier Nellos Eingabefeld (NelloDesk, 02.01.2027): der Satz füllt das Blatt vor.
+        .nelloInput(T("Sag Nello, was nicht stimmt"), topic: "beanstandung") { _ in reporting = true }
     }
 
     private func load() async {

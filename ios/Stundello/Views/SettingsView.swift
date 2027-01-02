@@ -25,7 +25,9 @@ struct SettingsView: View {
     @State private var signingOut = false
     @State private var cancelling = false
 
-    private var roleLabel: String { state.myRoleWord }
+    /// Die Rolle, die der Server vergeben hat, nicht die gewählte Ansicht: wer die Firma führt, bleibt hier Inhaber oder Leitung.
+    private var roleLabel: String { EmployerWords.realRole(state) }
+    @ObservedObject private var rewards = RewardsGate.shared
 
     private var accountLine: String {
         // Nur die Rolle, ohne Firmennamen (Stefan, 17.12.2026, 13:41 Uhr).
@@ -37,6 +39,8 @@ struct SettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     accountCard
+                    // Der eine Ort für den Wechsel der Ansicht: nur wer die Firma führt, und immer mit dem Stand, der gerade gilt.
+                    LensSwitch()
                     if state.lens == .worker, state.company?.company?.id != nil { MyPlanCard() }
                     // Schnellzugriff steht auch hier (Stefan, 22.12.2026: „wo sind die Schnellzugriffe bei Mehr hin?").
                     if state.lens == .worker, state.company?.company?.id != nil {
@@ -100,6 +104,7 @@ struct SettingsView: View {
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar(place: .more) }
             .task { await loadPrivacy() }
+            .task(id: state.company?.company?.id) { await rewards.load(state) }
             .sheet(isPresented: $showAvatarPicker) { FaceSheet().fittedSheet() }
             .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).schiftaSheet() }
             .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
@@ -148,6 +153,8 @@ struct SettingsView: View {
                     Text(state.me?.name ?? "").font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                     // Tarif und Rolle als Marken, Ultra in Himmelblau (Stefan, 26.12.2026, 23:50).
                     HStack(spacing: 6) { if let tarif { TarifTag(tarif: tarif) }; if !accountLine.isEmpty { SoftTag(text: accountLine) } }.padding(.top, 4).padding(.bottom, 5)
+                    // Leitung in der Mitarbeitersicht: steht bei der Rolle, damit immer klar ist, welche Ansicht gerade gilt.
+                    if state.leads, state.lens == .worker { ViewTag().padding(.bottom, 5) }
                     Text(mail ?? "").font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1).truncationMode(.middle)
                     if state.isDemo { Text(T("Demo mit Beispiel-Daten")).font(.pt(14, .medium)).foregroundStyle(Palette.soft).lineLimit(1) }
                     if seen {
@@ -168,7 +175,8 @@ struct SettingsView: View {
             .multilineTextAlignment(.leading)
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { SunkGround(radius: Metrics.cardRadius) }
+            // Ein Hauch vom Tarif auf dem Grund: bei Plus zart, bei Ultra leicht gefärbt mit wandernder Lichtkante (Stefan, 02.01.2027).
+            .background { SunkGround(radius: Metrics.cardRadius).planSheen(tarif) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -251,11 +259,15 @@ struct SettingsView: View {
                         RowLabel(symbol: "clock.fill", title: T("Stundenzettel"), showsChevron: true)
                             .padding(.horizontal, 12)
                     }
-                    NavigationLink {
-                        RewardsView()
-                    } label: {
-                        RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
-                            .padding(.horizontal, 12)
+                    // Die Leitung entscheidet, ob es Punkte gibt (Stefan, 02.01.2027). Sind sie aus, sieht das Team nichts davon;
+                    // die Leitung behält die Zeile, dort schaltet sie ein.
+                    if rewards.shows(state) {
+                        NavigationLink {
+                            RewardsView()
+                        } label: {
+                            RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
                     }
                     NavigationLink {
                         EarningsView()
@@ -320,20 +332,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(PressStyle())
             }
-            // Nur wer wirklich leitet: die App einmal so sehen, wie die Kraft sie sieht, und zurück.
-            if state.leads {
-                Card(rows: true) {
-                    Button {
-                        Haptics.tap()
-                        withAnimation(.schifta) { state.staffView.toggle() }
-                        state.selectedTab = 0
-                    } label: {
-                        RowLabel(symbol: "eye", title: state.staffView ? T("Zurück zur Leitung") : T("Sicht der Kraft"), value: state.staffView ? T("Du siehst die App wie eine Kraft") : T("Die App so sehen, wie dein Team sie sieht"))
-                            .padding(.horizontal, 12)
-                    }
-                    .buttonStyle(PressStyle())
-                }
-            }
+            // Der Wechsel der Ansicht steht seit 02.01.2027 oben unter der eigenen Karte (`LensSwitch`), nicht mehr als lose Zeile hier.
         }
         .sheet(isPresented: $showLook) { AppearanceSheet().schiftaSheet() }
     }
@@ -537,7 +536,8 @@ struct PlanSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-            if shop.sells || paid { SectionTitle(text: T("Tarif")).padding(.top, Metrics.sectionGap - Metrics.headingGap) }
+            // Die Inhaberin hat immer einen Ort für den Tarif: „Tarif verwalten" (Stefan, 02.01.2027).
+            SectionTitle(text: T("Tarif")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
             PlanBookCard()
             PlanCancelCard()
         }

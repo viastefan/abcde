@@ -309,7 +309,7 @@ struct StartRefusal: Decodable {
     var asksForPoint: Bool { reason == "too-far" || reason == "need-location" }
 }
 
-/// Was `FarStartSheet` zeigt: „too-far", „need-location" oder „not-today".
+/// Was `FarStartSheet` zeigt: „too-far", „need-location", „not-today" oder „not-planned".
 struct FarStart: Identifiable, Equatable {
     var reason: String
     var label: String
@@ -536,6 +536,8 @@ struct JobSite: Decodable, Identifiable, Equatable {
     var radiusM: Double?
     /// Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht.
     var addedAt: String?
+    /// Leitung am Objekt: Adressen von Inhaberin oder Admins, die hier Ansprechperson sind (Server `lib/site-leads`). Nur Zuordnung, kein Recht.
+    var leads: [String]?
 
     var id: String { name.lowercased() }
 
@@ -608,11 +610,15 @@ struct CompanyInfo: Decodable, Equatable {
     var locationRequired: Bool?
     /// Wo eine Schicht starten darf: "objekt", "km" (bis 1 km) oder "frei" (lib/startgate).
     var startRule: String?
+    /// Angestellte dürfen auch ohne geplanten Einsatz starten (Vorgabe: nein).
+    var startFree: Bool?
     /// Ob diese Pflicht für mich gilt: nicht für die Leitung, nicht in der Beispiel-Firma.
     var mustLocate: Bool?
+    /// Zeichen der Firma, wenn die Leitung eines hochgeladen hat.
+    var logoUrl: String?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.startRule == rhs.startRule && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.logoUrl == rhs.logoUrl && lhs.industry == rhs.industry && lhs.tarif == rhs.tarif && lhs.meinTarif == rhs.meinTarif && lhs.tarifVon == rhs.tarifVon && lhs.locationRequired == rhs.locationRequired && lhs.startRule == rhs.startRule && lhs.startFree == rhs.startFree && lhs.mustLocate == rhs.mustLocate && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 
@@ -732,9 +738,16 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var replyTo: ChatReply?
     /// Mit Effekt gesendet (ChatEffects.swift).
     var effect: String?
+    /// Von der Person selbst geändert: klein „bearbeitet" an der Zeit.
+    var editedAt: String? = nil
+    /// Von der Person selbst zurückgezogen: die Blase sagt „Nachricht zurückgezogen".
+    var retractedAt: String? = nil
+    /// Kleine Marke an der Nachricht, „termin" = es geht um einen geänderten Einsatz (Server: lib/chat-mark.ts).
+    var mark: String? = nil
 
     static func == (a: ChatMessage, b: ChatMessage) -> Bool {
         a.id == b.id && a.body == b.body && a.readAt == b.readAt && a.removedAt == b.removedAt && (a.files?.items ?? []) == (b.files?.items ?? []) && a.replyTo == b.replyTo
+            && a.editedAt == b.editedAt && a.retractedAt == b.retractedAt && a.mark == b.mark
     }
 }
 

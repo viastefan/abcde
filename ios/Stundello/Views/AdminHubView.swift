@@ -128,8 +128,12 @@ struct SegmentBar: View {
         NativeSegments(titles: titles, at: $at)
             .frame(height: Self.height)
             .frame(maxWidth: .infinity)
-            // Hauchzarter kühler Grund statt des grauen von iOS (im Bild vom 31.12.2026 war er noch deutlich grau).
-            .background(Color(light: 0xE9EDF4, dark: 0x1D2025), in: Capsule())
+            // Echtes Liquid Glass unter dem Umschalter (Stefan, 02.01.2027: „Tabs immer noch nicht Liquid Glass"). Vor iOS 26 der
+            // hauchzarte kühle Grund.
+            .background {
+                if #available(iOS 26.0, *) { Color.clear.glassEffect(.regular, in: .capsule) }
+                else { Capsule().fill(Color(light: 0xE9EDF4, dark: 0x1D2025)) }
+            }
     }
 }
 

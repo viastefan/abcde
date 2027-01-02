@@ -3,10 +3,11 @@ import { clientStop } from "@/lib/client-gate";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyMembers, companyOfUser, findMember, saveCompanySickNote } from "@/lib/company";
+import { companyMembers, companyOfUser, findMember, leadsCompany, saveCompanySickNote } from "@/lib/company";
 import { decideAbsence } from "@/lib/absence-decide";
 import { absencePath, listAbsences } from "@/lib/planning";
 import { createAbsence } from "@/lib/shift-request";
+import { selfOnly } from "@/lib/self-view";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson } from "@/lib/store";
 import {
@@ -55,7 +56,7 @@ async function context() {
 }
 
 /** Vor dem Senden: was kostet der Zeitraum, was bleibt, was fällt hinein? */
-async function preview(me: StoredUser, company: Company, kind: AbsenceKind, from: string, to: string) {
+async function preview(me: StoredUser, company: Company, kind: AbsenceKind, from: string, to: string, lead: boolean) {
   const region = regionOf(company);
   const all = await listAbsences(company.id);
   const terms = await termsFor(company.id, me.email, from).catch(() => null);
@@ -74,12 +75,18 @@ async function preview(me: StoredUser, company: Company, kind: AbsenceKind, from
     holidays: eachDate(from, to).map((d) => holidaysOf(Number(d.slice(0, 4)), region).get(d)).filter((n): n is string => Boolean(n)),
     left: kind === "urlaub" ? Math.min(...(await Promise.all(years.map(leftIn)))) : undefined,
     shifts: (await entriesAt(company.id, mine)).filter((e) => e.date >= from && e.date <= to).length,
-    othersOff: off.size,
+    // Wie viele andere in der Zeit fehlen, erfährt nur die Leitung: in einem kleinen Team verrät schon die Zahl, wer Urlaub hat (02.01.2027).
+    ...(lead ? { othersOff: off.size } : {}),
     overlap: all.some((a) => a.userEmail.toLowerCase() === mine && a.status !== "abgelehnt" && a.from <= to && a.to >= from),
   };
 }
 
-/** Eigene Abwesenheiten + Urlaubskonto; Admins sehen zusätzlich alle der Firma + Konten der Mitglieder. */
+/**
+ * Eigene Abwesenheiten + Urlaubskonto; die Leitung sieht zusätzlich alle der Firma + Konten der Mitglieder.
+ * Leitung heißt: führt genau diese Firma (`leadsCompany`), nicht bloß Rolle „lead" (02.01.2027: vorher reichte die Rolle allein,
+ * ein Konto mit alter Leitungsrolle hätte als Mitarbeiter einer anderen Firma deren Urlaube und Krankmeldungen gesehen).
+ * Mit `?mine=1` (Mitarbeitersicht) kommt auch bei der Leitung nur das Eigene.
+ */
 export async function GET(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
@@ -87,7 +94,7 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const from = cleanDate(q.get("from"));
   const to = cleanDate(q.get("to")) || from;
-  if (company && from && to && to >= from) return NextResponse.json({ preview: await preview(me, company, cleanKind(q.get("kind")) || "urlaub", from, to) });
+  if (company && from && to && to >= from) return NextResponse.json({ preview: await preview(me, company, cleanKind(q.get("kind")) || "urlaub", from, to, leadsCompany(me, company) && !selfOnly(req)) });
   if (!company) {
     return NextResponse.json({
       company: null,
@@ -97,7 +104,7 @@ export async function GET(req: Request) {
     });
   }
   const all = await listAbsences(company.id);
-  const isLead = me.role === "lead";
+  const isLead = leadsCompany(me, company) && !selfOnly(req);
   const absences = isLead ? all : all.filter((a) => a.userEmail.toLowerCase() === me.email.toLowerCase());
   let balances: (Vacation & { email: string; name: string; avatarUrl?: string })[] = [];
   if (isLead) {
@@ -108,7 +115,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     company: { id: company.id, name: company.name },
     sickNoteFromDay: company.sickNoteFromDay || 0,
-    me: { email: me.email, name: me.name, role: me.role },
+    me: { email: me.email, name: me.name, role: isLead ? "lead" : "member" },
     absences,
     vacation: await accountOf(all, me, company),
     balances,
@@ -147,7 +154,7 @@ export async function PATCH(req: Request) {
   const action = String(body.action || "");
 
   if (action === "sickNote") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    if (!leadsCompany(me, company)) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const day = Number(body.fromDay);
     if (!Number.isInteger(day) || day < 0 || day > 14) return NextResponse.json({ error: "Wähle Aus oder einen Tag von 1 bis 14." }, { status: 400 });
     const saved = await saveCompanySickNote(company, day);
@@ -162,7 +169,7 @@ export async function PATCH(req: Request) {
   }
 
   if (action === "vacationDays") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    if (!leadsCompany(me, company)) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const email = String(body.email || "").trim().toLowerCase();
     const days = typeof body.days === "number" ? body.days : Number(body.days);
     if (!email || !Number.isFinite(days) || days < 0 || days > 366) {
@@ -216,7 +223,7 @@ export async function PATCH(req: Request) {
   }
 
   if (action === "decide") {
-    if (me.role !== "lead") return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
+    if (!leadsCompany(me, company)) return NextResponse.json({ error: "Das darf nur die Leitung." }, { status: 403 });
     const decision = body.decision === "genehmigt" || body.decision === "abgelehnt" ? body.decision : undefined;
     if (!decision) return NextResponse.json({ error: "Entscheidung fehlt." }, { status: 400 });
     if (absence.status !== "beantragt") {

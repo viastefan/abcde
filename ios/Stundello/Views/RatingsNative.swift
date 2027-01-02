@@ -253,6 +253,8 @@ struct ClientRatingView: View {
         .scrollDismissesKeyboard(.interactively)
         .task { await load() }
         .onChange(of: site) { _, _ in fill() }
+        // Die Pille unten ist hier Nellos Eingabefeld (NelloDesk, 02.01.2027): der Satz steht dann im Textfeld.
+        .nelloInput(T("Sag Nello, wie es war")) { text = $0 }
     }
 
     private var form: some View {
