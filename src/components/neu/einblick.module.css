@@ -18,12 +18,13 @@
 .rahmen[data-handy] .drei img { transform: translateX(calc(var(--x) * 112%)) scale(.9); } .rahmen[data-handy] .drei img:nth-child(1) { transform: none; }
 
 @media (max-width: 1100px) and (min-width: 821px) { .fenster { aspect-ratio: 1.5; } }
-/* Handy: derselbe Rahmen, darin das iPhone mit der App, unten vom Rahmen angeschnitten */
+/* Handy: Reiter und iPhone sind eine niedrige Karte, damit alles auf einen Bildschirm passt (Stefan, 02.01.2027: „nicht so hoch und besser"). Außen 26, Reiter 6px Rand und 20; das iPhone ist schmaler und zeigt so mehr von der App. */
 .telefon { display: none; }
 @media (max-width: 820px) {
-  .reiter { box-sizing: border-box; width: var(--breit); margin-bottom: 10px; } .reiter button { flex: 1 1 auto; padding: 0 6px; font-size: 15px; } .reiter button:last-child { display: none; }
+  .block h2 + .reiter { margin-top: 22px; }
+  .reiter { z-index: 1; box-sizing: border-box; width: var(--breit); margin-bottom: 0; padding: 6px 6px 0; border-radius: 26px 26px 0 0; background: var(--grau); } .reiter > i { top: 6px; bottom: 0; border-radius: 20px; } .reiter button { flex: 1 1 auto; height: 40px; padding: 0 6px; border-radius: 20px; font-size: 15px; } .reiter button:last-child { display: none; }
   .fenster, .drei { display: none; }
-  .telefon { display: block; height: 486px; padding-top: 32px; } .telefon > span { width: min(292px, 82%); margin-inline: auto; } .telefon > span > span { display: grid; } .telefon img { grid-area: 1 / 1; opacity: 0; transition: opacity .4s; } .telefon img[data-da] { opacity: 1; }
-  .rahmen { border-radius: 26px; }
+  .rahmen { padding: 0; border-radius: 0 0 26px 26px; }
+  .telefon { display: block; height: 372px; padding-top: 16px; box-sizing: border-box; } .telefon > span { width: min(256px, 74%); margin-inline: auto; } .telefon > span > span { display: grid; } .telefon img { grid-area: 1 / 1; opacity: 0; transition: opacity .4s; } .telefon img[data-da] { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .block * { transition: none !important; } }
