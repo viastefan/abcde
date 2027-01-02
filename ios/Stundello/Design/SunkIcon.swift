@@ -111,7 +111,7 @@ struct GlowHead<Content: View>: View {
     }
 }
 
-/// Kachel: das Zeichen klein und ganz oben rechts, das Wort unten links (Schnellzugriff, Profil). Nie mehr angeschnitten
+/// Kachel: das Zeichen klein oben links in Farbe, das Wort unten links (Schnellzugriff, Profil). Nie mehr angeschnitten
 /// (Stefan, 01.01.2027, 14:24: „das Icon, was da abgeschnitten ist, raus … als kleines Icon oben rechts immer").
 struct SunkTile: View {
     let title: String
@@ -132,7 +132,9 @@ struct SunkTile: View {
             .lineLimit(1).minimumScaleFactor(small ? 0.75 : 0.85)
                 .padding(.horizontal, small ? 12 : 15).padding(.bottom, 13)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .overlay(alignment: .topTrailing) { GlowIcon(name: icon, tone: tone, size: 34).padding(.top, 8).padding(.trailing, 8).accessibilityHidden(true) }
+                // Oben links, klein und in der Farbe seiner Kachel, das Wort darunter (Stefan, 02.01.2027, 14:15, Vorbild die Kacheln
+                // in Cursor). Vorher stand es dunkel oben rechts.
+                .overlay(alignment: .topLeading) { GlowIcon(name: icon, tone: tone, size: 34, mark: tone).padding(.top, 8).padding(.leading, small ? 6 : 9).accessibilityHidden(true) }
                 .cardGround(24)
                 .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }

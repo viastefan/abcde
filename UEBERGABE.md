@@ -5,6 +5,17 @@ Stand 22.12.2026, ca. 02:30 Uhr. Geschrieben für die nächste Sitzung, die loka
 Wer hier etwas erledigt, streicht es und trägt Neues nach.
 
 
+## Stand 02.01.2027, 15 Uhr: App, Aufträge vom 01./02.01. (auf main, NICHT live)
+
+Liste mit Haken: `docs/auftraege-2027-01-02.md` (V1–V4, 1–77). Fünf Agenten-Pakete plus Heute-Seite sind zusammengeführt, iPhone baut, Bilder hell und dunkel angesehen.
+
+- Neu und groß: Start nur bei geplantem Einsatz (409 `not-planned`, Schalter der Leitung „Ohne geplanten Einsatz", `START_OHNE_PLAN=frei` nur für lokale Prüfläufe), Nello plant die Woche als Karte mit Freigeben/Ändern und sagt Einsätze ab (`src/lib/ai/week-plan.ts`, `plan-cancel.ts`), Nello-Eingabe statt Suche (`NelloDesk.swift`), Rechte je verbundener KI (`ki-rechte.ts`), Material mit Notiz und Verlauf, Chat bearbeiten (15 Min.) und zurückziehen (24 Std.), Lohn/Abwesenheit/Versicherung nur Eigenes (`self-view.ts`, `?mine=1`), Auszahlung fällig am 15. des Folgemonats (`wage-pay.ts`).
+- Prüfstand: in `ios/pruefstand.txt` zählt nur noch die letzte Zeile ohne #. Vorher liefen alle Zeilen, der Lauf dauerte über eine Stunde.
+- Offen: 19, 21, 23, 27, 28, 29, 32, 46, 50, 56, 59, 61, 63, 64, 74; Teile von V1, 20, 35, 36, 55, 68, 69, 71, 75. Android und Web haben den Stand nicht.
+- Zu prüfen: `rechte-check` ein FAIL („Die neue Zeit passt zur Kette"), `e2e-core-flow` ein FAIL („Nachtrag im PDF"), `nello-konto-check` fünf Fehler. Ursache nicht untersucht.
+- Nicht behoben (Fund von Paket E): `api/files/[...path]`, `api/admin/times`, `api/agreements`, `api/ausfall` prüfen die eigene Sicht nicht am Server.
+- Stefans Teil: Apple- und Google-Schlüssel in Vercel (Anmeldung), `TARIF_TEST_FREI=1` falls Hochstufen ohne Zahlen getestet werden soll, Widget raus braucht eine Zeile im Widget-Ziel.
+
 ## Stand 01.01.2027, 15 Uhr
 
 - **KI mit vollem Zugriff** (`src/lib/mcp/mehr.ts`, `kunde-tun.ts`, `titel.ts`, `src/lib/acting.ts`): 71 Werkzeuge. Jedes ruft den Weg auf, den auch die App nimmt (`actAs`), also gleiche Rechte und Mitteilungen. Bewusst nicht dabei: Schicht starten und beenden, Krankheit, Unfall, Lohn, Personen entfernen, Rollen, Objekte löschen. Eingeladene Leitungen haben über den Konnektor jetzt dieselben Rechte wie in der App. Prüfung: `scripts/ki-vollzugriff-check.mjs` (Server mit `WETTER_BASE=http://localhost:3199`).

@@ -347,23 +347,23 @@ struct SettingsView: View {
                 }
                 #endif
                 Link(destination: AppConfig.privacyURL) {
-                    RowLabel(symbol: "hand.raised.fill", title: T("Datenschutz"), showsChevron: true)
+                    RowLabel(symbol: "hand.raised.fill", title: T("Datenschutz"), way: .out)
                         .padding(.horizontal, 12)
                 }
                 Link(destination: AppConfig.imprintURL) {
-                    RowLabel(symbol: "doc.text.fill", title: T("Impressum"), showsChevron: true)
+                    RowLabel(symbol: "doc.text.fill", title: T("Impressum"), way: .out)
                         .padding(.horizontal, 12)
                 }
                 NavigationLink {
                     IdeasView(kind: .idea)
                 } label: {
-                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), showsChevron: true)
+                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), way: .into)
                         .padding(.horizontal, 12)
                 }
                 NavigationLink {
                     IdeasView(kind: .support)
                 } label: {
-                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
+                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail, way: .into)
                         .padding(.horizontal, 12)
                 }
             }
@@ -376,12 +376,12 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Schalter und Erklärung stehen auf einer eigenen Seite (Stefan, 26.12.2026, 06:46: „Text raus, Untermenü").
                 NavigationLink { NelloModelPage() } label: {
-                    RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), showsChevron: true).padding(.horizontal, 12)
+                    RowLabel(symbol: "checkmark.shield", title: T("Nello und Sprachmodell"), way: .into).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
                 // Was über mich gespeichert ist, gab es nur im Browser (Prüfung 31.12.2026, 7.11).
                 NavigationLink { MyDataPage() } label: {
-                    RowLabel(symbol: "list.bullet.rectangle", title: T("Gespeicherte Daten"), showsChevron: true).padding(.horizontal, 12)
+                    RowLabel(symbol: "list.bullet.rectangle", title: T("Gespeicherte Daten"), way: .into).padding(.horizontal, 12)
                 }
                 .buttonStyle(PressStyle())
                 AllPdfButton(row: true)
@@ -389,7 +389,7 @@ struct SettingsView: View {
                     exportData()
                 } label: {
                     HStack {
-                        RowLabel(symbol: "square.and.arrow.up", title: T("Meine Daten exportieren"))
+                        RowLabel(symbol: "square.and.arrow.up", title: T("Meine Daten exportieren"), way: .out)
                         if exporting { ProgressView().tint(Palette.ink) }
                     }
                     .padding(.horizontal, 12)
