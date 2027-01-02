@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     title: `Funktionen — ${BRAND.name}`,
     description:
       "Starten, planen, dokumentieren, abrechnen: alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
-    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -58,7 +58,7 @@ export default async function FunktionenPage() {
   }));
   /* eslint-disable @next/next/no-img-element */
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/funktionen", "Funktionen"]} ld={jsonLd}>
       <Kopf h1={t("site.fs.h")} grau={t("site.neu.fk.h2")} satz={t("site.neu.fk.p")} tasten={[["/register?von=funktionen", t("site.cta.start")], ["/preise", t("site.nav.preise")]]} />
       <Tagesfilm />
       <Teil h={t("site.neu.fk.rest")} hell={t("site.neu.fk.rest2")} grau>

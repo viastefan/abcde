@@ -861,6 +861,7 @@ export const SITE_RU: Dict = {
   "site.footer.garantie": "Гарантия пожеланий",
   "site.footer.berufe": "Все профессии",
   "site.footer.faq": "Вопросы и ответы",
+  "site.footer.fakten": "Stundello кратко",
   "site.footer.register": "Регистрация",
   "site.footer.impressum": "Выходные данные (DE)",
   "site.footer.datenschutz": "Конфиденциальность (DE)",

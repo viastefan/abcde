@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.gr.metaTitle")} — ${BRAND.name}`,
       description: t("site.gr.metaDesc"),
-      images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }
@@ -76,7 +76,7 @@ export default async function GebaeudereinigungPage() {
   const { t } = await getServerT();
   const titel = t("site.gr.h1"), komma = titel.indexOf(",") + 1;
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/gebaeudereinigung", "Gebäudereinigung"]} ld={jsonLd}>
       <Kopf h1={komma ? titel.slice(0, komma) : titel} grau={komma ? titel.slice(komma + 1) : undefined} satz={t("site.gr.lead")} tasten={[["/register?von=gebaeudereinigung", t("site.cta.start")], ["/wechsel", t("site.gr.switchLink")]]}>
         <Haus name={t("site.gr.d.h")} karten={(["vertretung", "schicht", "material", "rundgang", "kunde", "zettel"] as const).map((n) => <Grafik key={n} n={n} frei start={DAY[1]} />)} tag={DAY.map((um, i) => ({ um, h: t(`site.gr.d${i + 1}.h`), p: t(`site.gr.d${i + 1}.p`) }))} />
         <div className={s.spalten}>{[1, 2, 3].map((n) => <p key={n}><b>{t(`site.gr.f${n}.b`)}</b>{t(`site.gr.f${n}.t`)}</p>)}</div>

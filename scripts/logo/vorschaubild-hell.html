@@ -1,0 +1,10 @@
+<!-- Teilen-Bild auf Weiß (Stefan, 02.01.2027: „überall das Logo auf hell weißem Hintergrund"). Rendern: scripts/gen-suche-bilder.py. Die Schrift Manrope kommt über ?schrift=<Pfad zur woff2>. -->
+<body style="margin:0"><script>document.write(`<style>@font-face{font-family:M;font-weight:200 800;src:url(${new URLSearchParams(location.search).get("schrift")}) format("woff2"),local("Manrope")}</style>`)</script>
+<div style="width:1200px;height:630px;position:relative;overflow:hidden;background:radial-gradient(60% 80% at 100% 100%,rgb(150 198 255/.55),transparent 70%),radial-gradient(40% 50% at 100% 0%,rgb(240 222 244/.5),transparent 72%),#fff">
+  <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.16;mix-blend-mode:multiply"><filter id="k"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .5  0 0 0 0 .9  0 0 0 .9 -.25"/></filter><rect width="100%" height="100%" filter="url(#k)"/></svg>
+  <img src="../../public/brand/stundello-s.png" style="position:absolute;left:84px;top:78px;height:92px">
+  <img src="../../public/brand/stundello-wort.svg" style="position:absolute;left:170px;top:104px;height:42px;filter:brightness(0) invert(.12)">
+  <div style="position:absolute;left:84px;bottom:150px;font:480 96px/1.02 M,Manrope,sans-serif;letter-spacing:-.05em;color:#26262b">Reinigung,<br>die läuft.</div>
+  <div style="position:absolute;left:86px;bottom:84px;font:500 33px/1.2 M,Manrope,sans-serif;letter-spacing:-.025em;color:#74747c">Arbeitszeiten, Dienstplan und Team in einer App.</div>
+  <img src="../../public/brand/stundello-s.png" style="position:absolute;right:104px;top:92px;height:446px;filter:drop-shadow(0 50px 60px rgb(40 110 230/.28))">
+</div></body>

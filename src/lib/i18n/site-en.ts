@@ -861,6 +861,7 @@ export const SITE_EN: Dict = {
   "site.footer.garantie": "Wish guarantee",
   "site.footer.berufe": "All trades",
   "site.footer.faq": "Questions & answers",
+  "site.footer.fakten": "Stundello at a glance",
   "site.footer.register": "Sign up",
   "site.footer.impressum": "Legal notice (German)",
   "site.footer.datenschutz": "Privacy policy (German)",

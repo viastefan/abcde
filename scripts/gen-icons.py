@@ -46,6 +46,7 @@ for px in (16, 32, 48, 64, 192):
             save(glass(px, 1), f"{I}fav-{name}-{px}.png")
 for px in (16, 32, 48):
     save(glass(px, 1), f"public/favicon-{px}.png")
+# Achtung (02.01.2027): favicon.ico und og-image.png der Website sind seitdem das blaue S auf Weiß. Nach diesem Skript scripts/gen-suche-bilder.py laufen lassen, sonst sind beide wieder alt.
 glass(48, 1).save(R / "public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 buf = io.BytesIO()
 glass(128, 1).save(buf, "PNG", optimize=True)
