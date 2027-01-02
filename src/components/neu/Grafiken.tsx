@@ -56,7 +56,7 @@ export default async function Grafik({ n, frei, lang: fest, start }: { n: Grafik
     zettel: () => <div className={`${s.blatt} ${s.zettel}`}>
       <header><Gesichter wer={["Lena"]} size={36} /><span><b>Lena Beispiel</b><small>{t("site.av2.zettel")} · {t("site.neu.z.monat")}</small></span></header>
       <div className={s.std}><b><Rollen zahl="142,5" /><span>&nbsp;h</span></b><div>{STUNDEN.map((h, x) => <i key={x} style={{ "--h": h / 8, "--i": x } as CSSProperties} />)}</div></div>
-      <div className={s.wert}><small>{t("site.neu.z.wert")}</small><b><Rollen zahl="2.565,00 €" /></b></div>
+      <div className={s.wert}><small>{t("site.neu.z.wert")}</small><b><Rollen zahl="3.177,75 €" /></b></div>
     </div>,
     kunde: () => <div className={`${s.blatt} ${s.bericht}`}>
       <div className={s.foto}><img src="/media/neu/app/raum-empfang.webp?v=2" alt="" loading="lazy" draggable={false} /><span><b>Praxis Dr. Sommer</b><small>{w("bericht")}</small></span></div>

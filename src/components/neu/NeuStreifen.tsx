@@ -35,7 +35,7 @@ export default async function NeuStreifen() {
         {felder.map((f, i) => (
           <article key={f.k} className={s.feld} data-feld data-hell={HELL.includes(f.k) || undefined}>
             <input type="checkbox" id={`neu-${f.k}`} defaultChecked={i === 0} aria-label={t(`site.neu.f.${f.k}`)} />
-            <div className={s.film} aria-hidden><i style={{ backgroundImage: `url(/media/neu/spot/${f.k}.webp?v=2)` }} /><Spot name={f.k} lang={lang} /></div>
+            <div className={s.film} aria-hidden><i style={{ backgroundImage: `url(/media/neu/spot/${f.k}.webp?v=3)` }} /><Spot name={f.k} lang={lang} /></div>
             <label htmlFor={`neu-${f.k}`} aria-hidden><span>{t(`site.neu.f.${f.k}`)}</span></label>
             <div className={s.text}>
               <small aria-hidden>{t(`site.neu.f.${f.k}`)}</small>

@@ -97,7 +97,7 @@ export default function SiteSchutz() {
           <div className="sg-vis" aria-hidden>
             <div className="s2 s2-lohn">
               <div className="s2-lk"><span><b>{t("site.schutz.g.avertrag")}</b><small>{t("site.schutz.g.lohn")}</small></span><em><Schloss />{t("site.schutz.g.lock")}</em></div>
-              <p className="s2-zahl"><b>18,00 €</b><small>{t("site.schutz.g.pro")}</small></p>
+              <p className="s2-zahl"><b>22,30 €</b><small>{t("site.schutz.g.pro")}</small></p>
               <div className="s2-hint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg><span>{t("site.schutz.g.hint")}</span></div>
             </div>
           </div>

@@ -1,5 +1,11 @@
-import * as A from "./a";
-import * as B from "./b";
+import { wechsel } from "./b";
+import { standort } from "./standort";
+import { handy } from "./handy";
+import { preise } from "./preise";
+import { nello } from "./nello";
+import { schicht } from "./schicht";
+import { protokoll } from "./protokoll";
+import { lohn } from "./lohn";
 import { grund } from "@/lib/korn";
 import { DAUER, HELL, stil } from "./takt";
 import { TEXTE } from "./texte";
@@ -7,7 +13,7 @@ import type { Bau } from "./teile";
 import s from "./spots.module.css";
 
 export type SpotName = "nello" | "schicht" | "protokoll" | "lohn" | "standort" | "wechsel" | "handy" | "preise";
-const BAU: Record<SpotName, Bau> = { ...A, ...B };
+const BAU: Record<SpotName, Bau> = { nello, schicht, protokoll, lohn, standort, wechsel, handy, preise };
 
 /** Stellt einen Spot in ein Feld. `setzen(t)` malt den Stand bei t Sekunden, nach 15 beginnt er von vorn. */
 export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
@@ -19,7 +25,7 @@ export function aufstellen(wurzel: HTMLElement, name: SpotName, lang: string) {
     const b = wurzel.clientWidth, h = wurzel.clientHeight; if (!b || !h) return;
     const steht = b / h < 1.12;
     const fein = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.1e6 / (b * h))); farbe.width = Math.round(b * fein); farbe.height = Math.round(h * fein); // feines Korn auf scharfen Anzeigen, höchstens rund eine Million Punkte
-    stil(raum, "--z", (steht ? b / 600 : Math.max(b / 1000, Math.min(h / 650, b / 900))).toFixed(4));
+    stil(raum, "--z", (steht ? Math.min(b / 600, h / 768) : Math.min(b / 900, h / 720)).toFixed(4)); // die Bühne ist immer mindestens 900 × 720 groß, hochkant 600 × 768: darauf ist die sichere Zone der Szenen gerechnet (teile.ts, zone)
     if (steht !== hoch) { hoch = steht; kern.remove(); kern = el("div", s.kern, raum); hinten.innerHTML = ""; hinten.style.cssText = ""; szene = BAU[name]({ kern, hinten, x: TEXTE[lang] ?? TEXTE.de, lang, hoch }); }
     setzen(letzte);
   };
