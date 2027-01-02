@@ -71,7 +71,7 @@ dazu(*netz(ha, .95, 13, [(0, 6), (3, 7), (8, 9)], 7))
 open(D + "netz.bin", "wb").write(aus); print("Datei", len(aus))
 
 # Die verkleideten Nellos (Stefan, 31.12.2026): je ein Netz aus dem ganzen Umriss, Löcher schneidet später das Bild selbst aus
-for n in ("anzug", "hut", "schuerze", "wagen"):
+for n in ("anzug", "hut", "schuerze", "wagen", "sicher"):
     aus = bytearray(); a = bild(n)[:, :, 3]; a = cv2.copyMakeBorder(a, 0, a.shape[0] % 4 and 4 - a.shape[0] % 4, 0, a.shape[1] % 4 and 4 - a.shape[1] % 4, cv2.BORDER_CONSTANT)
     voll = np.zeros_like(a); cv2.drawContours(voll, [max(cv2.findContours((a > 127).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=len)], -1, 255, -1)
     dazu(*netz(voll, .56, 25, [(0, 7), (3, 8), (9, 12), (20, 18)], 8)); open(D + n + ".bin", "wb").write(aus); print(n, len(aus))

@@ -214,7 +214,7 @@ function Hoert({ rede }: { rede: number }) {
 
 const SCHRITT = 5200;
 /** Wer im Film mitspielt. Im ersten Schritt hört nur die Welle zu, ab dem zweiten steht ein Nello auf der Bühne. */
-const BUEHNE: Wer[] = ["schuerze", "schuerze", "weiss", "hut", "wagen"];
+const BUEHNE: Wer[] = ["schuerze", "schuerze", "weiss", "hut", "sicher"];
 
 /** Der Ablauf in fünf Schritten: oben die Schritte mit einem Strich, der zeigt, wie weit es ist, darunter auf derselben Fläche je eine Szene. Nello steht auf dem unteren Rand der Karte. */
 function Ablauf() {

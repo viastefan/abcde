@@ -20,7 +20,7 @@ export type DatenText = { ort: string; hier: string; fakten: [h: string, p: stri
 export function DatenKlein({ x }: { x: DatenText }) {
   return (
     <div className={s.klein} id="daten">
-      <div className={s.ort}><h2>{x.ort}</h2><p>{x.hier}</p><i aria-hidden><u /><u /><u /></i></div>
+      <div className={s.ort}><h2>{x.ort}</h2><p>{x.hier}</p><i aria-hidden>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/media/neu/frankfurt.webp?v=1" alt="" width={1000} height={760} loading="lazy" draggable={false} /><u /><u /><u /></i><small>© OpenStreetMap</small></div>
       <div className={s.fakten}>
         {x.fakten.map(([h, p]) => <p key={h}><b>{h}</b>{p}</p>)}
         <Link prefetch={false} href="/daten" className={g.zweite}>{x.alle}</Link>

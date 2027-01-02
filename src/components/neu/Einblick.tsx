@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { nahe } from "@/lib/nahe";
-import EinblickHandy from "./EinblickHandy";
 import NeuApp, { ANSICHTEN, type Ansicht, type AppTexte } from "./NeuApp";
 import s from "./einblick.module.css";
 
@@ -13,7 +12,7 @@ const useSofort = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Reiter und Fenster (NeuEinblick.tsx). Die Reiter und die Leiste in der App zeigen immer dieselbe Ansicht. Solange niemand hineingreift, führt die App sich selbst vor und die Reiter wandern mit;
- * wer einen Reiter wählt, bleibt dort und sieht nur diese Ansicht. Am Handy stehen im selben Rahmen gebaute Ansichten in lesbarer Größe (EinblickHandy.tsx); sie wechseln von selbst, bis jemand tippt.
+ * wer einen Reiter wählt, bleibt dort und sieht nur diese Ansicht. Am Handy steht im selben Rahmen ein echtes iPhone mit der App, wie auf /reinigung (Stefan, 02.01.2027); die Ansichten wechseln von selbst, bis jemand tippt.
  */
 export default function Einblick({ t, locale, aria, wahl, reiter }: { t: AppTexte; locale: string; aria: string; wahl: string; reiter: string[] }) {
   const [ansicht, setAnsicht] = useState<Ansicht>("heute"), [handy, setHandy] = useState(false), [griff, setGriff] = useState(0), [an, setAn] = useState(false), [schmal, setSchmal] = useState(false);
@@ -40,7 +39,7 @@ export default function Einblick({ t, locale, aria, wahl, reiter }: { t: AppText
       <div ref={rahmen} className={s.rahmen} data-handy={handy || undefined}>
         <div className={s.fenster} data-neu-fenster role="group" aria-label={aria} inert={handy}><NeuApp t={t} locale={locale} ansicht={ansicht} setAnsicht={setAnsicht} an={an && !handy && !schmal} griff={griff} /></div>
         <div className={s.drei} aria-hidden>{DREI.map((n) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={n} src={bild(n)} alt="" width={780} height={1696} loading="lazy" draggable={false} />)}</div>
-        <EinblickHandy t={t} locale={locale} ansicht={ansicht} beruehrt={() => setGriff((g) => g + 1)} />
+        <div className={s.telefon} role="img" aria-label={aria}><span className="iph18"><span className="iph18-glas">{ANSICHTEN.map((n) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={n} src={bild(n)} alt="" width={780} height={1688} loading="lazy" decoding="async" draggable={false} data-da={n === ansicht || undefined} />)}</span></span></div>
       </div>
     </>
   );

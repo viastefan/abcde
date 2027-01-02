@@ -11,7 +11,7 @@ class Feder { x = 0; v = 0; constructor(private k: number, private d: number) {}
 
 /** Was am Kostüm für sich lebt: Der Anzug zeigt, der Hut läuft mit Armen und Fuß, die Schürze schüttelt die Sprühflasche, der Wagen wackelt mit dem Mopp. */
 function gelenke(wer: Wer | null, t: number, schwung: number, rede: number): [number, number, number] {
-  if (wer === "anzug") return [0.07 * Math.sin(t * 1.5) + rede * 0.14 - schwung * 0.05, 0, 0];
+  if (wer === "anzug" || wer === "sicher") return [0.07 * Math.sin(t * 1.5) + rede * 0.14 - schwung * 0.05, 0, 0];
   if (wer === "hut") return [0.26 * Math.sin(t * 2.6), 0.26 * Math.sin(t * 2.6), -0.2 * Math.sin(t * 2.6)];
   if (wer === "schuerze") return [0.06 * Math.sin(t * 1.5) + 0.07 * Math.sin(t * 8.4) * Math.max(0, Math.sin(t * 1.1)), 0, 0];
   if (wer === "wagen") return [0.045 * Math.sin(t * 2.3) - schwung * 0.05, 0.16 * Math.sin(t * 1.7), 0];

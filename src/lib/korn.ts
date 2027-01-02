@@ -10,6 +10,8 @@ export const KORN = {
   blau: { c: ["#00a6ff", "#0c8bff", "#0a1f8f", "#6ea8ea"], r: 0.35, k: 2.1, s: 0.4, korn: 0.62, um: [0.7, 1.3] },
   kasten: { c: ["#58b2ff", "#2f86f9", "#2450cf", "#7cb0ff"], r: 5.2, k: 2.1, s: 2.4, korn: 0.62, um: [11.6, 1.2] },
   tief: { c: ["#3485f3", "#2776ec", "#2046c2", "#4c8af3"], r: 1.1, k: 2.2, s: 2.2, korn: 0.64, um: [5.4, 2.6] },
+  /** Ultra: dasselbe Blau mit einem Schimmer Rosa (Stefan, 02.01.2027). */
+  ultra: { c: ["#3f7cf3", "#5a7af1", "#2b45c4", "#cf8fdd"], r: 1.1, k: 1.9, s: 1.3, korn: 0.64, um: [4.6, 1.2] },
   /** Nellos Tuch: Eisblau, Himmelblau und die blaue Falte, für dunkle Schrift (Stefan, 01.01.2027: „das von dem Orbit hernehmen"). */
   orbit: { c: ["#bfe0ff", "#86c0ff", "#4478f2", "#f0f7ff"], r: 1.2, k: 2.0, s: 1.4, korn: 0.6, um: [5.4, 1.9] },
   himmel: { c: ["#cfe3fd", "#e8f2ff", "#a5ccfa", "#fbfdff"], r: 1.2, k: 2.4, s: 1.4, korn: 0.62 },

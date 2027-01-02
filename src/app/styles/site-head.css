@@ -7878,8 +7878,8 @@ html:not(#_):not(#__):not(#___) .site-scope .hbd :is(.hbd-uhr, .hbd-mop) { width
 
 /* 22.12. 03:45 Stefan: iPhone mit seinem Mockup-Rahmen, KI-Seite unten in einem Abschnitt, Reiter überall als Kapseln. */
 /* Feiner weißer Rand statt schwarzem Gehäuse, oben ohne Statuszeile (Stefan, 31.12.2026). */
-html:not(#_) .iph18 { aspect-ratio: 780 / 1568; padding: 1.5%; border-radius: 15% / 7.3%; background: #fff; box-shadow: 0 0 0 .5px rgba(20,34,80,.1), 0 22px 40px -24px rgba(16,36,96,.22); }
-html:not(#_) .iph18 .iph18-glas { position: relative; width: 100%; height: 100%; border-radius: 13.8% / 6.8%; overflow: hidden; background: #f7f7f8; }
+html:not(#_) .iph18 { aspect-ratio: 780 / 1640; /* oben 72 Bildpunkte mehr Luft, sonst klebt die Überschrift am Rand (Stefan, 02.01.2027) */ padding: 1.5%; border-radius: 15% / 7%; background: #fff; box-shadow: 0 0 0 .5px rgba(20,34,80,.1), 0 22px 40px -24px rgba(16,36,96,.22); }
+html:not(#_) .iph18 .iph18-glas { position: relative; width: 100%; height: 100%; border-radius: 13.8% / 6.5%; overflow: hidden; background: #f7f7f8; }
 html:not(#_) .iph18 .iph18-glas img { position: static !important; display: block; width: 100% !important; height: 100% !important; object-fit: cover; object-position: 50% 100%; margin: 0 !important; transform: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 html:not(#_):not(#__) .storebar .storebar-bild .iph18 { box-shadow: none; filter: drop-shadow(0 14px 24px rgba(12,13,14,.22)); }
 
