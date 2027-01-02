@@ -5,9 +5,10 @@ import s from "./spots.module.css";
 
 const NELLO = `<div class="${s.nello}"><img src="/media/nello/hand.webp" alt="" data-hand style="left:74.78%;top:31.64%;width:23.79%;transform-origin:24% 82%"><img src="/media/nello/koerper.webp" alt="" style="left:0;top:0;width:100%"><img src="/media/nello/arm.webp" alt="" data-arm style="left:82.49%;top:58.27%;width:16.74%"><img src="/media/nello/auge-l.webp" alt="" data-auge style="left:30.95%;top:25.82%;width:7.49%"><img src="/media/nello/auge-r.webp" alt="" data-auge style="left:45.7%;top:25.73%;width:7.71%"></div>`;
 const LEUTE = ["Marco", "Anna", "Kerstin", "Petra", "Lena"] as const;
-const PLAN = [["06:00", "Praxis Dr. Sommer", "Lena"], ["08:00", "Büro am Stadtpark", "Marco"], ["14:00", "Kita Sonnenhof", "Kerstin"]] as const;
-/** Wo die Köpfe schweben, solange die Frage getippt wird (unscharf, hinter dem Eingabefeld). */
-const WEIT = [[-345, -118], [335, -150], [-268, 128], [350, 112], [66, -200]];
+/** Der Plan läuft von Rand zu Rand: Zeit, Objekt, Person, Platz über oder unter der Mitte. Der erste Eintrag ist der neue. */
+const PLAN = [["06:00", "Praxis Dr. Sommer", "Lena", -0.5], ["05:30", "Kita Sonnenhof", "Anna", -1.5], ["08:00", "Büro am Stadtpark", "Marco", 0.5], ["14:00", "Kita Sonnenhof", "Kerstin", 1.5], ["16:30", "Praxis Dr. Sommer", "Petra", 2.5]] as const;
+/** Wo die Köpfe schweben, solange die Frage getippt wird: groß und unscharf am Rand des Feldes, zum Teil angeschnitten. */
+const WEIT = [[-430, -150], [440, -196], [-372, 176], [446, 150], [90, -318]], GROSS = [1.7, 1.45, 1.3, 1.75, 1.35];
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /**
@@ -15,7 +16,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
  * Lena bleibt übrig und rückt groß ins Bild, ihr Einsatz springt in den Plan, „Erledigt", am Ende winkt Nello. Am Handy steht die Frage groß auf dem Grund, weil ein Eingabefeld dort zu klein wäre.
  */
 export const nello: Bau = ({ kern, x, hoch }) => {
-  const Z = zone(hoch), y0 = Z.y0, D = hoch ? 106 : 150, K = hoch ? 0.86 : 1, yr = y0 + (hoch ? 34 : 12), W = hoch ? 520 : 560, GR = hoch ? 1.72 : 1.8, LX = hoch ? 0 : -228, LY = hoch ? y0 - 94 : y0 - 4;
+  const Z = zone(hoch), y0 = Z.y0, D = hoch ? 106 : 150, K = hoch ? 0.86 : 1, yr = y0 + (hoch ? 34 : 12), W = hoch ? 540 : 640, PG = hoch ? 1.08 : 1.34, PD = 96 * PG, PRZ = -6, PW = (PRZ * Math.PI) / 180, GR = hoch ? 1.72 : 1.8, LX = hoch ? 0 : -228, LY = hoch ? y0 - 94 : y0 - 4;
   const grund = [x.nein1, x.nein2, x.nein1, x.nein2, x.ja];
   const e = bau(kern, {
     ...Object.fromEntries(LEUTE.map((n, i) => [`k${i}`, `<div class="${s.person}" style="--pf:${hoch ? 25 : 21}px">${kopf(n, 104)}<b>${n}</b></div>`])),
@@ -47,9 +48,9 @@ export const nello: Bau = ({ kern, x, hoch }) => {
       let lx = 0, ly = 0, ls = 1;
       LEUTE.forEach((_, i) => {
         const vor = hoch ? 0 : teil(t, 0.3 + i * 0.1, 1.5 + i * 0.1), k = teil(t, 3.4 + i * 0.06, 4.3 + i * 0.06, weich), matt = i < 4 ? teil(t, 4.42 + i * 0.385, 4.72 + i * 0.385, weich) : 0, raus = i < 4 ? teil(t, 6.55 + i * 0.05, 7.15 + i * 0.05, ein) : 0;
-        let X = mix(WEIT[i][0] + 10 * Math.sin(t * 0.7 + i * 2), (i - 2) * D, k), Y = mix(WEIT[i][1] + 9 * Math.cos(t * 0.8 + i), yr, k) + (hoch ? (1 - k) * 260 : 0) + raus * 250, G = mix(0.6, K, k) * (1 - 0.14 * matt), o = (hoch ? teil(t, 3.45 + i * 0.06, 3.9 + i * 0.06) : mix(0.5 * vor, 1, k)) * (1 - 0.55 * matt) * (1 - raus);
-        if (i === 4) { X = mix(mix(X, LX, gross), W / 2 - 43, flug); Y = mix(mix(Y, LY, gross), y0 + 10 - 96, flug); G = mix(mix(G, GR * K, gross), 58 / 104, flug) * (1 + 0.1 * Math.sin(klemm((t - 5.95) / 0.45) * Math.PI)); o *= 1 - teil(t, 10.3, 10.48); lx = X; ly = Y; ls = G; }
-        setz(e[`k${i}`], { x: X, y: Y, z: i === 4 ? 30 : 0, s: G, o, b: (hoch ? 0 : 7 * (1 - k)) + raus * 10 });
+        let X = mix(WEIT[i][0] + 10 * Math.sin(t * 0.7 + i * 2), (i - 2) * D, k), Y = mix(WEIT[i][1] + 9 * Math.cos(t * 0.8 + i), yr, k) + (hoch ? (1 - k) * 260 : 0) + raus * 250, G = mix(GROSS[i], K, k) * (1 - 0.14 * matt), o = (hoch ? teil(t, 3.45 + i * 0.06, 3.9 + i * 0.06) : mix(0.78 * vor, 1, k)) * (1 - 0.55 * matt) * (1 - raus);
+        if (i === 4) { X = mix(mix(X, LX, gross), ((W / 2 - 43) * Math.cos(PW) + 0.5 * 96 * Math.sin(PW)) * PG, flug); Y = mix(mix(Y, LY, gross), y0 + 6 + ((W / 2 - 43) * Math.sin(PW) - 0.5 * 96 * Math.cos(PW)) * PG, flug); G = mix(mix(G, GR * K, gross), (58 / 104) * PG, flug) * (1 + 0.1 * Math.sin(klemm((t - 5.95) / 0.45) * Math.PI)); o *= 1 - teil(t, 10.3, 10.48); lx = X; ly = Y; ls = G; }
+        setz(e[`k${i}`], { x: X, y: Y, z: i === 4 ? 30 : 0, s: G, o, b: (hoch ? 0 : 5 * (1 - k)) + raus * 10 });
         stil(namen[i], "opacity", (teil(t, 4.0, 4.4) * (i === 4 ? 1 - teil(t, 6.5, 6.75) : 1)).toFixed(2));
       });
       setz(e.denkt, { y: yr - 52 * K - 52, o: hoch ? 0 : teil(t, 3.8, 4.2) * (1 - teil(t, 6.25, 6.55)) }); /* am Handy steht dort die Frage */ stil(e.denkt.firstElementChild as HTMLElement, "background-position", `${(100 - ((t * 60) % 100)).toFixed(1)}% 0`);
@@ -63,12 +64,12 @@ export const nello: Bau = ({ kern, x, hoch }) => {
       setz(e.w2, { x: hoch ? 0 : LX + 128 + e.w2.offsetWidth / 2, y: (hoch ? y0 + 126 : y0 + 58) - geht * 50, o: t > 7.95 ? 1 - geht : 0, b: geht * 12 });
       // 4 · Der Einsatz steht im Plan
       const d = teil(t, 9.7, 12.2, gerade), weg = teil(t, 12.0, 12.45, ein);
-      PLAN.forEach((_, i) => {
-        const a = i ? teil(t, 9.7 + i * 0.13, 10.5 + i * 0.13) : teil(t, 10.15, 10.95, feder), o = i ? teil(t, 9.7 + i * 0.13, 10.0 + i * 0.13) : teil(t, 10.15, 10.4);
-        setz(e[`p${i}`], { x: i ? 0 : (1 - a) * -90, y: y0 + 10 + (i - 1) * 96 + (i ? (1 - a) * 150 : 0), z: i ? 0 : 50, rx: 9 - 5 * d + (i ? (1 - a) * 40 : 0), ry: -11 + 9 * d, s: (i ? 1 : 1 + 0.06 * (1 - teil(t, 10.9, 11.5, weich))) * (1 + 0.16 * weg), o: o * (1 - weg), b: weg * 10 });
+      PLAN.forEach(([, , , wo], i) => {
+        const quer = i % 2 ? -1 : 1, v = wo * PD, a = i ? teil(t, 9.55 + i * 0.1, 10.5 + i * 0.1) : teil(t, 10.15, 10.95, feder), o = i ? teil(t, 9.55 + i * 0.1, 9.8 + i * 0.1) : teil(t, 10.15, 10.4);
+        setz(e[`p${i}`], { x: -v * Math.sin(PW) + (i ? quer * (1 - a) * 900 : (1 - a) * -60) - quer * 14 * d * (i ? 1 : 0), y: y0 + 6 + v * Math.cos(PW) + (i ? quer * (1 - a) * 900 * Math.sin(PW) : 0), z: i ? 0 : 20, rz: PRZ, s: PG * (i ? 1 : 1 + 0.05 * (1 - teil(t, 10.9, 11.5, weich))) * (1 + 0.16 * weg), o: o * (1 - weg), b: weg * 10 });
         if (!i) stil(e.p0.firstElementChild as HTMLElement, "box-shadow", `inset 0 0 0 ${(3 * teil(t, 10.4, 10.9)).toFixed(1)}px #1f7af0, 0 34px 56px -30px rgb(3 14 80 / .8)`);
       });
-      const m = teil(t, 10.9, 11.5, feder); setz(e.ok, { x: W / 2 - 64, y: y0 + 10 - 96 - 60 - weg * 40, z: 90, rz: -5 + (1 - m) * -20, s: m * (1 + 0.1 * weg), o: t > 10.9 ? 1 - weg : 0 });
+      const m = teil(t, 10.9, 11.5, feder); setz(e.ok, { x: hoch ? 120 : 190, y: y0 + 6 - PD * 1.06 - (hoch ? 12 : 20) - weg * 40, z: 90, rz: -6 + (1 - m) * -20, s: m * (1 + 0.1 * weg), o: t > 10.9 ? 1 - weg : 0 });
       // 5 · Nello winkt
       const auf = teil(t, 12.25, 13.25, feder), ab = teil(t, 14.2, 14.8, ein), wink = klemm((t - 12.9) / 0.4) * (1 - klemm((t - 14) / 0.3));
       setz(e.figur, { x: hoch ? 0 : 30, y: Z.y0 + 22 + (1 - auf) * 560 + ab * 560, rz: (1 - auf) * 9 + Math.sin(t * 2.4) * 1.4, s: hoch ? 0.6 : 0.66, o: t > 12.2 ? 1 : 0 }); // kleiner und ganz unter der Ausblendung (Stefan, 02.01.2027)

@@ -45,6 +45,7 @@ export const SITE_DE: Dict = {
   "site.cta.docs": "Docs",
 
   // Hero
+  "site.neu.kurz": "Dienstplan, Zeiten und Team in einer App.|Kostenlos starten, ohne Kreditkarte.",
   "site.neu.s1": "Reinigung,|die läuft.",
   "site.neu.s2": "Ein Klick,|und die Schicht|läuft.",
   "site.neu.s3": "Nello plant,|du gibst frei.",
@@ -75,7 +76,7 @@ export const SITE_DE: Dict = {
   "site.neu.k3.b": "Konnektoren",
   "site.neu.k3.p": "Claude, ChatGPT, Gemini oder Cursor.",
   "site.neu.k4.t": "Der Stundenzettel schreibt sich mit",
-  "site.neu.k4.p": "Stunden und Lohnwert, bereit zur Freigabe.",
+  "site.neu.k4.p": "Mit Lohnwert, bereit zur Freigabe.",
   "site.neu.k2.k": "Plan",
   "site.neu.k1.k": "Schicht",
   "site.neu.k4.k": "Lohn",

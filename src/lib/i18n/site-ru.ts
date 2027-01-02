@@ -34,6 +34,7 @@ export const SITE_RU: Dict = {
   "site.cta.login": "Войти",
   "site.cta.docs": "Docs",
 
+  "site.neu.kurz": "График, время и команда в одном приложении.|Начните бесплатно, без карты.",
   "site.neu.s1": "Уборка|без сбоев.",
   "site.neu.s2": "Один клик,|и смена|началась.",
   "site.neu.s3": "Nello готовит,|ты решаешь.",
@@ -64,7 +65,7 @@ export const SITE_RU: Dict = {
   "site.neu.k3.b": "Коннекторы",
   "site.neu.k3.p": "Claude, ChatGPT, Gemini или Cursor.",
   "site.neu.k4.t": "Табель ведётся сам",
-  "site.neu.k4.p": "Часы и сумма оплаты, готово к утверждению.",
+  "site.neu.k4.p": "С суммой оплаты, готов к утверждению.",
   "site.neu.k2.k": "План",
   "site.neu.k1.k": "Смена",
   "site.neu.k4.k": "Оплата",

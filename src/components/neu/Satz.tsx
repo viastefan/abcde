@@ -22,7 +22,7 @@ export default function Satz({ saetze }: { saetze: string[] }) {
       raus = zeilen(alt).map((z) => z.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateY(-.1em)", filter: "blur(5px)" }], { duration: 380, easing: "ease-in", fill: "forwards" }));
       raus[0].onfinish = () => {
         delete alt.dataset.an; raus.forEach((x) => x.cancel());
-        nr = (nr + 1) % teile.length;
+        for (let i = 0; i < teile.length; i++) { nr = (nr + 1) % teile.length; if (teile[nr].offsetParent) break; } // am Handy sind nur die Sätze mit höchstens zwei Zeilen im Spiel (neu.module.css), die übrigen stehen auf display: none
         const neu = teile[nr];
         neu.dataset.an = "";
         feld.style.setProperty("--frei", String(Number(h.dataset.zeilen) - neu.children.length)); // Zeilen, die der Satz nicht braucht

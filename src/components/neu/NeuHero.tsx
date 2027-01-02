@@ -15,7 +15,7 @@ const KI: BrandId[] = ["claude", "openai", "meta", "cursor", "gemini", "mcp"];
 /** Farbe der Zeichen im Satz unter der Überschrift, wie auf der alten Startseite. */
 const FARBE: Partial<Record<BrandId, string>> = { claude: "#d97757", openai: "#141414", meta: "#0866ff", cursor: "#141414", gemini: "#7d6bd6" };
 
-/** Kopf der neuen Startseite: Satz und Start links, rechts die Tropfen (TropfenKopf.tsx). Am Handy stehen die Tropfen oben und der Text darunter. Das App-Fenster ist ein eigener Abschnitt (NeuEinblick.tsx). */
+/** Kopf der neuen Startseite: Satz und Start links, rechts die Tropfen (TropfenKopf.tsx). Am Handy steht eine einzige Kugel oben, darunter mittig der Satz, eine kurze Zeile, eine Taste und die KI-Namen (Stefan, 02.01.2027). Das App-Fenster ist ein eigener Abschnitt (NeuEinblick.tsx). */
 /* eslint-disable @next/next/no-img-element */
 export default async function NeuHero() {
   const { t } = await getServerT();
@@ -30,7 +30,8 @@ export default async function NeuHero() {
       <div className={s.mitte}>
         <div className={s.links}>
           <Satz saetze={saetze} />
-          <p>
+          <p className={s.kurz}>{t("site.neu.kurz").split("|").map((z) => <span key={z}>{z}</span>)}</p>
+          <p className={s.ganz}>
             {(() => { const m = vor.match(/^(.*?Stundello\S*)(.*)$/); return m ? <>{m[1]}<img className={s.appzeichen} src="/icons/icon-192.png?v=101" alt="" width={20} height={20} />{m[2]}</> : vor; })()}<span className={s.imsatz} aria-hidden><NelloSeide size={34} /></span>{nach}{" "}
             {wer.map((id, i) => <Fragment key={id}><span className={s.ki} style={{ "--f": FARBE[id] } as CSSProperties}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}{i < wer.length - 2 ? "," : i === wer.length - 1 ? "." : ""}</span>{i === wer.length - 2 ? ` ${t("site.hero.oder")}` : null}{" "}</Fragment>)}
           </p>
@@ -47,7 +48,7 @@ export default async function NeuHero() {
 
       <ul className={s.reihe} aria-label={t("site.neu.verbindet")}>
         <li className={s.wort}>{t("site.neu.verbindet")}</li>
-        {KI.map((id) => <li key={id}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}</li>)}
+        {KI.map((id) => <li key={id} data-ki={id}><BrandLogo id={id} size={19} />{BRAND_NAME[id]}</li>)}
       </ul>
     </section>
     </TropfenKopf>

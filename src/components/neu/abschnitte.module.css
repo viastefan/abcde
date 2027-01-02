@@ -12,7 +12,7 @@
 .gross { position: relative; z-index: 1; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--heben); }
 .gross > h3 { margin: 26px 26px 0; } .gross > p { max-width: calc((100% - 80px) / 3); margin: 0 26px; font-size: var(--t2); line-height: 1.4; color: var(--t2f); }
 /* Drei Karten unter dem großen Kasten: weiß, Text oben links, die Szene ohne eigenen Grund bis an den unteren Rand. In der Mitte Nellos Orbit mit den KI-Zeichen (KiOrbit.tsx). */
-.drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.drei { margin-top: 12px; } .drei > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .drei article { min-width: 0; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--heben); } .drei article > h3 { margin: 26px 26px 0; } .drei article > p { max-width: 24em; margin: 0 26px; font-size: var(--t2); line-height: 1.4; color: var(--t2f); }
 /* Der blaue Kasten in der Mitte ist zurück (Stefan, 31.12.2026, 10:56), jetzt ohne gemaltes Bild dahinter. */
 .drei article:nth-child(2) { background: url(/media/neu/korn/kasten.webp?v=2) center / cover #0c6cf0; box-shadow: none; } .drei article:nth-child(2) > h3 { color: #fff; } .drei article:nth-child(2) > p { color: rgb(255 255 255 / .88); } @media (max-width: 820px) { .drei.drei article:nth-child(2) > div { height: 316px; } }
@@ -21,7 +21,7 @@
 @media (max-width: 820px) {
   .nello > header { align-items: flex-start; gap: 8px; text-align: left; } .nello > header > div { align-self: stretch; } .nello.nello > header h2 { margin-inline: var(--ruck) !important; } .nello > header p { margin: 10px var(--ruck) 0; font-size: var(--t2); line-height: 1.4; }
   .gross, .drei article { border-radius: 26px; } :is(.gross, .drei article) > h3 { margin: 22px 22px 0; } :is(.gross, .drei article) > p { margin-inline: 22px; }
-  .drei { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; } .drei article > div { height: 262px; }
+  .drei { margin-top: 10px; } .drei article > div { height: 262px; }
 }
 @media (max-width: 720px) { .gross > p { max-width: none; } }
 
@@ -55,3 +55,14 @@
 @property --zug { syntax: "<percentage>"; inherits: false; initial-value: 120%; }
 @media (prefers-reduced-motion: no-preference) { .wort > span { animation: wort-zug 11s cubic-bezier(.45, 0, .55, 1) infinite; } }
 @keyframes wort-zug { 0%, 8% { --zug: 130%; } 70%, 100% { --zug: -30%; } }
+
+/* ===== Handy, 02.01.2027 (Vorlage raylight.app): Nello auf Weiß und mittig, seine drei Karten als Slider statt untereinander. Im Schluss erst der Satz und die Preise, dann „Probier's einfach." als große Überschrift mit einer Taste und der Pille „Agent verbinden". ===== */
+@media (max-width: 820px) {
+  .nello { background: none; } .nello.nello > header { align-items: center; text-align: center; } .nello.nello > header p { max-width: 21em; margin: 14px auto 0; font-size: 17px; line-height: 1.42; letter-spacing: -.03em; color: #55555d; }
+  .nello.nello > .drei { --rand: 18px; width: auto; } .drei > div { display: flex; gap: 12px; padding: 0 var(--rand) 26px; margin-bottom: -26px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--rand); scrollbar-width: none; } .drei > div::-webkit-scrollbar { display: none; }
+  .drei.drei article { flex: 0 0 100%; scroll-snap-align: start; } .drei.drei article:nth-child(n) > div { height: 300px; }
+  .schluss { display: flex; flex-direction: column; padding: var(--halb) 0 calc(var(--halb) + 20px); text-align: center; } .schluss h2 { width: auto; font-size: var(--h2); line-height: 1.1; } .schluss.schluss h2 span { color: #77777f; }
+  .facher { justify-content: center; } .netto { margin-inline: 40px; text-align: center; text-wrap: balance; }
+  .schluss .wort { order: 2; margin: 132px 20px 0; overflow: visible; text-align: center; container-type: normal; } .schluss .wort > span { width: auto; height: auto; margin: 0; padding: 0; font-size: clamp(36px, 10.6vw, 48px); line-height: 1.05; font-weight: var(--gh1); letter-spacing: -.058em; white-space: normal; color: var(--kopf, #26262b); background: none; filter: none; animation: none; }
+  .schluss .tasten { order: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 28px 20px 0; } .schluss .tasten.tasten :is(.start, .zweite) { height: 46px; font-size: 17px; font-weight: 540; letter-spacing: -.03em; } .schluss .tasten.tasten .start { padding: 0 24px; } .schluss .tasten.tasten .agent { padding: 0 20px 0 10px; } .agent > span img { width: 30px; height: 30px; padding: 6px; }
+}

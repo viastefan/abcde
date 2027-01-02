@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -8,6 +9,8 @@ import SiteIcon from "@/components/site/SiteIcon";
 import { LANGS, LANG_NAMES } from "@/lib/i18n/core";
 import { setLang, useT } from "@/lib/i18n/client";
 import s from "./menue.module.css";
+
+const CodeFenster = dynamic(() => import("./CodeFenster"), { ssr: false });
 
 export type MenueGruppe = { titel: string; teile: { l: string; p: { href: string; t: string; d?: string; ico: string }[] }[] };
 export type MenueZeile = { href: string; t: string; gruppe?: "f" | "k" | "r" };
@@ -20,7 +23,7 @@ const Pfeil = ({ d }: { d: string }) => <svg viewBox="0 0 12 12" fill="none" str
  */
 export default function NeuMenue({ offen, zu, zeilen, gruppen, suche }: { offen: boolean; zu: () => void; zeilen: MenueZeile[]; gruppen: Record<"f" | "k" | "r", MenueGruppe>; suche: { href: string; t: string }[] }) {
   const { t, lang } = useT(), pfad = usePathname();
-  const [da, setDa] = useState(false), [tief, setTief] = useState<"f" | "k" | "r" | null>(null), [zuletzt, setZuletzt] = useState<"f" | "k" | "r">("f"), [wort, setWort] = useState("");
+  const [da, setDa] = useState(false), [code, setCode] = useState(false), [tief, setTief] = useState<"f" | "k" | "r" | null>(null), [zuletzt, setZuletzt] = useState<"f" | "k" | "r">("f"), [wort, setWort] = useState("");
   useEffect(() => setDa(true), []);
   useEffect(() => { if (offen) return; const id = window.setTimeout(() => { setTief(null); setWort(""); }, 350); return () => window.clearTimeout(id); }, [offen]);
   if (!da) return null;
@@ -66,6 +69,7 @@ export default function NeuMenue({ offen, zu, zeilen, gruppen, suche }: { offen:
           <img src="/media/nello/koerper-m.webp" alt="" width={363} height={440} loading="lazy" decoding="async" />
         </Link>
         <div className={s.tasten}><Link prefetch={false} href="/login">{t("site.cta.login")}</Link><Link prefetch={false} href="/register?von=menue">{t("site.cta.start")}</Link></div>
+        <button type="button" className={s.code} onClick={() => setCode(true)} aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3M15 8l2 2" /></svg>{t("site.code.open")}</button>{code && <CodeFenster zu={() => setCode(false)} />}
         <div className={s.sprachen} role="group" aria-label={t("lang.label")}>{LANGS.map((l) => <button type="button" key={l} lang={l} aria-pressed={l === lang} onClick={() => l !== lang && setLang(l)}>{LANG_NAMES[l]}</button>)}</div>
       </footer>
     </div>,

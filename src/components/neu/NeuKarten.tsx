@@ -8,7 +8,7 @@ import KartenWahl from "./KartenWahl";
 import SchichtKarte from "./SchichtKarte";
 import s from "./motion.module.css";
 
-/** Abschnitt 4: drei Karten mit laufenden Szenen, echte Teile der Desktop-App in Weiß und Grau. Seit 02.01.2027 in der Reihenfolge der Überschrift: Plan (das Gespräch), Schicht, Lohn (der Stundenzettel, der vorher im Nello-Kasten saß). Der Monatskalender ist raus (Stefan: „Kalender wird zu oft gezeigt"). Am Handy liegen die drei nebeneinander zum Wischen, darüber drei Tasten (KartenWahl). Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
+/** Abschnitt 4: drei Karten mit laufenden Szenen, echte Teile der Desktop-App in Weiß und Grau. Seit 02.01.2027 in der Reihenfolge der Überschrift: Plan (das Gespräch), Schicht, Lohn (der Stundenzettel, der vorher im Nello-Kasten saß). Der Monatskalender ist raus (Stefan: „Kalender wird zu oft gezeigt"). Am Handy sind die drei ein Slider mit Punkten und Pfeilen darunter, der alle 5 Sekunden weitergeht (KartenWahl). Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
 const Haken = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg>;
 /** Ein Monat in Stunden je Tag, zusammen 142,5 (wie im Spot „Lohn"). */
 const STUNDEN = [7, 8, 8.5, 8, 7.5, 0, 0, 8, 7, 8, 6, 7.5, 0, 0, 8, 8, 7, 6.5, 8, 0, 0, 7, 8, 7.5, 0, 0, 0, 7, 0, 0, 0];
@@ -49,7 +49,7 @@ export default async function NeuKarten() {
   return (
     <section className={s.karten} aria-labelledby="neu-karten" data-motion suppressHydrationWarning>
       <h2 id="neu-karten">{t("site.neu.k.h1")}</h2>
-      <KartenWahl namen={Object.keys(szene).map((k) => t(`site.neu.${k}.k`))}>
+      <KartenWahl namen={Object.keys(szene).map((k) => t(`site.neu.${k}.k`))} vor={t("site.neu.app.weiter")} zurueck={t("site.neu.app.zurueck")}>
         {Object.entries(szene).map(([k, [href, bild]]) => (
           <Link key={k} href={href} prefetch={false}>
             <h3>{t(`site.neu.${k}.t`)}</h3>

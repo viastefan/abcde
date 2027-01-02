@@ -1,3 +1,4 @@
+import Logo from "@/components/Logo";
 import Falten from "./Falten";
 import Link from "next/link";
 import StoreBadges, { AppleMark, PlayMark } from "@/components/StoreBadges";
@@ -33,6 +34,16 @@ export default async function NeuFuss() {
       <Falten />
       <footer className={s.fuss}>
         <div className={s.karte}>
+          {/* Nur am Handy (Stefan, 02.01.2027): der Name groß, darunter runde Zeichen. */}
+          <div className={s.marke}>
+            <Link prefetch={false} href="/" aria-label={BRAND.name}><Logo size={34} flach /></Link>
+            <div>
+              <a href="https://www.instagram.com/stundello" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="4" y="4" width="16" height="16" rx="4.8" /><circle cx="12" cy="12" r="3.6" /><circle cx="16.4" cy="7.6" r=".7" fill="currentColor" /></svg></a>
+              <Link prefetch={false} href="/kontakt" aria-label={t("site.nav.kontakt")}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20a8 8 0 1 0-7.1-4.3L4 20l4.3-.9A8 8 0 0 0 12 20z" /></svg></Link>
+              <Link prefetch={false} href="/download" aria-label={t("site.stores.bald.title")}><AppleMark size={18} /></Link>
+              <Link prefetch={false} href="/download" aria-label="Google Play"><PlayMark size={16} /></Link>
+            </div>
+          </div>
           <div className={s.mitte}>
             {spalte({ title: produkt.title, links: produkt.links.slice(0, halb) })}
             {spalte({ title: "site.rs.t", links: [...docs, ...produkt.links.slice(halb)] })}

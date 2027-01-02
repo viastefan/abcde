@@ -1,5 +1,6 @@
 import { getServerT } from "@/lib/i18n/server";
 import Grafik from "./Grafiken";
+import KartenWahl from "./KartenWahl";
 import KiOrbit from "./KiOrbit";
 import NelloKasten from "./NelloKasten";
 import NelloHoeren from "./NelloHoeren";
@@ -19,11 +20,11 @@ export default async function NeuNello() {
         <p>{t("site.av2.g.p")}</p>
         <NelloKasten />
       </div>
-      <div className={s.drei}>
+      <div className={s.drei}><KartenWahl namen={["s1", "s2", "s3"].map((k) => t(`site.av2.${k}.t`))} vor={t("site.neu.app.weiter")} zurueck={t("site.neu.app.zurueck")}>
         <article><h3>{t("site.av2.s1.t")}</h3><p>{t("site.av2.s1.p")}</p><div aria-hidden><Grafik n="plan" /></div></article>
         <article><h3>{t("site.av2.s2.t")}</h3><p>{t("site.av2.s2.p")}</p><div aria-hidden><KiOrbit /></div></article>
         <article><h3>{t("site.av2.s3.t")}</h3><p>{t("site.av2.s3.p")}</p><div aria-hidden><Grafik n="frage" /></div></article>
-      </div>
+      </KartenWahl></div>
     </section>
   );
 }

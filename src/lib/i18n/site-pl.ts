@@ -34,6 +34,7 @@ export const SITE_PL: Dict = {
   "site.cta.login": "Zaloguj się",
   "site.cta.docs": "Docs",
 
+  "site.neu.kurz": "Grafik, godziny i zespół w jednej aplikacji.|Zacznij za darmo, bez karty.",
   "site.neu.s1": "Sprzątanie,|które działa.",
   "site.neu.s2": "Jeden klik|i zmiana|trwa.",
   "site.neu.s3": "Nello planuje,|Ty zatwierdzasz.",
@@ -64,7 +65,7 @@ export const SITE_PL: Dict = {
   "site.neu.k3.b": "Konektory",
   "site.neu.k3.p": "Claude, ChatGPT, Gemini lub Cursor.",
   "site.neu.k4.t": "Karta czasu pisze się sama",
-  "site.neu.k4.p": "Godziny i wartość wypłaty, gotowe do zatwierdzenia.",
+  "site.neu.k4.p": "Z wartością wypłaty, gotowa do akceptacji.",
   "site.neu.k2.k": "Grafik",
   "site.neu.k1.k": "Zmiana",
   "site.neu.k4.k": "Wypłata",

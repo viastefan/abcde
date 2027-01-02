@@ -6,7 +6,7 @@ import type { SpotName } from "./spots/spiel";
 import s from "./spots/spots.module.css";
 
 /** Standbild je Spot: bei „weniger Bewegung" und für die unscharfen Bilder der zugeklappten Streifen (scripts sind in UEBERGABE.md beschrieben). */
-export const STAND: Record<SpotName, number> = { nello: 6.6, schicht: 5.4, protokoll: 2.9, lohn: 12.8, standort: 6.4, wechsel: 6.6, handy: 1.9, preise: 9 };
+export const STAND: Record<SpotName, number> = { nello: 11.6, schicht: 5.4, protokoll: 3.2, lohn: 5.8, standort: 6.4, wechsel: 8.8, handy: 3.4, preise: 9 };
 
 /**
  * Ein 15-Sekunden-Spot, der ein aufgeklapptes Feld ganz ausfüllt (NeuStreifen.tsx). Läuft live im Browser statt als Video: auf jedem Bildschirm scharf, in jeder Sprache, ohne Datei zum Laden.

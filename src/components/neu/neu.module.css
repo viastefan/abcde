@@ -181,3 +181,22 @@
 /* Kleine Schilder an den Tropfen, nur in den Entwürfen (TropfenKopf.tsx, /?tropfen=c) */
 .schild { position: absolute; left: 0; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border-radius: 99px; background: rgb(255 255 255 / .86); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 0 0 .5px rgb(20 40 100 / .08), 0 12px 24px -12px rgb(16 36 96 / .4); font-size: 14px; font-weight: 560; letter-spacing: -.02em; color: #17181b; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .5s; will-change: transform; }
 .schild[data-punkt]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--taste, #0a74e8); box-shadow: 0 0 0 3px rgb(10 116 232 / .18); }
+
+/* ===== Handy, 02.01.2027 (Stefan, Vorlage raylight.app: „Seite umbauen wie hier, viel cleaner"): überall Weiß, alles mittig, größere Überschriften in Schwarz und Grau, mehr Luft zwischen den Abschnitten, eine Taste statt zwei. Nur unter 820px; am Rechner ändert sich nichts. ===== */
+.kurz { display: none; }
+@media (max-width: 820px) {
+  .seite.seite { --h2: clamp(27px, 7.9vw, 34px); --ab: 124px; --ab-kopf: 34px; }
+  /* Freie Überschriften mittig. In Karten, Artikeln und Fenstern stehen sie links: dort setzt der Behälter --h2-lage und --h2-rand. */ .seite.seite.seite h2 { max-width: none; margin-inline: var(--h2-rand, 20px) !important; text-align: var(--h2-lage, center) !important; line-height: 1.1; letter-spacing: -.055em; text-wrap: balance; } .seite.seite.seite h2 > span { color: #77777f; }
+  .weg::before { display: none; } .weg { --nh: min(392px, 48svh); background: #fdfdfd; }
+  .kugel.kugel { margin-top: 84px; height: calc(var(--nh) - 92px); }
+  .hero.hero { --h1: clamp(42px, 12.4vw, 62px); --hoch: 0px; margin-bottom: 0; } .hero .satz [data-satz]:has(> :nth-child(3)) { display: none; }
+  .hero .links { margin: 26px 20px 0; text-align: center; } .hero .satz { max-width: none; grid-template-columns: 100%; line-height: 1.03; letter-spacing: -.058em; }
+  .hero .links p.ganz { display: none; } .hero .links p.kurz { display: block; margin-top: 14px; font-size: 17px; line-height: 1.42; letter-spacing: -.03em; color: #55555d; } .kurz > span { display: block; }
+  .hero .tasten { display: flex; justify-content: center; margin-top: 24px; } .hero .tasten .laden { display: none; } .hero .tasten .start { height: 46px; padding: 0 24px; font-size: 17px; font-weight: 540; letter-spacing: -.03em; }
+  .hero.hero .reihe { --lauf: 0px; display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 30px; width: max-content; margin: 54px 0 0; padding-inline: 28px; font-size: 16px; color: #a3a3ab; transition: none; } .hero.hero .reihe .wort { display: none; }
+  .hero { overflow-x: clip; }
+}
+@media (max-width: 820px) and (prefers-reduced-motion: no-preference) { .hero.hero .reihe { animation: reihe-zieht 16s 2s ease-in-out infinite alternate both; } }
+@keyframes reihe-zieht { 0%, 8% { transform: none; } 92%, 100% { transform: translateX(calc(100vw - 100%)); } }
+/* Auch auf den Unterseiten kein blauer Ton mehr hinter dem Kopf: alles Weiß wie auf der Startseite. */
+@media (max-width: 820px) { .seite.seite:not(:has([data-start]))::before { display: none; } }

@@ -34,6 +34,7 @@ export const SITE_EN: Dict = {
   "site.cta.login": "Sign in",
   "site.cta.docs": "Docs",
 
+  "site.neu.kurz": "Schedule, hours and team in one app.|Start free, no credit card.",
   "site.neu.s1": "Cleaning|that runs.",
   "site.neu.s2": "One click|and the shift|is running.",
   "site.neu.s3": "Nello plans,|you approve.",
@@ -64,7 +65,7 @@ export const SITE_EN: Dict = {
   "site.neu.k3.b": "Connectors",
   "site.neu.k3.p": "Claude, ChatGPT, Gemini or Cursor.",
   "site.neu.k4.t": "The timesheet writes itself",
-  "site.neu.k4.p": "Hours and pay value, ready for approval.",
+  "site.neu.k4.p": "With pay value, ready to approve.",
   "site.neu.k2.k": "Schedule",
   "site.neu.k1.k": "Shift",
   "site.neu.k4.k": "Pay",

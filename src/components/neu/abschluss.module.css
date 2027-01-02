@@ -26,3 +26,5 @@
   .live { padding: 5px 4px; border-radius: 20px; } .live header, .laden { display: none; } .live > div { padding: 7px 10px; }
   .fenster { --rand: 16px; } .fenster.fenster h2 { margin: 15px 16px 0; font-size: 22.8px; line-height: 1.17; } .tasten { margin: 14px 16px 0; }
 }
+/* Handy, 02.01.2027: hier stehen Überschriften links (neu.module.css, --h2-lage). */
+@media (max-width: 820px) { .fenster { --h2-lage: left; --h2-rand: 16px; } }

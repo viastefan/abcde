@@ -56,12 +56,17 @@
 @keyframes l-balken { 0%, 3% { transform: scaleY(0); animation-timing-function: cubic-bezier(.2, 1.2, .3, 1); } 14%, 97% { transform: none; } 100% { transform: scaleY(0); } }
 @keyframes l-rolle { 0%, 3% { transform: none; animation-timing-function: cubic-bezier(.16, .9, .2, 1); } 24%, 98% { transform: translateY(calc(var(--z) * -1.1em)); } 100% { transform: none; } }
 @keyframes l-rolle-2 { 0%, 30% { transform: none; animation-timing-function: cubic-bezier(.16, .9, .2, 1); } 52%, 98% { transform: translateY(calc(var(--z) * -1.1em)); } 100% { transform: none; } }
+@media (max-width: 820px) and (prefers-reduced-motion: no-preference) { .lauf { animation: l-lauf 5s linear both; } .slider[data-steht] .lauf { animation-play-state: paused; } } @keyframes l-lauf { from { transform: translateX(-100%); } }
 @keyframes l-weg { 0%, 70% { opacity: 1; } 73%, 100% { opacity: 0; } } @keyframes l-da { 0%, 72% { opacity: 0; transform: translateY(.4em); } 76%, 98% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-/* Handy: drei Tasten, darunter die Karten nebeneinander zum Wischen. */
-.wahl { display: none; }
+/* Handy: die Karten als Slider, darunter Punkte und Pfeile wie bei Apple (KartenWahl.tsx). Der lange Punkt füllt sich in 5 Sekunden. */
+.slider { display: none; } .lauf { display: block; height: 100%; border-radius: inherit; background: var(--taste); transform-origin: 0 50%; }
 @media (max-width: 820px) {
-  .karten h2 { margin-bottom: 16px; }
-  .wahl { display: flex; gap: 6px; margin: 0 var(--rand) 14px; } .wahl button { height: 36px; padding: 0 17px; border: 0; border-radius: 18px; background: var(--grau); font: inherit; font-size: 15px; font-weight: 540; letter-spacing: -.02em; color: #55555d; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .3s, color .3s; } .wahl button[aria-selected=true] { background: var(--taste); color: #fff; }
+  .slider { display: flex; align-items: center; gap: 8px; margin: 16px var(--rand) 0; } .slider button { flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--tinte); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .slider > span { display: flex; align-items: center; height: 44px; margin-right: auto; padding: 0 11px; border-radius: 22px; background: var(--grau); } .slider > span button { height: 44px; padding: 0 5px; } .slider i { display: block; width: 8px; height: 8px; border-radius: 4px; overflow: hidden; background: #c3c4cc; transition: width .45s cubic-bezier(.3, 1, .3, 1); } .slider [aria-current] i { width: 40px; }
+  .slider > button { width: 44px; height: 44px; border-radius: 50%; background: var(--grau); transition: transform .25s; } .slider > button:active { transform: scale(.92); } .slider svg { width: 20px; height: 20px; }
   .karten > div { display: flex; gap: 12px; width: auto; margin: 0; padding-inline: var(--rand); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--rand); scrollbar-width: none; } .karten > div::-webkit-scrollbar { display: none; }
   .karten a { flex: 0 0 100%; scroll-snap-align: start; }
 }
+
+/* Handy, 02.01.2027: die Karten stehen näher am Rand, Punkte und Pfeile bleiben auf einer Linie mit ihnen. */
+@media (max-width: 820px) { .karten { --rand: 18px; } }

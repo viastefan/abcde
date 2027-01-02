@@ -33,3 +33,5 @@
   .wissen { padding: 28px 20px calc(30px + env(safe-area-inset-bottom)); } .wissen ul { grid-template-columns: minmax(0, 1fr); gap: 16px; } .hinweis { padding-left: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .dialog, .karte, .hinweis p, .preis dl div { animation: none !important; } .monate u, .tarife > i { transition: none !important; } }
+/* Handy, 02.01.2027: hier stehen Überschriften links (neu.module.css, --h2-lage). */
+@media (max-width: 820px) { .wahl { --h2-lage: left; --h2-rand: 0px; } }

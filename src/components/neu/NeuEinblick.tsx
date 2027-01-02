@@ -12,7 +12,7 @@ const APP = ["suche", "heute", "gruss", "gruss2", "jetzt", "uhr", "frage", "frag
  */
 export default async function NeuEinblick() {
   const { t, locale, lang } = await getServerT(), w = TEXTE[lang] ?? TEXTE.de;
-  const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn"), post: t("tab.inbox"), zeiten: t("hub.times"), bereiche: t("nav.areas"), buero: t("hub.office"), wissen: t("section.learn"), rundgang: t("section.walk"), nachtragen: t("hub.nachtrag"), abwesend: t("nav.absences"), material: t("nav.material"), ki: t("nav.connectAi"), frag: t("avd.ask"), offen: t("bst.nobody"), einteilen: t("cal.assign"), nfrage: w.frage, nschaut: w.schaut, nfrei: w.ja, erledigt: w.erledigt };
+  const app = { ...Object.fromEntries(APP.map((k) => [k, t(`site.neu.app.${k}`)])), plan: t("site.hb.plan"), team: t("site.hb.team"), objekte: t("site.hb.objekte"), start: t("site.szene.schicht.btn"), post: t("tab.inbox"), zeiten: t("hub.times"), bereiche: t("nav.areas"), buero: t("hub.office"), wissen: t("section.learn"), rundgang: t("section.walk"), nachtragen: t("hub.nachtrag"), abwesend: t("nav.absences"), material: t("nav.material"), ki: t("nav.connectAi"), frag: t("avd.ask"), offen: t("bst.nobody"), einteilen: t("cal.assign"), nfrage: w.frage, nschaut: w.schaut, nfrei: w.ja, erledigt: w.erledigt, gestartet: w.gestartet, lena: w.lena, zeit: w.zeit };
   return (
     <section className={s.block} aria-labelledby="neu-einblick">
       <h2 id="neu-einblick">{t("site.neu.fenster.a")}<br /><span>{t("site.neu.fenster.b")}</span></h2>

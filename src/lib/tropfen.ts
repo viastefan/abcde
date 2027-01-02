@@ -19,7 +19,7 @@ uniform vec4 ort[N];    // x, y, Radius, Phase
 uniform vec4 form[N];   // Breite, Höhe, Drehung, Spitze nach oben
 uniform vec4 lage[N];   // Unruhe des Rands, Streckung x, Streckung y, Anteil Bild (0: Seide)
 uniform vec4 bild[N];   // Ort auf der Bilderwand (in Feldern), Felder je Radius, Handschuh erlaubt
-uniform vec4 stil;       // x: klare Linse statt Wasserkugel (0 bis 1), y: Kachel statt Kreis (0 bis 1)
+uniform vec4 stil;       // x: klare Linse statt Wasserkugel (0 bis 1), y: Kachel statt Kreis (0 bis 1), z: Fuge zwischen den Bildern (Anteil eines Felds, 0: sie laufen ineinander)
 uniform sampler2D wand;
 
 float einer(int i, vec2 px, out vec2 v){
@@ -61,6 +61,10 @@ vec3 feldbild(vec2 z, vec2 l, float gr){
 }
 vec3 hol(vec2 g, float gr){
   float sp = floor(g.x), y = g.y + .5*mod(sp, 2.);
+  if (stil.z > 0.) { // helle Wand mit einzelnen Kacheln, runde Ecken, weich gerechnete Kanten
+    vec2 zk = vec2(sp, floor(y)), lk = vec2(g.x, y) - zk - .5, h = vec2(.5 - stil.z*.5), ab = abs(lk) - h + .09; float dk = length(max(ab, 0.)) + min(max(ab.x, ab.y), 0.) - .09;
+    return mix(vec3(.965, .972, .985), feldbild(zk, lk/(h*2.)*1.02, gr), 1. - smoothstep(-gr*.9, gr*.9, dk));
+  }
   vec2 z = vec2(sp, floor(y)), l = vec2(g.x, y) - z - .5, w = .5*smoothstep(vec2(.41), vec2(.5), abs(l)), q = sign(l);
   vec3 c = feldbild(z, l, gr);
   if (w.y > 0.) c = mix(c, feldbild(z + vec2(0., q.y), l - vec2(0., q.y), gr), w.y);
@@ -160,7 +164,7 @@ export class Tropfenbild {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   }
   /** Gerechnet wird nur im Rechteck um die Tropfen. */
-  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, stil: readonly [number, number] = [0, 0]) {
+  malen(tr: Tropfen[], breite: number, hoehe: number, t: number, k: number, stil: readonly (number | undefined)[] = [0, 0]) {
     const { gl, u, cv, feld: [ort, form, lage, bild] } = this, dpr = cv.width / breite;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ort.fill(0);
@@ -177,7 +181,7 @@ export class Tropfenbild {
     gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, cv.height - y1, x1 - x0, y1 - y0);
     gl.useProgram(this.pr);
     gl.uniform2f(u.res, breite, cv.height / dpr); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.t, t); gl.uniform1f(u.k, k);
-    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform1i(u.wand, 0); gl.uniform4f(u.stil, stil[0], stil[1], 0, 0);
+    gl.uniform4fv(u.ort, ort); gl.uniform4fv(u.form, form); gl.uniform4fv(u.lage, lage); gl.uniform4fv(u.bild, bild); gl.uniform1i(u.wand, 0); gl.uniform4f(u.stil, stil[0] ?? 0, stil[1] ?? 0, stil[2] ?? 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   weg() { this.gl.deleteProgram(this.pr); }

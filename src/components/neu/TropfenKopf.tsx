@@ -50,7 +50,7 @@ const fallen = (p: number) => {
  * Entwürfe zum Vergleichen (Stefan, 02.01.2027: „Bubbles noch professioneller, baue Optionen"): `/?tropfen=a`, `b` oder `c`. Ohne die Angabe bleibt alles wie bisher.
  * a klare Linsen: je Tropfen ein scharfes Bild, fast rund, feine helle Kante, kaum Verlaufen. b Glas-Kacheln: abgerundete Quadrate in einem ruhigen Mosaik. c eine Mitte: die App groß in der Mitte, die Menschen ringsum, dazu drei kleine Schilder.
  */
-type Entwurf = { stil: [number, number]; k: number; form: number; unruhe: number; treiben: number; felder?: number; wachsen?: boolean; eins?: boolean; orte?: Partial<Art>[]; schilder?: [tropfen: number, text: string, punkt?: boolean][] };
+type Entwurf = { stil: [number, number, number?]; k: number; form: number; unruhe: number; treiben: number; felder?: number; wachsen?: boolean; /** die Bilderwand wandert ohne Pause weiter */ zieht?: boolean; eins?: boolean; orte?: Partial<Art>[]; schilder?: [tropfen: number, text: string, punkt?: boolean][] };
 const AUS = { r: [0, 0, 0], h: [0, 0, 0] } as Partial<Art>;
 const ENTWURF: Record<string, Entwurf> = {
   a: { stil: [1, 0], k: 0.55, form: 0.3, unruhe: 0.3, treiben: 0.8, felder: 0.4 },
@@ -63,6 +63,12 @@ const ENTWURF: Record<string, Entwurf> = {
     schilder: [[1, "Schicht läuft", true], [4, "Plan steht"], [2, "Foto im Protokoll"]] },
 };
 
+/**
+ * Am Handy steht eine einzige große Kugel mittig über dem Satz (Stefan, 02.01.2027, Vorlage raylight.app: „viel cleaner"): darin eine helle Wand aus einzelnen Bildern mit runden Ecken, die langsam vorbeizieht und am Rand wie in Glas wegkippt.
+ * Die übrigen Tropfen gibt es dort nicht. Gewählt wird beim Laden; am Rechner bleibt alles, wie es ist.
+ */
+const EINE: Entwurf = { stil: [0.45, 0, 0.1], k: 0.5, form: 0, unruhe: 0.12, treiben: 0.18, felder: 1.18, wachsen: false, eins: false, zieht: true, orte: [{ h: [0, 0, 0.94], bild: HEUTE, fest: true, unruhe: 0.01 }, ...STANDARD.slice(1).map(() => ({ h: [0, 0, 0] as [number, number, number] }))] };
+
 const klemm = (x: number) => Math.max(0, Math.min(1, x));
 const mix = (a: number, b: number, x: number) => a + (b - a) * x;
 /** Weicher Verlauf von a nach b. */
@@ -74,7 +80,7 @@ export default function TropfenKopf({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const W = weg.current!, cv = flaeche.current!;
-    const E: Entwurf | undefined = ENTWURF[new URLSearchParams(window.location.search).get("tropfen") ?? ""], TROPFEN = E?.orte ? STANDARD.map((x, i) => ({ ...x, ...E.orte![i] })) : STANDARD, F = E?.form ?? 1, T = E?.treiben ?? 1;
+    const E: Entwurf | undefined = ENTWURF[new URLSearchParams(window.location.search).get("tropfen") ?? ""] ?? (window.matchMedia("(max-width: 820px)").matches ? EINE : undefined), TROPFEN = E?.orte ? STANDARD.map((x, i) => ({ ...x, ...E.orte![i] })) : STANDARD, F = E?.form ?? 1, T = E?.treiben ?? 1;
     const schilder = (E?.schilder ?? []).map(([i, text, punkt]) => { const e = document.createElement("span"); e.className = s.schild; e.textContent = text; if (punkt) e.dataset.punkt = ""; W.append(e); return { i, e, b: e.offsetWidth }; });
     const kugel = W.querySelector<HTMLElement>("[data-kugel]")!;
     const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)"), schmal = window.matchMedia("(max-width: 820px)");
@@ -92,6 +98,7 @@ export default function TropfenKopf({ children }: { children: ReactNode }) {
     /** Wo der Tropfen auf der Bilderwand steht: gleitet auf kürzestem Weg vom einen Bild zum nächsten und treibt immer ein wenig. */
     const blickort = (a: Art, i: number) => {
       if (a.bild === undefined) return [0, 0];
+      if (E?.zieht) return [1.5 + zeit * 0.085, 0.5 + 0.16 * Math.sin(zeit * 0.21)];
       const o = tr[i], A = mitte(o.jetzt), B = mitte(o.dann), w = weich(0, 1, o.w);
       const dx = ((B[0] - A[0] + 6) % 4) - 2, dy = ((B[1] - A[1] + 4.5) % 3) - 1.5;
       const ziehen = E ? 0.22 : 1; // im Entwurf steht das Bild fast still, sonst rutscht das Nachbarbild herein
@@ -120,7 +127,7 @@ export default function TropfenKopf({ children }: { children: ReactNode }) {
     const raum = () => {
       const n = TROPFEN.findIndex((a) => a.nach), gross = tr.reduce((s, o) => Math.max(s, o.g), 0), an = gross * klemm((zeit - los - 1.6) / 1.2), luft = m.r * 0.05;
       const rx = klein ? Math.min(m.kx, m.b - m.kx) - 6 : m.r * 1.24, ry = m.r * (klein ? 1.1 : 1.16);
-      for (let i = 0; i < n; i++) { const b = basis(i); platz[i][0] = b[0]; platz[i][1] = b[1]; platz[i][2] = b[2] * (1 - 0.17 * gross * (1 - tr[i].g)); tr[i].eng = platz[i][2] / b[2]; }
+      for (let i = 0; i < n; i++) { const b = basis(i); platz[i][0] = b[0]; platz[i][1] = b[1]; platz[i][2] = b[2] * (1 - 0.17 * gross * (1 - tr[i].g)); tr[i].eng = b[2] ? platz[i][2] / b[2] : 1; }
       for (let runde = 0; runde < 14; runde++) {
         for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
           const A = platz[i], C = platz[k], lx = C[0] - A[0], ly = C[1] - A[1], l = Math.hypot(lx, ly) || 1, zuviel = Math.max(0, (A[2] + C[2]) * 1.04 + luft - l) * 0.5, sa = 1 - 0.85 * tr[i].g, sc = 1 - 0.85 * tr[k].g, f = zuviel / (l * (sa + sc));

@@ -4,8 +4,11 @@ import type { SpotTexte } from "./texte";
 import { stil, teil } from "./takt";
 import s from "./spots.module.css";
 
-/** Was eine Szene bekommt: ihre Bühne, die Worte, ob das Feld hochkant ist (Handy). */
-export type Buehne = { kern: HTMLElement; hinten: HTMLElement; x: SpotTexte; lang: string; hoch: boolean };
+/**
+ * Was eine Szene bekommt: ihre Bühne `kern`, dahinter die `flaeche`, die Worte, ob das Feld hochkant ist (Handy).
+ * Die Fläche hat dieselben Maße, läuft aber ohne jede Ausblendung bis an den Rand des Feldes (Stefan, 02.01.2027: „Grafiken sollen teilweise über den ganzen Container laufen"). Der Kern blendet nur unten aus, wo die Überschrift steht.
+ */
+export type Buehne = { kern: HTMLElement; flaeche: HTMLElement; x: SpotTexte; lang: string; hoch: boolean };
 export type Szene = { farben: Farben | null; setzen: (t: number) => void };
 export type Bau = (b: Buehne) => Szene;
 
@@ -29,7 +32,7 @@ export const zeichen = `<img class="${s.zeichen}" src="/icons/icon-512.png?v=101
 /** Ein Telefon mit echter Dicke: Scheiben hintereinander, vorn der Bildschirm der App. Heller Rahmen, keine Kamera, keine Leiste. */
 export function telefon(bilder: string[]) {
   const rand = Array.from({ length: 9 }, (_, i) => `<i style="transform:translateZ(${-i * 2.2}px)${i && i < 8 ? ";filter:brightness(.86)" : ""}"></i>`).join("");
-  return `<div class="${s.telefon}">${rand}<span>${bilder.map((b, i) => `<img src="/media/neu/app/handy-${b}.webp?v=6" alt="" data-i="${i}">`).join("")}<b></b></span></div>`;
+  return `<div class="${s.telefon}">${rand}<span>${bilder.map((b, i) => `<img src="/media/neu/app/${b.startsWith("voll-") ? b : `handy-${b}`}.webp?v=7" alt="" data-i="${i}">`).join("")}<b></b></span></div>`;
 }
 /** Welches Bild auf dem Telefon liegt: f = 1.4 heißt, das zweite schiebt sich gerade über das erste. */
 export function schirm(el: HTMLElement, f: number, glanz = 0) {
@@ -47,8 +50,8 @@ export function rolle(el: HTMLElement, v: number, muster: string) {
 }
 
 /**
- * Der Bereich, in dem eine Grafik ganz zu sehen ist (Stefan, 02.01.2027: „oben darf die Grafik nicht in den Ausblendbereich"). Darüber steht der Name des Feldes, darunter die Überschrift, dort blendet das Feld aus (.blende).
- * Karten und Worte bleiben ganz zwischen `oben` und `unten`. Ein Telefon beginnt an `oben` und läuft nach unten in die Überschrift aus. `b` ist die nutzbare Breite.
+ * Der Bereich, in dem Worte und Karten zum Lesen ganz zu sehen sind: unter dem Namen des Feldes, über der Überschrift. Was nur Bewegung und Größe gibt (Karte, Balken, Bänder, Telefone in Nahaufnahme), darf darüber hinaus
+ * bis an den Rand laufen und wird dort vom Feld geschnitten, nie ausgeblendet. `b` ist die nutzbare Breite.
  */
 export const zone = (hoch: boolean) => (hoch ? { oben: -262, unten: 118, y0: -72, b: 540 } : { oben: -258, unten: 168, y0: -45, b: 820 });
 /** Mitte eines Telefons, dessen Oberkante an der sicheren Zone liegt. gr ist seine Größe (1 = 300 × 652). */
