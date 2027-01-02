@@ -168,7 +168,7 @@ export default function SiteBento() {
           <div className="bt-vis bt-geld" aria-hidden>
             <div className="bt-vertrag">
               <small>{t("site.schutz.g.lohn")}<em><Schloss />{t("site.schutz.g.lock")}</em></small>
-              <b>18,00 €</b>
+              <b>22,30 €</b>
               <span>{t("site.schutz.g.hint")}</span>
             </div>
           </div>

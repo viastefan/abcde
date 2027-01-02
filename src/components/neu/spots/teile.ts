@@ -1,6 +1,7 @@
 import { gesicht } from "../Gesichter";
 import type { Farben } from "@/lib/korn";
 import type { SpotTexte } from "./texte";
+import { stil, teil } from "./takt";
 import s from "./spots.module.css";
 
 /** Was eine Szene bekommt: ihre Bühne, die Worte, ob das Feld hochkant ist (Handy). */
@@ -43,4 +44,19 @@ export function rolle(el: HTMLElement, v: number, muster: string) {
   }
   const z = [...el.querySelectorAll<HTMLElement>(`.${s.ziffer} > i`)], n = z.length;
   z.forEach((e, i) => { const p = Math.pow(10, n - 1 - i), roh = v / p, g = Math.floor(roh) % 10, r = p === 1 ? roh % 1 : Math.max(0, (roh % 1) * p - (p - 1)); e.style.transform = `translateY(${(-(g + r) / 11 * 100).toFixed(3)}%)`; });
+}
+
+/**
+ * Der Bereich, in dem eine Grafik ganz zu sehen ist (Stefan, 02.01.2027: „oben darf die Grafik nicht in den Ausblendbereich"). Darüber steht der Name des Feldes, darunter die Überschrift, dort blendet das Feld aus (.blende).
+ * Karten und Worte bleiben ganz zwischen `oben` und `unten`. Ein Telefon beginnt an `oben` und läuft nach unten in die Überschrift aus. `b` ist die nutzbare Breite.
+ */
+export const zone = (hoch: boolean) => (hoch ? { oben: -262, unten: 118, y0: -72, b: 540 } : { oben: -258, unten: 168, y0: -45, b: 820 });
+/** Mitte eines Telefons, dessen Oberkante an der sicheren Zone liegt. gr ist seine Größe (1 = 300 × 652). */
+export const telY = (hoch: boolean, gr: number, luft = 0) => zone(hoch).oben + luft + 326 * gr;
+/** Worte, deren Buchstaben einzeln aufsteigen. */
+export const satz = (v: string, gr = 110, farbe = "var(--schrift)") => `<span class="${s.wort} ${s.satz}" style="font-size:${gr}px;color:${farbe}">${[...v].map((c) => (c === " " ? " " : `<i>${sicher(c)}</i>`)).join("")}</span>`;
+const lettern = new WeakMap<HTMLElement, HTMLElement[]>();
+export function steigt(el: HTMLElement, t: number, a: number, schritt = 0.034) {
+  let l = lettern.get(el); if (!l) { l = [...el.querySelectorAll<HTMLElement>("i")]; lettern.set(el, l); }
+  l.forEach((b, i) => { const p = teil(t, a + i * schritt, a + i * schritt + 0.6); stil(b, "transform", `translateY(${((1 - p) * 0.6).toFixed(3)}em) rotate(${((1 - p) * 9).toFixed(1)}deg)`); stil(b, "opacity", p.toFixed(3)); });
 }
