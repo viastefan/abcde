@@ -1,3 +1,4 @@
+import { krumen } from "@/lib/ld";
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import SiteIcon from "@/components/site/SiteIcon";
@@ -14,10 +15,12 @@ import s from "./seite.module.css";
  * Regeln: kein Schildchen über der H1 und kein Himmel dahinter; Überschrift links, Satz und Tasten rechts, darunter EINE große ruhige Bühne mit einer Szene, die es nur auf dieser Seite gibt.
  * Abschnitte wechseln Weiß und Grau, der Abstand ist überall gleich (--halb oben und unten). Keine Linien, keine Ränder. Papier nur auf Farbe. Bildfelder in Karten haben genau 6px Rand.
  */
-export function Seite({ ld, schluss = true, children }: { ld?: unknown; schluss?: boolean; children: ReactNode }) {
+/** `krume` = [Pfad, Name] der Seite: daraus wird die Brotkrumen-Angabe für Suchmaschinen und KI-Suchen (Start › Seite). */
+export function Seite({ ld, krume, schluss = true, children }: { ld?: unknown; krume?: [pfad: string, name: string]; schluss?: boolean; children: ReactNode }) {
   return (
     <main className={`${n.seite} ${s.seite}`}>
       {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} /> : null}
+      {krume ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(krumen(...krume)) }} /> : null}
       {children}
       <Suspense>{schluss && <NeuAbschluss />}</Suspense>
       <NeuKopf />

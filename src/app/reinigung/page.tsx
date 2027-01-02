@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     title: `Für Reinigungsbetriebe — ${BRAND.name}`,
     description:
       "Putzpläne, Rundgänge, Zeiten — eine App für deinen ganzen Reinigungsbetrieb.",
-    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -63,7 +63,7 @@ const jsonLd = {
 /** Reinigung (Stefan, 31.12.2026: „zu viel Inhalt auf der Seite"): die beschlagene Scheibe mit dem Gutschein, drei Bausteine, das Telefon des Teams. Mehr nicht; Wechsel, Gebäudereinigung und Büro haben eigene Seiten. */
 export default function ReinigungPage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/reinigung", "Für Reinigungsfirmen"]} ld={jsonLd}>
       <Kopf h1="Geplant. Gestartet." grau="Nachgewiesen." satz="Putzpläne, Rundgänge und Zeiten: eine App für deinen ganzen Betrieb, vom ersten Objekt bis zum Stundenzettel." tasten={[["/register?von=reinigung", "Kostenlos starten"], ["/ablauf", "So funktioniert es"]]}>
         <Wisch foto="/photos/gross/fenster-reinigung-1.webp" texte={["Fenster fertig", "Kita Sonnenhof, 10:04, Foto dazu"]} gutschein={GUTSCHEIN} />
       </Kopf>

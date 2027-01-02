@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: TITEL,
   description: BESCHR,
   alternates: { canonical: "/daten" },
-  openGraph: { type: "website", url: "/daten", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }] },
+  openGraph: { type: "website", url: "/daten", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=6", width: 1200, height: 630, alt: BRAND.name }] },
 };
 
 const DIENSTE: Gruppe[] = [
@@ -60,7 +60,7 @@ const jsonLd = [
 
 export default function DatenPage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/daten", "Wo deine Daten liegen"]} ld={jsonLd}>
       <Kopf h1="Wo deine Daten liegen." grau="Offen gelegt." satz="Speicherort, Dienstleister, was die KI erhält und wie du alles als PDF herunterlädst." tasten={[["/register?von=daten", "Kostenlos starten"], ["/datenschutz", "Datenschutz im Wortlaut"]]}><Datenweg /></Kopf>
       <Teil h="Wer Daten" hell="für uns verarbeitet." p="Jeder Dienstleister hat eine klare Aufgabe. Einige sitzen in den USA oder können von dort zugreifen. Grundlage sind der Datenschutzrahmen EU-USA oder die Standardvertragsklauseln der EU." grau>
         <Dienste gruppen={DIENSTE} />
