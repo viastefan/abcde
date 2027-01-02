@@ -19,7 +19,7 @@
 .feld[data-hell] .film::after { background: linear-gradient(rgb(255 255 255 / .24), transparent 16%, transparent 70%, rgb(255 255 255 / .34) 85%, rgb(255 255 255 / .64)); }
 
 .feld label { position: absolute; inset: 0; z-index: 4; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px; font-size: 16px; font-weight: 560; letter-spacing: -.026em; color: #3c3c43; transition: opacity .3s .35s, color .2s, background .25s; -webkit-tap-highlight-color: transparent; }
-.feld label > span { writing-mode: vertical-rl; transform: rotate(180deg); } .feld:not(:has(input:checked)) label:hover { background: #f3f7fe; color: var(--taste); } .feld:has(input:checked) label { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.feld label > span { writing-mode: vertical-rl; transform: rotate(180deg); } @media (hover: hover) { .feld:not(:has(input:checked)) label:hover { color: var(--tinte); } } /* ganz ruhig: kein Hellblau beim Antippen oder Überfahren (Stefan, 02.01.2027) */ .feld:has(input:checked) label { opacity: 0; pointer-events: none; transition: opacity .15s; }
 
 .text { position: absolute; z-index: 5; inset: 0 auto 0 0; box-sizing: border-box; width: var(--w); padding: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; color: var(--schrift); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility 0s .15s; }
 .feld:has(input:checked) .text { opacity: 1; visibility: visible; transition: opacity .5s .3s, visibility 0s; }

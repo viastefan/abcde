@@ -177,3 +177,7 @@
 
 /* Handy (Stefan, 31.12.2026: „alle Container breiter, weniger Rand links und rechts, die Texte darüber stehen dann weiter eingerückt"): erst waren es 10px, um 21:35 „jetzt doch überall zu breit, ein wenig schmaler wieder". Kästen haben 18px zum Bildschirmrand (--saum, --breit), Überschriften und freie Texte stehen seit 01.01.2027 bei 28px (--rand, --text; Stefan: „8 bis 16px doch ein bisschen nach links, überall"), der Text in den Kästen bei 40px. --h2: 1,8px größer als vorher. --ruck: so weit rückt ein Text ein, der in einem Behälter von Kastenbreite steht. */
 @media (max-width: 820px) { .seite { --h2: 24.2px; --rand: 28px; --saum: 18px; --ruck: 10px; --breit: calc(100% - 36px); --text: calc(100% - 56px); } }
+
+/* Kleine Schilder an den Tropfen, nur in den Entwürfen (TropfenKopf.tsx, /?tropfen=c) */
+.schild { position: absolute; left: 0; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border-radius: 99px; background: rgb(255 255 255 / .86); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 0 0 .5px rgb(20 40 100 / .08), 0 12px 24px -12px rgb(16 36 96 / .4); font-size: 14px; font-weight: 560; letter-spacing: -.02em; color: #17181b; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .5s; will-change: transform; }
+.schild[data-punkt]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--taste, #0a74e8); box-shadow: 0 0 0 3px rgb(10 116 232 / .18); }

@@ -18,8 +18,8 @@
 .feld input:focus + span, .feld input:not(:placeholder-shown) + span { transform: translateY(-9px) scale(.75); color: #77777e; }
 .form button { height: 36px; margin-top: 8px; border: 0; border-radius: 99px; background: var(--taste); color: #fff; font: inherit; font-size: 14px; font-weight: 580; cursor: pointer; transition: background .2s; } .form button:hover { background: var(--taste-2); }
 .form > a { align-self: center; margin-top: 22px; font-size: 15px; font-weight: 560; } .form > a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.form > a.leise { margin-top: 10px; font-weight: 470; color: var(--leise); }
-.fein { max-width: 42em; margin: 0; font-size: 14px; line-height: 1.45; color: #85858d; text-wrap: pretty; } .fein a { color: #6d6d75; text-decoration: underline; text-decoration-color: rgb(20 20 20 / .2); text-underline-offset: 2px; } .fein a:hover { color: var(--tinte); }
+.form > a.leise { margin-top: 10px; font-weight: 530; color: var(--leise); }
+.fein { max-width: 42em; margin: 0; font-size: 14px; line-height: 1.45; font-weight: 500; color: #85858d; text-wrap: pretty; } .fein a { color: #6d6d75; text-decoration: underline; text-decoration-color: rgb(20 20 20 / .2); text-underline-offset: 2px; } .fein a:hover { color: var(--tinte); }
 /* Rechts: ein Satz (wechselt sich ab), darunter die App, die rechts und unten aus der Fläche läuft */
 .rechts { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; padding: clamp(28px, 4vw, 60px) 0 0 clamp(28px, 4vw, 60px); background: var(--grau); }
 .saetze { display: grid; max-width: 13em; margin: 0 0 clamp(26px, 3.4vw, 48px); padding-right: 28px; font-size: clamp(28px, 2.9vw, 46px); line-height: 1.1; font-weight: var(--gh1); letter-spacing: -.045em; color: var(--kopf); text-wrap: balance; } .saetze span { grid-area: 1 / 1; opacity: 0; } .saetze span:first-child { opacity: 1; }
@@ -37,7 +37,7 @@
 
 /* Zweiter Schritt: sechs eingedrückte Mulden für den Code (Stefan, 30.12.2026). Kein Rand, keine blaue Linie: die Mulde, die dran ist, wird nur einen Hauch grauer. */
 .zwei { animation: rein .5s cubic-bezier(.2, .8, .3, 1) both; } @keyframes rein { from { opacity: 0; transform: translateX(18px); } }
-.zwei h1 span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.zwei h1 span { display: block; overflow: hidden; text-overflow: ellipsis; padding-bottom: .2em; margin-bottom: -.2em; /* sonst schneidet overflow die Unterlängen ab (das g in gmail; Stefan, 02.01.2027) */ }
 .pin { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 0 repeat(3, minmax(0, 1fr)); gap: 8px; cursor: text; }
 .pin > i { display: grid; place-items: center; height: 58px; border-radius: 16px; background: #f3f4f8; box-shadow: inset 0 2px 4px rgb(20 20 24 / .11), inset 0 0 0 .5px rgb(20 20 24 / .03), 0 1px 0 #fff; font-style: normal; transition: background .2s; } .pin > i:nth-child(4) { grid-column: 5; }
 .pin[data-fokus] > i[data-dran] { background: #e9e9ed; } .pin[data-fokus] > i[data-dran]:empty::after { content: ""; width: 1.5px; height: 22px; border-radius: 2px; background: #8b8b93; animation: strich 1.1s steps(2) infinite; } @keyframes strich { to { opacity: 0; } }
@@ -46,7 +46,7 @@
 .pin[data-falsch] { animation: nein .38s; } @keyframes nein { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } } .pin[data-laeuft] b { opacity: .45; }
 .fehler { text-wrap: pretty; margin: 8px 4px 0; font-size: 14px; line-height: 1.4; color: #b3261e; } .fehler:empty { display: none; }
 .form button:disabled { opacity: .5; cursor: default; } .zwei > button[type=submit] { margin-top: 14px; }
-.neben { display: flex; justify-content: space-between; gap: 14px; margin-top: 14px; } .form .neben button { height: auto; margin: 0; padding: 4px; background: none; font-size: 14px; font-weight: 480; color: var(--leise); } .form .neben button:not(:disabled):hover { color: var(--tinte); } .form .neben button:disabled { opacity: 1; color: #a5a5ac; }
+.neben { display: flex; justify-content: space-between; gap: 14px; margin-top: 14px; } .form .neben button { height: auto; margin: 0; padding: 4px; background: none; font-size: 14px; font-weight: 550; color: var(--leise); } .form .neben button:not(:disabled):hover { color: var(--tinte); } .form .neben button:disabled { opacity: 1; color: #a5a5ac; }
 @media (prefers-reduced-motion: reduce) { .zwei, .pin, .pin b, .pin i::after { animation: none !important; } }
 
 /* Seit 31.12.2026 auf /login und /register: Hinweis (Einladung, abgelaufener Link), Platz für die Uhr in der installierten App. */
@@ -68,7 +68,7 @@
 
 /* ===== 31.12.2026: Einladung und KI verbinden stehen im selben Rahmen (NeuRahmen.tsx). ===== */
 .form .haupt { align-self: stretch; box-sizing: border-box; display: grid; place-items: center; min-height: 36px; margin-top: 8px; padding: 6px 18px; border-radius: 99px; background: var(--taste); color: #fff; font-size: 14px; font-weight: 580; text-align: center; overflow-wrap: anywhere; transition: background .2s; } .form .haupt:hover { background: var(--taste-2); text-decoration: none; }
-.form > button { padding-inline: 18px; } .form .still { background: none; color: var(--leise); font-weight: 480; } .form .still:hover { background: #f3f4f8; }
+.form > button { padding-inline: 18px; } .form .still { background: none; color: var(--leise); font-weight: 540; } .form .still:hover { background: #f3f4f8; }
 .hinweis + .hinweis { margin-top: -8px; } .zeile { margin: 20px 4px 10px; font-size: 14px; line-height: 1.4; color: var(--leise); } .klein { margin: 20px 4px 0; font-size: 14px; line-height: 1.5; color: #85858d; text-wrap: pretty; }
 .laedt, .warten { display: grid; place-items: center; } .warten { min-height: 100svh; background: #fff; }
 .paar { display: flex; margin-bottom: 22px; } .paar i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: linear-gradient(#fff, #fbfbfc); box-shadow: 0 0 0 .5px rgb(20 20 24 / .07), 0 1px 2px rgb(20 20 24 / .08), 0 12px 22px -12px rgb(20 20 24 / .25); font-style: normal; color: var(--taste); } .paar i:not(:last-child) { color: var(--tinte); } .paar i + i { margin-left: -8px; } .paar :global(.s-flach) { width: auto; height: 27px; }
@@ -76,7 +76,7 @@
 .ziel { margin: 0 4px 10px; font-size: 14px; line-height: 1.5; color: var(--leise); text-wrap: pretty; } .ziel[data-warnt] { margin-inline: 0; padding: 13px 18px 14px; border-radius: 18px; background: #fff3e2; color: #7a4a06; }
 @media (max-width: 860px) { .links > .form { margin-block: auto; } }
 
-/* Rechtstext steht genau so weit von links und unten wie das Logo von links und oben (Stefan, 31.12.2026; gemessen mit ecke.js: 18/11 am Rechner, 21/13 am Handy). */
-.links > .fein { margin: 0 0 -11px -10px; } @media (max-width: 860px) { .links > .fein { margin: 0 0 -3px -1px; } }
+/* Rechtstext steht so weit von links wie das Logo (Stefan, 31.12.2026; gemessen mit ecke.js: 18/11 am Rechner, 21/13 am Handy). */
+.links > .fein { margin: 0 0 5px -10px; } @media (max-width: 860px) { .links > .fein { margin: 0 0 13px -1px; } } /* seit 02.01.2027 16px höher (Stefan) */
 /* Uhr und Akku am Handy stehen im Ton des Kopfs, nie auf Weiß (Leiste.tsx; Stefan, 31.12.2026) */
 @media (max-width: 860px), (hover: none) { .login.login { --leiste: #dfecfd; background-image: linear-gradient(#dfecfd 9px, rgb(223 236 253 / 0) 190px); background-repeat: no-repeat; } }
