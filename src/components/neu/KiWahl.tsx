@@ -12,7 +12,7 @@ import s from "./kasten.module.css";
 const KI: [BrandId | "nello", string, string][] = [["nello", "Nello", "#0a74e8"], ["claude", "Claude", "#d97757"], ["openai", "ChatGPT", "#141414"], ["gemini", "Gemini", "#6d5fd3"]];
 /** Nello und ChatGPT hängen höher, Claude und Gemini tiefer. */
 const hoehe = (i: number) => (i % 2 ? "7px" : "-7px");
-export default function KiWahl({ links, rechts, frage, antwort, denkt, bild, texte }: { links: ReactNode; rechts: ReactNode; frage: string; antwort: string; denkt: ReactNode; bild: ReactNode; texte: { wahl: string; von: string; plan: string; verbunden: string } }) {
+export default function KiWahl({ links, frage, antwort, denkt, bild, texte }: { links: ReactNode; frage: string; antwort: string; denkt: ReactNode; bild: ReactNode; texte: { wahl: string; von: string; plan: string; verbunden: string } }) {
   const [n, setN] = useState(1), feld = useRef<HTMLDivElement>(null), fest = useRef(false), [id, name, farbe] = KI[n];
   const waehle = (i: number) => { fest.current = true; setN(i); feld.current?.getAnimations?.({ subtree: true }).forEach((a) => { a.currentTime = 0; }); };
   const zeichen = (k: BrandId | "nello", g: number) => (k === "nello" ? <span className={s.nelloS}><SFlach /></span> : <BrandLogo id={k} size={g} />);
@@ -30,7 +30,6 @@ export default function KiWahl({ links, rechts, frage, antwort, denkt, bild, tex
           <div className={s.verlauf}>{[0, 1].map((i) => <div key={i} data-platz={!i || undefined}><span className={s.auf}><span><p>{antwort}<em key={id}>{zeichen(id, 13)}{texte.von.replace("{ki}", name)}</em></p></span></span><small>{i ? denkt : "\u00a0"}</small></div>)}</div>
         </div>
       </div>
-      {rechts}
     </div>
   );
 }

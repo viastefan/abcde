@@ -4,34 +4,22 @@ import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { SFlach } from "@/components/Logo";
 import { getServerT } from "@/lib/i18n/server";
 import Gesichter, { gesicht } from "./Gesichter";
+import KartenWahl from "./KartenWahl";
 import SchichtKarte from "./SchichtKarte";
 import s from "./motion.module.css";
 
-/** Abschnitt 4: drei Karten mit laufenden Szenen. Seit 30.12.2026, abends, sind es echte Teile der neuen Desktop-App in Weiß und Grau (Stefan: „realer", „die Teile von der Desktop-App auf die Seite"), nicht mehr gemalte Grafiken: die Schichtkarte, der Monatsplan, ein Gespräch über den Konnektor. Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
+/** Abschnitt 4: drei Karten mit laufenden Szenen, echte Teile der Desktop-App in Weiß und Grau. Seit 02.01.2027 in der Reihenfolge der Überschrift: Plan (das Gespräch), Schicht, Lohn (der Stundenzettel, der vorher im Nello-Kasten saß). Der Monatskalender ist raus (Stefan: „Kalender wird zu oft gezeigt"). Am Handy liegen die drei nebeneinander zum Wischen, darüber drei Tasten (KartenWahl). Alles reines CSS (motion.module.css), läuft nur im Bild (Regie setzt data-laeuft) und steht bei reduzierter Bewegung im fertigen Zustand. */
 const Haken = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500" /></svg>;
-/** Dezember wie im Plan der iPhone-App: Haken für erledigte Tage, heute in Blau, darunter wer kommt (runde Profilbilder). Anna trägt Nello ein. */
-const TAGE: [number, string[]?][] = [...[21, 22, 23, 24, 25, 26, 27].map((d): [number] => [d]), [28, ["Marco", "Kerstin"]], [29, ["Marco", "Anna"]], [30, ["Kerstin", "Anna"]], [31, ["Lena", "Anna"]], [1], [2], [3], [4, ["Lena"]], [5, ["Marco"]], [6], [7, ["Kerstin"]], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17]];
-const RUHE = [19, 20, 25, 26, 27];
+/** Ein Monat in Stunden je Tag, zusammen 142,5 (wie im Spot „Lohn"). */
+const STUNDEN = [7, 8, 8.5, 8, 7.5, 0, 0, 8, 7, 8, 6, 7.5, 0, 0, 8, 8, 7, 6.5, 8, 0, 0, 7, 8, 7.5, 0, 0, 0, 7, 0, 0, 0];
+/** Ziffern auf Rollen, die an ihre Stelle laufen. */
+const Rollen = ({ zahl }: { zahl: string }) => <>{[...zahl].map((z, i) => /\d/.test(z) ? <i key={i} className={s.rolle} style={{ "--z": Number(z), "--i": i } as CSSProperties}><u>{Array.from({ length: 10 }, (_, n) => <em key={n}>{n}</em>)}</u></i> : <span key={i}>{z === " " ? "\u00a0" : z}</span>)}</>;
 const KI: [BrandId, string][] = [["claude", "#d97757"], ["openai", "#141414"], ["gemini", "#7d6bd6"], ["cursor", "#141414"]];
 
 export default async function NeuKarten() {
-  const { t, locale } = await getServerT();
-  const monat = new Date(Date.UTC(2026, 11, 28)).toLocaleDateString(locale, { month: "long", timeZone: "UTC" }).replace(/^./, (c) => c.toUpperCase());
-  const tage = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(Date.UTC(2026, 11, 28 + i)).toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" }).replace(".", ""));
+  const { t } = await getServerT();
   const szene: Record<string, [string, ReactNode]> = {
-    k1: ["/funktionen", <>
-      <SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} />
-    </>],
     k2: ["/ki", <>
-      <div className={s.monat}>
-        <header><b>{monat}</b><em>2026</em>{["M7.5 2.5 4 6l3.5 3.5", "M4.5 2.5 8 6 4.5 9.5"].map((d) => <i key={d}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></i>)}</header>
-        <div>
-          {tage.map((d) => <small key={d}>{d}</small>)}
-          {TAGE.map(([d, wer], i) => <u key={d} data-heute={d === 28 || undefined} data-frei={(d > 20 ? d === 25 || d === 26 : d === 1 || d === 6) || undefined} data-spaeter={(i > 10) || undefined}>{d}{wer ? <span>{wer.map((k) => <b key={k} data-neu={k === "Anna" || undefined} style={{ "--i": i, ...gesicht(k) } as CSSProperties} />)}</span> : i < 7 && !RUHE.includes(d) ? <Haken /> : null}</u>)}
-        </div>
-      </div>
-    </>],
-    k3: ["/konnektoren", <>
       <div className={s.gespraech}>
         <header>{KI.map(([id, f], i) => <i key={id} data-an={!i || undefined} style={{ "--f": f, "--n": i } as CSSProperties}><BrandLogo id={id} size={20} /></i>)}<span><SFlach />Stundello<u /></span></header>
         <p>{t("site.bt.a.q")}</p>
@@ -43,11 +31,25 @@ export default async function NeuKarten() {
         </div>
       </div>
     </>],
+    k1: ["/funktionen", <>
+      <SchichtKarte seit={t("site.neu.app.seit")} beenden={t("site.neu.app.beenden")} ok={t("site.schutz.g.ok")} />
+    </>],
+    k4: ["/funktionen", <>
+      <div className={s.lohn}>
+        <header><i style={gesicht("Lena")} /><span><b>Lena Beispiel</b><small>{t("site.av2.zettel")} · {t("site.neu.z.monat")}</small></span></header>
+        <div className={s.lohnStd}><b><Rollen zahl="142,5" /><span>&nbsp;h</span></b><div>{STUNDEN.map((h, i) => <i key={i} style={{ "--h": h / 8.5, "--i": i } as CSSProperties} />)}</div></div>
+        <div className={s.lohnZeilen}>
+          <p><span>{t("site.neu.z.lohn")}</span><b>22,30 €</b></p>
+          <p data-sum><span>{t("site.neu.z.wert")}</span><b><Rollen zahl="3.177,75 €" /></b></p>
+        </div>
+        <p className={s.lohnStand}><span>{t("site.neu.z.offen")}</span><span><Haken />{t("site.neu.z.frei")}</span></p>
+      </div>
+    </>],
   };
   return (
     <section className={s.karten} aria-labelledby="neu-karten" data-motion suppressHydrationWarning>
       <h2 id="neu-karten">{t("site.neu.k.h1")}</h2>
-      <div>
+      <KartenWahl namen={Object.keys(szene).map((k) => t(`site.neu.${k}.k`))}>
         {Object.entries(szene).map(([k, [href, bild]]) => (
           <Link key={k} href={href} prefetch={false}>
             <h3>{t(`site.neu.${k}.t`)}</h3>
@@ -55,7 +57,7 @@ export default async function NeuKarten() {
             <div className={s.bild} aria-hidden><div>{bild}</div></div>
           </Link>
         ))}
-      </div>
+      </KartenWahl>
     </section>
   );
 }
