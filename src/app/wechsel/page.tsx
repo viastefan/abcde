@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.wx.metaTitle")} — ${BRAND.name}`,
       description: t("site.wx.metaDesc"),
-      images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }
@@ -47,7 +47,7 @@ export default async function WechselPage() {
   const { t } = await getServerT();
   const [h, h2] = t("site.wx.h1").split(/ (?=(?:zu|to|do|на|в) Stundello)/), [c, c2] = t("site.wx.check.h2").split(/(?<=,) /);
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/wechsel", "Wechsel"]} ld={jsonLd}>
       <Kopf h1={h} grau={h2} satz={t("site.wx.lead")} mehr={<WechselTasten />}><Umzug /></Kopf>
       <Probe />
       <Teil h={t("site.wx.moves.h2")} p={t("site.wx.moves.text")} grau><Karten karten={MOVES.map(([k, z]) => ({ z, h: t(`site.wx.moves.${k}.h`), p: t(`site.wx.moves.${k}.p`) }))} /></Teil>

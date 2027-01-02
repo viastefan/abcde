@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Nello-Seite im neuen Stil (Inhalt in NeuKi.tsx). */
 export default function KiPage() {
   return (
-    <Seite ld={{ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}/ki`, url: `${SITE_URL}/ki`, name: `Nello, die KI — ${BRAND.name}`, inLanguage: "de", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` } }}>
+    <Seite krume={["/ki", "Nello, die KI"]} ld={{ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}/ki`, url: `${SITE_URL}/ki`, name: `Nello, die KI — ${BRAND.name}`, inLanguage: "de", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` } }}>
       <NeuKi tarif={TARIFE.ultra.name} />
     </Seite>
   );

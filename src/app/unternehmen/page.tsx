@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Unternehmen — ${BRAND.name}`,
     description: "Wer hinter Stundello steht: ein inhabergeführtes Team aus Bayern, das Schichtplanung für Reinigungsfirmen entwickelt und betreut.",
-    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -57,7 +57,7 @@ const LEUTE = [
 
 export default function UnternehmenPage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/unternehmen", "Unternehmen"]} ld={jsonLd}>
       <Kopf h1="Das Unternehmen hinter Stundello." grau="Aus Bayern." satz="Stundello ist die Software für Schichtplanung, Zeiterfassung und Kontrolle in der Gebäudereinigung. Entwickelt und betreut von einem festen Team in Bayern, mit einem persönlichen Ansprechpartner für deinen Betrieb." tasten={[["/kontakt", "Mit uns sprechen"], ["#team", "Das Team"]]}>
         <Heimat halte={HALTE} />
       </Kopf>

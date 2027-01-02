@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `So funktioniert es — ${BRAND.name}`,
     description: "Schicht starten, arbeiten, fertig — der Ablauf in drei Schritten.",
-    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -55,7 +55,7 @@ const jsonLd = {
 /** So funktioniert es (Stefan, 31.12.2026: „mehr wie die alte Seite, aber neuer Stil"): oben die App im Büro, dann die drei Schritte groß mit Telefon und Stundenzettel, mehr nicht (Stefan, 31.12.2026: „weniger Inhalt"). */
 export default function AblaufPage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/ablauf", "So läuft es ab"]} ld={jsonLd}>
       <Kopf h1="So funktioniert es." satz="Drei Schritte: vom ersten Klick am Einsatzort bis zur Rechnung aus den Stunden." tasten={[["/register?von=ablauf", "Kostenlos starten"], ["/demo-start", "Demo ansehen"]]}>
         <Buehne hoch><NeuRechner titel="Stundello am Rechner" /></Buehne>
       </Kopf>

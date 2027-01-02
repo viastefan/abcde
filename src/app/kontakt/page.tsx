@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.kontakt.metaTitle")} — ${BRAND.name}`,
       description: t("site.kontakt.ogDesc"),
-      images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }
@@ -49,7 +49,7 @@ const NACHHER: Record<string, string[]> = {
 export default async function KontaktPage() {
   const { t, lang } = await getServerT(), w = NACHHER[lang] ?? NACHHER.de;
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/kontakt", "Kontakt"]} ld={jsonLd}>
       <Kopf h1={t("site.kontakt.h1")} satz={t("site.kontakt.text")}><Kontakt /></Kopf>
       <Teil h={w[0]} hell={w[1]} grau>
         <Mosaik steine={(["eingang", "termin", "startklar"] as Stein["m"][]).map((m, i) => ({ m, h: w[2 + i * 2], p: w[3 + i * 2] }))} />

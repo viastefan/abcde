@@ -66,6 +66,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.hilfe",
     links: [
       { href: "/faq", label: "site.footer.faq" },
+      { href: "/fakten", label: "site.footer.fakten" },
       { href: "/docs", label: "site.nav.docs" },
       { href: "/kontakt", label: "site.nav.kontakt" },
       { href: "/unternehmen", label: "site.footer.unternehmen" },

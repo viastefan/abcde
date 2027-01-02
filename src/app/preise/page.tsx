@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND.name,
       title: `${t("site.preise.ogTitle")} — ${BRAND.name}`,
       description: t("site.preise.ogDesc", { p: TP ?? "" }),
-      images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+      images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
 }
@@ -48,7 +48,7 @@ export default async function PreisePage() {
   const tx = (k: string, v: Record<string, string | number> = {}) => Object.entries(v).reduce((a, [b, c]) => a.split(`{${b}}`).join(String(c)), PREIS_TX[k][lang] ?? PREIS_TX[k].de);
   const titel = t("site.price.h2", { p: TP ?? "" }), punkt = titel.indexOf(". ") + 1;
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/preise", "Preise"]} ld={jsonLd}>
       <Kopf h1={punkt ? titel.slice(0, punkt) : titel} grau={punkt ? titel.slice(punkt + 1) : undefined} satz={t("site.preise.heroText")} />
       <Preise />
       <Teil h={tx("rH")} grau>

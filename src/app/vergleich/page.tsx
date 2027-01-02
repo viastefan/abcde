@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: TITEL,
   description: BESCHR,
   alternates: { canonical: "/vergleich" },
-  openGraph: { type: "website", url: "/vergleich", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }] },
+  openGraph: { type: "website", url: "/vergleich", locale: "de_DE", siteName: BRAND.name, title: TITEL, description: BESCHR, images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }] },
 };
 
 const ZEILEN: [string, string, string][] = [
@@ -51,7 +51,7 @@ const jsonLd = [
 
 export default function VergleichPage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/vergleich", "Vergleich"]} ld={jsonLd}>
       <Kopf h1="Besser als Zettel," grau="Tabelle und Chatgruppe." satz="Für die Leitung im Reinigungsbetrieb: was im Alltag bisher hakt und wie Stundello es löst." tasten={[["/register?von=vergleich", "Kostenlos starten"], ["/wechsel", "Wechsel zu Stundello"]]}><Schieber /></Kopf>
       <Teil h="Sieben Punkte," hell="Punkt für Punkt." grau>
         <Duell alt="Bisher" neu="Mit Stundello" runden={ZEILEN.map(([h, alt, neu], i) => ({ h, alt, neu, szene: <Szene m={SZENEN[i]} lang="de" /> }))} />

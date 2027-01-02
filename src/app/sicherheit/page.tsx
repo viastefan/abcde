@@ -67,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description: x.meta,
     alternates: { canonical: "/sicherheit" },
-    openGraph: { type: "website", url: "/sicherheit", locale: locale.replace("-", "_"), siteName: BRAND.name, title, description: x.og, images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }] },
+    openGraph: { type: "website", url: "/sicherheit", locale: locale.replace("-", "_"), siteName: BRAND.name, title, description: x.og, images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }] },
   };
 }
 
@@ -79,7 +79,7 @@ export default async function SicherheitPage() {
   const { lang } = await getServerT(), x = TEXT[lang] ?? TEXT.de;
   const jsonLd = { "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}/sicherheit`, name: `${x.titel} — ${BRAND.name}`, url: `${SITE_URL}/sicherheit`, inLanguage: lang, isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` } };
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/sicherheit", "Sicherheit"]} ld={jsonLd}>
       <Kopf h1={x.h1} grau={x.grau} satz={x.satz} tasten={[["/register?von=sicherheit", x.start], ["#daten", x.wo]]}>
         <Kette x={x.kette} />
         <div className={s.spalten}>{x.glieder.map(([h, p]) => <p key={h}><b>{h}</b>{p}</p>)}</div>

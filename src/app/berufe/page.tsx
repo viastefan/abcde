@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Berufe — ${BRAND.name}`,
     description: "Für jeden Beruf gemacht — Schwerpunkt Reinigung.",
-    images: [{ url: "/og-stundello.png?v=5", width: 1200, height: 630, alt: BRAND.name }],
+    images: [{ url: "/og-stundello.png?v=7", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
@@ -65,7 +65,7 @@ const BEREICHE = [
 
 export default function BerufePage() {
   return (
-    <Seite ld={jsonLd}>
+    <Seite krume={["/berufe", "Berufe"]} ld={jsonLd}>
       <Kopf h1="Für jeden Beruf gemacht." grau="Schwerpunkt Reinigung." satz="Überall, wo Teams an wechselnden Orten arbeiten. Am tiefsten ausgebaut ist Stundello für Reinigungsbetriebe." tasten={[["/register?von=berufe", "Kostenlos starten"], ["/reinigung", "Stundello für Reinigung"]]}>
         <Rad berufe={BERUFE} name="Berufe" />
       </Kopf>

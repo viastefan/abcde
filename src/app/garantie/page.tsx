@@ -20,7 +20,7 @@ export default async function GarantiePage() {
   const { t, lang } = await getServerT();
   const x = GARANTIE_TEXT[lang] ?? GARANTIE_TEXT.de, [h, hell] = x.h.split(/(?<=\?) /), [r, r2] = x.rahmenH.split(/(?<=,) /);
   return (
-    <Seite ld={faqLd(x.f)}>
+    <Seite krume={["/garantie", "Wunsch-Garantie"]} ld={faqLd(x.f)}>
       <Kopf h1={h} grau={hell} satz={x.p} tasten={[["/register?von=garantie", x.knopf], ["/preise", t("site.mpn.l2")]]}><Wunsch /></Kopf>
       <Teil h={`${euro(GARANTIE_EUR)}`} hell={`${x.einmal}. ${x.rund}`} grau><Karten spalten={4} karten={x.plus.map((p, i) => ({ z: ["aufgaben", "zauber", "pokal", "glocke"][i], h: p, p: "" }))} /></Teil>
       <Teil h={r} hell={r2}>
